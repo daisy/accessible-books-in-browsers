@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import fs from 'node:fs/promises';
+import { constants as fsConstants } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
@@ -62,7 +63,9 @@ try {
     await fs.writeFile(path.join(output, 'ui-files.json'), JSON.stringify(inventory, null, 2) + '\n');
     await fs.mkdir(path.dirname(release), { recursive: true });
     await fs.mkdir(release);
-    await fs.cp(output, release, { recursive: true, errorOnExist: true, force: false });
+    for (const href of await fs.readdir(output)) {
+        await fs.copyFile(path.join(output, href), path.join(release, href), fsConstants.COPYFILE_EXCL);
+    }
     const manifest = {
         contract: 0,
         version,
