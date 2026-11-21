@@ -225,6 +225,14 @@ var init_book_timeline = __esm({
   }
 });
 
+// template/src/js/narration-loading.js
+var init_narration_loading = __esm({
+  "template/src/js/narration-loading.js"() {
+    "use strict";
+    init_reader_actions();
+  }
+});
+
 // template/src/js/player.js
 var init_player = __esm({
   "template/src/js/player.js"() {
@@ -242,6 +250,7 @@ var init_player = __esm({
     init_notes_in_place();
     init_book_timeline();
     init_dom_utils();
+    init_narration_loading();
   }
 });
 
