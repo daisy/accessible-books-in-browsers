@@ -110,6 +110,7 @@ replace. If the book has publisher CSS, it sits in cascade layers below the read
 | Part | Code |
 |---|---|
 | The player. There's one audio element for every page, with play, pause, speed, seeking and the timeline | [`player.js`](../convert/template/src/js/player.js) |
+| Narration that fails to load (a dropped connection) is tried once more quietly, then reported with Try again; Play also loads it again | [`narration-loading.js`](../convert/template/src/js/narration-loading.js) |
 | Finding the phrase each cue names. Cue text is JSON with an id, or a CSS path from the nearest id | [`cue-selector.js`](../convert/template/src/js/cue-selector.js) |
 | Highlighting the phrase, keeping it in view (also after text settings change the layout), and keeping the address pointed at where you are | [`narration-position.js`](../convert/template/src/js/narration-position.js), [`narration-highlight.css`](../convert/template/src/css/narration-highlight.css) |
 | The whole-book timeline, and time left in the chapter and book, from the converter's audio map | [`book-timeline.js`](../convert/template/src/js/book-timeline.js) |

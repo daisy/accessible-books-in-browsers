@@ -11,6 +11,7 @@ import { registerAction, announceReaderAction } from './reader-actions.js';
 import { handleNarratedPhrase, hidePhraseNotes } from './notes-in-place.js';
 import { initBookTimeline, hasBookTimeline, resetBookTimeline, updateBookTimeline, enhanceBookTimeline, showTimelineValue, stepFromAssistiveTechnology, seekBookTime, handleBookTimelineKeydown, announceTimeLeft, canAnnounceTimeLeft, formatTime } from './book-timeline.js';
 import { pageAudio } from './dom-utils.js';
+import { watchNarrationLoading, watchTimingLoading, playAfterFailure } from './narration-loading.js';
 
 const PLAY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>`;
 const PAUSE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/></svg>`;
@@ -102,6 +103,7 @@ export function startPlayerForPage({ audioTime } = {}) {
 
     trackEl = audio.querySelector('track');
     if (!trackEl) return;
+    watchTimingLoading(trackEl);
     metadataTrack = trackEl.track || audio.textTracks?.[0];
     if (!metadataTrack) return;
     // A track added after load isn't always turned on by its default attribute
@@ -126,6 +128,7 @@ export function startPlayerForPage({ audioTime } = {}) {
 }
 
 function initAudioElement() {
+    watchNarrationLoading(audio);
     audio.addEventListener('play', updatePlayPause);
     // Native controls, media keys and note playback also start this element.
     audio.addEventListener('play', explainExcludedPage);
@@ -301,7 +304,7 @@ function togglePlayback() {
     if (audio.paused || audio.ended) {
         if (explainExcludedPage()) return;
         startFromReaderFocus();
-        playOrOfferToContinue(audio);
+        if (!playAfterFailure(audio)) playOrOfferToContinue(audio);
     }
     else audio.pause();
 }
