@@ -1,5 +1,5 @@
 import xpath from 'xpath';
-import { DOMParser } from 'xmldom';
+import { DOMParser } from '@xmldom/xmldom';
 import * as fileio from './file-io.js';
 
 // The publication's own accessibility claims, as the W3C Accessibility Metadata Display Guide for
@@ -37,7 +37,7 @@ async function readAccessibilityInfo(packageFilename: string): Promise<Accessibi
 }
 
 function accessibilityInfoFromXml(packageXml: string): AccessibilitySection[] {
-    return accessibilitySections(readMetadata(new DOMParser().parseFromString(packageXml) as unknown as Document));
+    return accessibilitySections(readMetadata(new DOMParser().parseFromString(packageXml, 'text/xml') as unknown as Document));
 }
 
 function readMetadata(doc: Document): A11yMetadata {
