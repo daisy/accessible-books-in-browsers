@@ -33,6 +33,7 @@ a { color: var(--accent); }
 /* The clip: a desktop window, or a phone held upright */
 .clip { position: relative; margin: 0; }
 .clip img, .clip video { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: .5rem; background: var(--bg); }
+.clip video { background-position: center; background-size: contain; background-repeat: no-repeat; }
 .clip.phone img, .clip.phone video { width: auto; max-width: 100%; height: min(70vh, 36rem); margin: 0 auto; }
 .clip a { display: inline-block; margin-top: .5rem; }
 

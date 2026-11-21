@@ -59,6 +59,9 @@ slides.forEach((slide, index) => {
     video.playsInline = true;
     video.preload = 'none';
     video.poster = still.getAttribute('src');
+    // The still stays behind the clip too, so the box isn't empty while a clip starts (Safari
+    // hides the poster as soon as play is asked for, before the first frame has arrived)
+    video.style.backgroundImage = `url("${still.src}")`;
     // The still's size, so the page doesn't move as the clip loads
     video.setAttribute('width', still.getAttribute('width')); video.setAttribute('height', still.getAttribute('height'));
     video.src = link.getAttribute('href');
@@ -109,7 +112,11 @@ function show(index, { announce = true } = {}) {
     position.textContent = `${current + 1} of ${slides.length}`;
     const slide = slides[current];
     if (announce) live.textContent = slide.getAttribute('aria-label');
-    if (!reduceMotion.matches) play(slide);
+    if (!reduceMotion.matches) {
+        play(slide);
+        // The clips either side start loading, so they're ready when the viewer moves on
+        for (const step of [-1, 1]) slides[(current + step + slides.length) % slides.length].querySelector('video').preload = 'auto';
+    }
     // Only after the reader moves: setting it while the page loads makes the browser scroll to it
     if (announce) history.replaceState(null, '', `#${slide.id}`);
 }
