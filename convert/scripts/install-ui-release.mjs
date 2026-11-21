@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import { constants as fsConstants } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 const [from, to, version] = process.argv.slice(2);
@@ -29,7 +30,9 @@ if (exists) {
 } else {
     await fs.mkdir(path.dirname(target), { recursive: true });
     await fs.mkdir(target);
-    await fs.cp(source, target, { recursive: true, force: false, errorOnExist: true });
+    // File by file: newer Node refuses to copy a folder into one that exists
+    for (const file of ['ui-files.json', ...inventory.files.map((file) => file.href)])
+        await fs.copyFile(path.join(source, file), path.join(target, file), fsConstants.COPYFILE_EXCL);
 }
 for (const folder of ['checks', 'manifests']) {
     await fs.mkdir(path.resolve(to, folder), { recursive: true });
