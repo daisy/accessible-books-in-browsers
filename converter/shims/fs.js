@@ -49,13 +49,19 @@ export function statSync(p) {
     throw notFound(p);
 }
 export function mkdirSync(p) { p = norm(p); addDirs(p + '/x'); dirs.add(p); }
-export function readdirSync(p) {
+export function readdirSync(p, options) {
     p = norm(p);
     if (!dirs.has(p)) throw notFound(p);
     const names = new Set();
     const prefix = p === '/' ? '/' : p + '/';
     for (const key of [...files.keys(), ...dirs]) if (key.startsWith(prefix) && key !== p) names.add(key.slice(prefix.length).split('/')[0]);
-    return [...names].sort();
+    const sorted = [...names].sort();
+    if (!options?.withFileTypes) return sorted;
+    // Nothing in memory is a symbolic link
+    return sorted.map(name => {
+        const directory = dirs.has(prefix + name);
+        return { name, isFile: () => !directory, isDirectory: () => directory, isSymbolicLink: () => false };
+    });
 }
 export function removeSync(p) {
     p = norm(p);

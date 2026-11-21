@@ -7,7 +7,7 @@ import * as fileio from '../file-io.js';
 import * as navDocument from './nav-document.js';
 import * as packageDocument from './package-document.js';
 import type { Epub, EpubParseOptions } from './types.js';
-import { unzip } from './unzip-epub.js';
+import { unzip, refuseLinks } from './unzip-epub.js';
 
 const selectContainer = xpath.useNamespaces({
     ocf: 'urn:oasis:names:tc:opendocument:xmlns:container'
@@ -46,6 +46,7 @@ async function setupBasedir(inputFilename: string): Promise<string> {
     tmp.setGracefulCleanup();
     if (fs.statSync(inputFilename).isDirectory()) {
         winston.verbose('EPUB is already unpacked');
+        await refuseLinks(inputFilename);
         return inputFilename;
     }
 

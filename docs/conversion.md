@@ -24,6 +24,9 @@ Everything below follows these rules. If a change seems to need breaking one, as
   removed from every page and counted in the report (step 6). In the reader, they'd run with the
   site's access to readers' settings and saved books, and in the browser converter, the converter
   page's.
+- **Nothing from outside the book gets in.** An EPUB, packed or unpacked, with a symbolic link is
+  refused, since a link could bring any file on the computer into the output. So is a file name
+  that leads outside the book.
 - **Keep the book's writing direction.** Vertical writing and right-to-left text always survive
   conversion. The test book for this is `demos/kusamakura`.
 - **The book ID is the EPUB's unique identifier** (or `--identifier`). Readers' saved positions and
@@ -60,8 +63,8 @@ folder, so a failed conversion never leaves a half-written book behind. The log 
 ### 2. Read the EPUB
 
 [`epubParser.parse`](../convert/src/epubParser/index.ts#L16) unzips the EPUB if it's a file
-([`unzip-epub.ts`](../convert/src/epubParser/unzip-epub.ts#L6)). A damaged archive gets repaired and
-unzipped again. Then it finds the package through `META-INF/container.xml` and reads two things.
+([`unzip-epub.ts`](../convert/src/epubParser/unzip-epub.ts#L7)). A damaged archive gets repaired and
+unzipped again. An EPUB with a symbolic link in it is refused. Then it finds the package through `META-INF/container.xml` and reads two things.
 
 - The package document, for the metadata, manifest, spine, page progression direction and cover
   ([`package-document.ts`](../convert/src/epubParser/package-document.ts#L24)).
