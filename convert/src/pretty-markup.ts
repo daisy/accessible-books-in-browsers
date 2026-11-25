@@ -18,6 +18,11 @@ const BLOCKISH = new Set([
 ]);
 // Never formatted inside
 const UNTOUCHED = new Set(['pre', 'textarea', 'script', 'style', 'svg', 'math', 'template']);
+// The reader's containers whose children are laid out as blocks or flex items whatever their
+// element, so whitespace between them isn't shown: the body (skip link, navigation, book, toolbar)
+// and the plain navigation links, a flex row when shown
+const LAID_OUT = (element: Element) =>
+    element.localName === 'body' || element.id === 'webbook-basic-nav';
 
 function isBlank(node: Node): boolean {
     return node.nodeType === 3 /* text */ && !/\S/.test(node.nodeValue || '');
@@ -27,11 +32,10 @@ function format(element: Element, depth: number, withMain: boolean): void {
     const name = element.localName;
     if (UNTOUCHED.has(name) || (name === 'main' && !withMain)) return;
     const children = Array.from(element.childNodes);
-    // The body's own children are the skip link, the navigation, the book and the toolbar: laid out
-    // as blocks (or hidden) whatever their element, so they get a line each too
+    const laidOut = LAID_OUT(element);
     const allBlocks = children.length > 0 && children.every(node =>
         isBlank(node) || node.nodeType === 8 /* comment */
-        || (node.nodeType === 1 && (name === 'body' || BLOCKISH.has((node as Element).localName))));
+        || (node.nodeType === 1 && (laidOut || BLOCKISH.has((node as Element).localName))));
     if (allBlocks) {
         const doc = element.ownerDocument;
         for (const node of children) if (isBlank(node)) node.remove();
