@@ -1,7 +1,7 @@
 {
   "version": 1,
   "contract": 0,
-  "revision": "9b1d54d91fc9e413b0e724b9125ffef7a3df196796e1da0048c974cb1a3bf6bc",
+  "revision": "781bbc4734d00007d856b747564ccc883f067f1f78d95032f3217d30b3f7986f",
   "files": [
     {
       "href": "src/css/offline-books.css",
@@ -102,6 +102,11 @@
       "href": "src/js/offline-worker.js",
       "bytes": 1599,
       "sha256": "24576ecc2ab5199d8c43db2e68b871e39b08d91b8ae13ac92d9af965181b497e"
+    },
+    {
+      "href": "src/js/startup.js",
+      "bytes": 4911,
+      "sha256": "d4ca1a0d48ff2ef81f77bd15ddc4e33308c5df5456efb85ebf080144068174f2"
     },
     {
       "href": "src/js/vendor/mathml-to-latex.README.md",
