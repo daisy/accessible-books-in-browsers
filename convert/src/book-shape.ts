@@ -1,11 +1,11 @@
 import { JSDOM } from 'jsdom';
+import { serializePage } from './pretty-markup.js';
 
 export type BookDelivery = {
     channel?: string;
     source: string;
     identifier: string;
     converter: string;
-    bootstrap: string;
     page: string;
     metadataXml?: string;
     navigation?: boolean;
@@ -94,7 +94,7 @@ export function shapeBookPage(
         nav.append(home);
         navdoc.body.replaceChildren(nav, navmain);
         navdoc.querySelector('title')!.textContent = title + ' — ' + doc.querySelector('title')!.textContent;
-        navigation[filename] = '<!DOCTYPE html>\n' + navdoc.documentElement.outerHTML;
+        navigation[filename] = serializePage(navdoc, { withMain: true });
     };
     if (delivery.navigation !== false) {
     makeNav('toc.html', 'Contents', [
@@ -142,7 +142,7 @@ export function shapeBookPage(
         details.append(summary, pre);
         section.append(details);
         about.querySelector('main')!.append(section);
-        navigation['about.html'] = '<!DOCTYPE html>\n' + about.documentElement.outerHTML;
+        navigation['about.html'] = serializePage(about, { withMain: true });
     }
     if (hasPages) {
         const pages = doc.createElement('ol');
@@ -188,16 +188,16 @@ export function shapeBookPage(
         resume = doc.querySelector('#webbook-resume-banner')!,
         skip = doc.querySelector('#webbook-skip-link')!;
     doc.body.replaceChildren(skip, basic, main, spine, toolbar, escape, resume);
-    doc.querySelectorAll('script[src]').forEach((node) => node.remove());
+    // No script in the page itself, so its source reads as plain content: the startup script (in
+    // the head, before the first paint) and the bootstrap (deferred) are the book's own files.
+    // The bootstrap is separate from the reader modules it loads, so a broken module can't take
+    // the fallback to the plain page down with it.
+    doc.querySelectorAll('script[src]:not([src="src/js/startup.js"])').forEach((node) => node.remove());
     doc.documentElement.setAttribute('data-webbook-shell', '1');
-    // The bootstrap is kept inline so a broken local module cannot break fallback.
-    const script = doc.createElement('script');
-    script.textContent = delivery.bootstrap.replace(/<\/script/gi, '<\\/script');
-    doc.body.append(script);
     const externalBootstrap = doc.createElement('script');
     externalBootstrap.src = 'src/js/bootstrap.js';
     externalBootstrap.defer = true;
     externalBootstrap.setAttribute('data-webbook-bootstrap', '');
     doc.head.append(externalBootstrap);
-    return { html: '<!DOCTYPE html>\n' + doc.documentElement.outerHTML, navigation };
+    return { html: serializePage(doc), navigation };
 }

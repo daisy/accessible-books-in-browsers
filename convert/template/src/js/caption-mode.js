@@ -7,7 +7,7 @@ import { stepPhrase } from './player.js';
 import { isAnyPopoverOpen, pageAudio } from './dom-utils.js';
 import { registerAction, announceReaderAction } from './reader-actions.js';
 
-// Global, including the inline script's choice before first paint.
+// Global, including the startup script's choice before first paint.
 const CAPTION_STORAGE_KEY = 'webbook-caption-mode';
 
 const CAPTION_CANDIDATE_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption, caption, th, td, .epubtype_pagebreak';

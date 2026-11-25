@@ -126,7 +126,6 @@ async function convert(input: string, output: string, template: string, options:
             : null;
 
         await copyUiAssets(template, outputPaths);
-        const bootstrap = await fs.readFile(path.join(outputPaths.stagingDir, 'src/js/bootstrap.js'), 'utf8');
         await writeServiceWorkerStub(outputPaths);
         const favicon = await createBookFavicon(site.metadata.coverPath, outputPaths);
 
@@ -214,7 +213,7 @@ async function convert(input: string, output: string, template: string, options:
                 publisherHref,
                 hasPublished
             });
-            const shaped = shapeBookPage(html, { channel, source: path.basename(input), identifier: site.metadata.identifier || '', converter: converterVersion, bootstrap, page: page.outputFilename, metadataXml, navigation: page.index === 0 });
+            const shaped = shapeBookPage(html, { channel, source: path.basename(input), identifier: site.metadata.identifier || '', converter: converterVersion, page: page.outputFilename, metadataXml, navigation: page.index === 0 });
             await fs.writeFile(outputPath(outputPaths, page.outputFilename), shaped.html);
             if (page.index === 0) for (const [filename, content] of Object.entries(shaped.navigation)) await fs.writeFile(outputPath(outputPaths, filename), content);
         }

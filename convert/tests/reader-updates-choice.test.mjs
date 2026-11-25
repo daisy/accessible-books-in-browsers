@@ -22,7 +22,13 @@ test('CLI announces the default channel, records an explicit bundled choice, and
   const bootstrap=await fs.readFile(path.join(normal.output,'src/js/bootstrap.js'),'utf8');
   assert.match(bootstrap,/function validateManifest\(/);
   assert.match(bootstrap,/function selectionDecision\(/);
-  assert.equal(doc.body.querySelector('script:not([src])').textContent,bootstrap);
+  // No script in the page itself: the bootstrap is the book's own file, deferred, and the startup
+  // script runs from the head before the first paint
+  assert.equal(doc.querySelectorAll('script:not([src])').length,0);
+  assert(doc.head.querySelector('script[src="src/js/bootstrap.js"][defer]'));
+  const startup=doc.head.querySelector('script[src="src/js/startup.js"]');
+  assert(startup&&!startup.defer&&!startup.async,'the startup script blocks, so it runs before the first paint');
+  await fs.access(path.join(normal.output,'src/js/startup.js'));
   assert(!/^import /m.test(bootstrap));
   // The report is Markdown only; there's no JSON report
   await assert.rejects(fs.access(path.join(normal.output,'conversion-report.json')));

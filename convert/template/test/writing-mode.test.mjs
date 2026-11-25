@@ -15,10 +15,11 @@ dom.window.scrollTo = options => scrolls.push(options);
 const { initWritingMode, applyWritingMode } = await import('../src/js/writing-mode.js');
 const axis = await import('../src/js/reading-axis.js');
 
-// The head script runs as written in the template
+// The startup script runs as written in the template (the head's src/js/startup.js)
+const startupScript = readFileSync(new URL('../src/js/startup.js', import.meta.url), 'utf8');
 function runHeadScript() {
-    const script = dom.window.document.querySelector('head script').textContent;
-    dom.window.eval(script);
+    assert(dom.window.document.querySelector('head script[src="src/js/startup.js"]'));
+    dom.window.eval(startupScript);
 }
 
 test('the head script sets vertical text from the book, unless the reader chose horizontal', () => {

@@ -42,8 +42,9 @@ test('the book\'s scripts, event handlers and script links are removed and repor
   assert(!/headRan|bodyRan|inlineRan|svgRan|externalRan/.test(html));
   assert.match(main.textContent,/Words stay\./);assert.match(main.textContent,/A script link/);
   assert.equal(main.querySelector('a[href$="#top"]')!==null,true,'real links stay');
-  // The reader's own: the inline bootstrap and its external copy
-  assert.equal(doc.querySelectorAll('body > script:not([src])').length,1);
+  // The reader's own: the startup script and the bootstrap, both files, and no script in the page
+  assert.equal(doc.querySelectorAll('script:not([src])').length,0);
+  assert(doc.querySelector('script[src="src/js/startup.js"]'));
   assert(doc.querySelector('script[src="src/js/bootstrap.js"]'));
   // An SVG image keeps its picture, without its scripts
   const svg=await fs.readFile(path.join(output,'images/picture.svg'),'utf8');

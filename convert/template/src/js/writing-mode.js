@@ -2,7 +2,7 @@
 // Vertical text (plan 28). A book in vertical writing (Japanese, Chinese) is shown vertically, read
 // in columns from the right, and the page scrolls sideways. The Writing direction setting can set
 // it horizontal instead: global, like every setting, and only shown on a book with vertical text.
-// The head script sets html.webbook-vertical before the first paint; this keeps it in step with the
+// The startup script sets html.webbook-vertical before the first paint; this keeps it in step with the
 // setting and with pages loaded in place, and makes the mouse wheel and the paging keys move along
 // the text.
 import { publishedAppearanceActive } from './appearance-state.js';
@@ -19,7 +19,7 @@ function bookWritingMode() {
     return mode === 'vertical-rl' || mode === 'vertical-lr' ? mode : null;
 }
 
-// The same decision as the head script in index.html
+// The same decision as the startup script (src/js/startup.js)
 export function applyWritingMode() {
     const root = document.documentElement;
     const book = bookWritingMode();

@@ -91,7 +91,7 @@ async function checkPage(chrome, url, where, { panels, themes }) {
     const out = [];
     for (const theme of themes) {
         // Chosen through Colors, as a reader would (a shared choice, so every book on the origin has
-        // it): Colors sets the light or dark base itself, and the head script reads that before the
+        // it): Colors sets the light or dark base itself, and the startup script reads that before the
         // first paint. Setting the old appearance key alone was reset to the system's by Automatic.
         await chrome.navigate(url);
         await chrome.evaluate(`localStorage.clear(); localStorage.setItem('webbook-colors', '${theme}'); localStorage.setItem('webbook-appearance', '${theme === 'dark' || theme === 'gray' || theme === 'blue' ? 'dark' : 'light'}')`);
@@ -110,7 +110,7 @@ async function checkPage(chrome, url, where, { panels, themes }) {
 }
 
 // Simulate the plain reading layout by blocking /src/js/ requests and removing reader classes
-// after navigation. JavaScript stays enabled for axe, so the inline bootstrap can still run.
+// after navigation. JavaScript stays enabled for axe; the startup script and the bootstrap are blocked with the rest.
 async function checkWithoutJavaScript(chrome, url, where) {
     await chrome.send('Network.enable');
     await chrome.send('Network.setBlockedURLs', { urls: ['*/src/js/*'] });

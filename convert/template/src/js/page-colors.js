@@ -33,11 +33,11 @@ const STANDARD = [
     ['dark', 'Dark']
 ];
 const MIN_CONTRAST = 4.5;
-// Read by the inline script in each page's head (frozen by the contract), which picks the light or
+// Read by the startup script (src/js/startup.js, frozen by the contract), which picks the light or
 // dark base before the first paint. Kept in step with the colors chosen here, so a page loads
 // without a flash of the other one.
 const APPEARANCE_KEY = 'webbook-appearance';
-// The colors as applied, for the same inline script to paint them from the start. Derived from the
+// The colors as applied, for the same startup script to paint them from the start. Derived from the
 // settings above, so it's not in settings files; import and reset remove it (settings-file.js).
 export const APPLIED_KEY = 'webbook-page-colors';
 const MIGRATED_KEY = 'webbook-appearance-migrated';
