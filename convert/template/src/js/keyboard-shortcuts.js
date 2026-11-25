@@ -235,6 +235,13 @@ export function initKeyboardShortcuts() {
         if (isTextEntryTarget(event.target)) return;
         const key = keySpecForEvent(event);
         const action = getActions().find(action => getActionKeys(action.id).some(spec => sameKey(spec, key)));
+        // While the image viewer (a modal dialog) is open, only its own actions run
+        if (document.querySelector('#webbook-image-viewer[open]')) {
+            if (!action?.inImageViewer || !action.isAvailable()) return;
+            event.preventDefault();
+            runAction(action.id);
+            return;
+        }
         // Shortcuts rest while a panel is open, so its own keys work. Explicitly panel-available
         // actions run there only with Alt, Ctrl or Cmd, never on a plain key.
         if (isAnyPopoverOpen() && !(action?.inPanels && (key.alt || key.ctrl || key.meta))) return;

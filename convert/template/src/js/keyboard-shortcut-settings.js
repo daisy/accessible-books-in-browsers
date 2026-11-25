@@ -9,7 +9,8 @@ const ACTION_ORDER = [
     'open-toc', 'toc-levels', 'open-settings', 'open-goto-page', 'open-search', 'open-about',
     'font-smaller', 'font-larger', 'toggle-caption-mode',
     'export-settings', 'import-settings', 'reset-settings',
-    'copy-equation', 'copy-selection', 'copy-code'
+    'copy-equation', 'copy-selection', 'copy-code',
+    'image-zoom-in', 'image-zoom-out', 'image-zoom-fit'
 ];
 
 // Loaded the first time the reader opens the editor (keyboard-shortcuts.js adds the button), and

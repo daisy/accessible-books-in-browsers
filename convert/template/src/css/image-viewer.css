@@ -1,0 +1,100 @@
+/* Enlarging book images (image-viewer.js) */
+.webbook-image-enlarge.webbook {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    margin: .25rem;
+    padding: 0;
+    vertical-align: top;
+    border: 1px solid currentColor;
+    border-radius: .5rem;
+    background: var(--theme-bg);
+    color: var(--theme-fg);
+    cursor: zoom-in;
+}
+/* On the image's top right corner, where anchor positioning works; after it elsewhere */
+.webbook-image-enlarge.webbook-image-enlarge-anchored {
+    position: absolute;
+    top: anchor(top);
+    right: anchor(right);
+    margin: .375rem;
+}
+.webbook-image-enlarge.webbook:focus-visible {
+    outline: 3px solid var(--webbook-focus-color);
+    outline-offset: 2px;
+}
+
+#webbook-image-viewer {
+    box-sizing: border-box;
+    inline-size: 100vw;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--theme-bg);
+    color: var(--theme-fg);
+    writing-mode: horizontal-tb;
+}
+#webbook-image-viewer[open] {
+    display: flex;
+    flex-direction: column;
+}
+#webbook-image-viewer::backdrop {
+    background: rgb(0 0 0 / 85%);
+}
+.webbook-image-viewer-frame {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+    display: grid;
+    cursor: grab;
+}
+.webbook-image-viewer-frame:active { cursor: grabbing; }
+.webbook-image-viewer-frame:focus-visible {
+    outline: 3px solid var(--webbook-focus-color);
+    outline-offset: -3px;
+}
+/* Centered while it fits; from the top left once it's larger, so all of it can be scrolled to */
+.webbook-image-viewer-frame img {
+    margin: auto;
+    max-inline-size: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+.webbook-image-viewer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .5rem;
+    border-block-start: 1px solid color-mix(in srgb, var(--theme-fg) 30%, transparent);
+}
+.webbook-image-viewer-controls button {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    font-size: 1.25rem;
+    border: 1px solid currentColor;
+    border-radius: .5rem;
+    background: var(--theme-bg);
+    color: var(--theme-fg);
+}
+.webbook-image-viewer-controls button:last-child { font-size: 1rem; padding-inline: .75rem; }
+.webbook-image-viewer-controls button:disabled { opacity: .45; }
+.webbook-image-viewer-controls button:focus-visible {
+    outline: 3px solid var(--webbook-focus-color);
+    outline-offset: 2px;
+}
+.webbook-image-viewer-status {
+    min-inline-size: 8rem;
+    margin: 0;
+    text-align: center;
+}
+@media (prefers-contrast: more) {
+    .webbook-image-viewer-controls { border-block-start-color: currentColor; }
+    .webbook-image-viewer-controls button:disabled { opacity: 1; border-style: dashed; }
+}

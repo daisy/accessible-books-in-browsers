@@ -28,6 +28,7 @@ import { initSkipLink } from './skip-link.js';
 import { initReaderActionNotice } from './reader-actions.js';
 import { initSettingsTransfer } from './settings-transfer.js';
 import { initCopyContent } from './copy-content.js';
+import { initImageViewer } from './image-viewer.js';
 import { initResponsiveEquations } from './responsive-equations.js';
 import { initWhereAmI } from './where-am-i.js';
 import { initWritingMode } from './writing-mode.js';
@@ -57,6 +58,7 @@ export async function init() {
     initCurrentPrintPage();
     initNotesInPlace();
     initCopyContent();
+    initImageViewer();
     initResponsiveEquations();
     initSettingsTransfer();
     initOfflineReading();
