@@ -112,3 +112,16 @@ test('export leaves out a value this reader no longer accepts, rather than faili
     assert.equal(exported.settings['webbook-colors'], null);
     assert.equal(exported.settings['webbook-font-size'], '130');
 });
+
+test('import and reset remove the page colors as last applied, and export leaves them out', () => {
+    const applied = JSON.stringify({ '--webbook-page-bg': '#e9d8b4', '--webbook-page-fg': '#3b2a1a' });
+    const store = storage();
+    store.setItem('webbook-colors', 'sepia');
+    store.setItem('webbook-page-colors', applied);
+    assert.equal('webbook-page-colors' in exportSettings(store).settings, false);
+    importSettings(file({ 'webbook-colors': 'dark' }), store);
+    assert.equal(store.getItem('webbook-page-colors'), null);
+    store.setItem('webbook-page-colors', applied);
+    resetSettings(store);
+    assert.equal(store.getItem('webbook-page-colors'), null);
+});

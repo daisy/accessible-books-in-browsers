@@ -37,6 +37,9 @@ const MIN_CONTRAST = 4.5;
 // dark base before the first paint. Kept in step with the colors chosen here, so a page loads
 // without a flash of the other one.
 const APPEARANCE_KEY = 'webbook-appearance';
+// The colors as applied, for the same inline script to paint them from the start. Derived from the
+// settings above, so it's not in settings files; import and reset remove it (settings-file.js).
+export const APPLIED_KEY = 'webbook-page-colors';
 const MIGRATED_KEY = 'webbook-appearance-migrated';
 const systemDark = () => window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
 
@@ -119,12 +122,14 @@ function apply(text, background) {
     if (!text || !background) {
         root.removeAttribute('data-webbook-colors');
         for (const property of properties) root.style.removeProperty(property);
+        writeSetting(APPLIED_KEY, null);
     } else {
         const tokens = pageColorTokens(text, background);
         const values = [toHex(text), toHex(background), toHex(tokens.focus), toHex(tokens.muted),
             toHex(tokens.searchBackground), toHex(tokens.searchText), tokens.scheme];
         properties.forEach((property, i) => root.style.setProperty(property, values[i]));
         root.setAttribute('data-webbook-colors', '');
+        writeSetting(APPLIED_KEY, JSON.stringify(Object.fromEntries(properties.map((property, i) => [property, values[i]]))));
     }
     // The page behind the phrase has changed
     updateHighlightColors();

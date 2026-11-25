@@ -103,9 +103,19 @@ function writeSettings(settings, storage) {
     }
 }
 
+// The page colors as last applied (page-colors.js), worked out again from the settings on the next
+// page; left in place, the next page would first paint in the old colors
+const DERIVED_KEYS = ['webbook-page-colors'];
+function removeDerived(storage) {
+    for (const key of DERIVED_KEYS) {
+        try { storage.removeItem(key); } catch { /* worked out again anyway */ }
+    }
+}
+
 export function importSettings(file, storage = localStorage) {
     const settings = validateSettingsFile(file);
     writeSettings(settings, storage);
+    removeDerived(storage);
 }
 
 export function resetSettings(storage = localStorage) {
@@ -113,4 +123,5 @@ export function resetSettings(storage = localStorage) {
     const appearance = [];
     for (let i = 0; i < storage.length; i++) if (storage.key(i)?.startsWith('webbook-appearance:')) appearance.push(storage.key(i));
     writeSettings(Object.fromEntries([...Object.keys(SETTINGS_DEFINITIONS), ...appearance].map(key => [key, null])), storage);
+    removeDerived(storage);
 }
