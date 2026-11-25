@@ -28938,6 +28938,7 @@ var BLOCKISH = /* @__PURE__ */ new Set([
   "template"
 ]);
 var UNTOUCHED = /* @__PURE__ */ new Set(["pre", "textarea", "script", "style", "svg", "math", "template"]);
+var LAID_OUT = (element) => element.localName === "body" || element.id === "webbook-basic-nav";
 function isBlank(node) {
   return node.nodeType === 3 && !/\S/.test(node.nodeValue || "");
 }
@@ -28946,7 +28947,8 @@ function format2(element, depth, withMain) {
   if (UNTOUCHED.has(name3) || name3 === "main" && !withMain)
     return;
   const children = Array.from(element.childNodes);
-  const allBlocks = children.length > 0 && children.every((node) => isBlank(node) || node.nodeType === 8 || node.nodeType === 1 && (name3 === "body" || BLOCKISH.has(node.localName)));
+  const laidOut = LAID_OUT(element);
+  const allBlocks = children.length > 0 && children.every((node) => isBlank(node) || node.nodeType === 8 || node.nodeType === 1 && (laidOut || BLOCKISH.has(node.localName)));
   if (allBlocks) {
     const doc = element.ownerDocument;
     for (const node of children)
@@ -28981,7 +28983,52 @@ function serializePage(doc, { withMain = false } = {}) {
 }
 
 // ../convert/build/book-shape.js
-var baseline = `html:not(.webbook-js) body{display:block}html:not(.webbook-js) #webbook-basic-nav{display:flex!important;flex-wrap:wrap;gap:1rem;padding:1rem}html:not(.webbook-js) #webbook-spine-nav{display:none}html:not(.webbook-js) #webbook-toolbar{position:static;display:block!important;padding:1rem;background:transparent}html:not(.webbook-js) #webbook-toolbar audio{display:block!important;width:min(100%,40rem)}html:not(.webbook-js) main{padding:1rem;max-width:65ch;margin:auto}html:not(.webbook-js) #webbook-escape-container{display:none}html:not(.webbook-js) #webbook-skip-link{position:static}html:not(.webbook-js) :target{outline:2px solid currentColor;outline-offset:3px}@media(prefers-color-scheme:dark){html:not(.webbook-js):not(.webbook-light){--theme-bg:#111;--theme-fg:#fff;color-scheme:dark}}`;
+var baseline = `
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    `;
 function shapeBookPage(html, delivery) {
   const doc = new JSDOM(html).window.document;
   const navigation2 = {};
