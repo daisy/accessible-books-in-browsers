@@ -1,7 +1,7 @@
 {
   "version": 1,
   "contract": 0,
-  "revision": "65a810749768d2a3fbf6e768b3276d7053751cd39c7e39387a87e26a328f765a",
+  "revision": "9b1d54d91fc9e413b0e724b9125ffef7a3df196796e1da0048c974cb1a3bf6bc",
   "files": [
     {
       "href": "src/css/offline-books.css",
@@ -24,9 +24,9 @@
       "sha256": "2b63f847934357bf63b52122c774ecfa890782f886852263e35d6ebef0db0fde"
     },
     {
-      "href": "src/js/chunk-44YQQOSQ.js",
-      "bytes": 17399,
-      "sha256": "9336bec7595368419a10cb44d5cf86ac164fecc4ea662310bfc72cbfaf53990b"
+      "href": "src/js/chunk-2V5IFMMP.js",
+      "bytes": 183,
+      "sha256": "9f881d4ee294ce9555cbd4a95a090600aa6c60b52310d0474711cb03c813985f"
     },
     {
       "href": "src/js/chunk-CQENM7MV.js",
@@ -34,9 +34,9 @@
       "sha256": "e2d98f7e66abfcd968374751c67f3bd2309ffd768f3303b9b28f079d337020ac"
     },
     {
-      "href": "src/js/chunk-ERKW5WB4.js",
-      "bytes": 2297,
-      "sha256": "4a311e2edf0dc75c45b8d64aee5ee1080676e054bcf0147d7912c286a9cd5d20"
+      "href": "src/js/chunk-EB3VDWUD.js",
+      "bytes": 17399,
+      "sha256": "b30edaf6bd4abe6980464b603dbeddf76b9b16bbb7e18411475ad52f65c0d92f"
     },
     {
       "href": "src/js/chunk-F443KPQR.js",
@@ -54,9 +54,14 @@
       "sha256": "757d830e2920ca12a3d4bd8ab4a21db87e1e06406cbcaf4a6f8b35bef1041c5e"
     },
     {
-      "href": "src/js/chunk-K3F3Y2WL.js",
-      "bytes": 217250,
-      "sha256": "29f6a410da294fb92785f4c121e7d730a54cc81fe6214f0d2db6214d2b2cb465"
+      "href": "src/js/chunk-NMFMO7YX.js",
+      "bytes": 217451,
+      "sha256": "7023f1e834de1bcf4e1c207c600337519dd3a0ef08b965c63e14797654783396"
+    },
+    {
+      "href": "src/js/chunk-ULQ5RSQB.js",
+      "bytes": 2297,
+      "sha256": "0e70d83629b799e9258a9f5def334c59cf67e86d3ad7539ddedeb7d08eb74155"
     },
     {
       "href": "src/js/chunk-VKFVGLPJ.js",
@@ -64,14 +69,9 @@
       "sha256": "b31dfc7302adaedc9544ff19a9705cb1a11f7ce6276845bad180db094f8370dc"
     },
     {
-      "href": "src/js/chunk-YCXKUZPW.js",
-      "bytes": 183,
-      "sha256": "502b9e32254e833671759e127bc574c9d6e09d3d8ba13f157a7d6d7714b09f5f"
-    },
-    {
       "href": "src/js/main.js",
-      "bytes": 150406,
-      "sha256": "a9b804cd501a728af2ef9baca635baaaab469395923b0493f34e88f30289da38"
+      "bytes": 150639,
+      "sha256": "a9bb0535e25e9055219747a9d8168f3e5b578cfe4ee11c52496bf432ed881ce6"
     },
     {
       "href": "src/js/offline-books.js",

@@ -48,7 +48,7 @@ import {
   syncPositionUrl,
   viewportLength,
   writeSetting
-} from "./chunk-K3F3Y2WL.js";
+} from "./chunk-NMFMO7YX.js";
 import {
   cacheCueElements,
   cueForElement,
@@ -191,14 +191,25 @@ function writeSettings(settings, storage) {
     throw new Error("Browser storage is unavailable. Settings could not be saved.");
   }
 }
+var DERIVED_KEYS = ["webbook-page-colors"];
+function removeDerived(storage) {
+  for (const key of DERIVED_KEYS) {
+    try {
+      storage.removeItem(key);
+    } catch {
+    }
+  }
+}
 function importSettings(file, storage = localStorage) {
   const settings = validateSettingsFile(file);
   writeSettings(settings, storage);
+  removeDerived(storage);
 }
 function resetSettings(storage = localStorage) {
   const appearance = [];
   for (let i = 0; i < storage.length; i++) if (storage.key(i)?.startsWith("webbook-appearance:")) appearance.push(storage.key(i));
   writeSettings(Object.fromEntries([...Object.keys(SETTINGS_DEFINITIONS), ...appearance].map((key) => [key, null])), storage);
+  removeDerived(storage);
 }
 
 // template/src/js/settings-transfer.js
@@ -3348,7 +3359,7 @@ async function init() {
   initSkipLink();
   initReaderActionNotice();
   initInPlaceNavigation();
-  import("./chunk-ERKW5WB4.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
+  import("./chunk-ULQ5RSQB.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
 }
 function initSearchOnDemand() {
   const panel = document.getElementById("webbook-search");
