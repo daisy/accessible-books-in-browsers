@@ -1,0 +1,87 @@
+# Conversion report
+
+READER UPDATES: this book will receive reader updates from the beta channel at https://webbook.daisy.org/ui/releases/v0/. To choose a fixed bundled copy, use --no-remote-ui. The address and releases may change; a new contract requires reconverting from the source EPUB. Keep the EPUB.
+
+Source: math.epub; identifier: daisy.diagram.mathMLRecommendation; converter: 1.0.0. Keep the source EPUB for future reconversion.
+
+Changes: 6. Warnings for review: 0. Optional checks: Ace not requested, axe not requested.
+
+## Options used
+
+- Declared language: en
+- Effective language: en
+- publisher styles: true
+- heading titles: true
+- split chapters: true
+- small audio: true
+- audio cleanup: true
+- audio enhancements: warm-eq,compression,noise,deess,declick
+- optional checks: false
+- reader updates: https://webbook.daisy.org/ui/releases/v0/
+
+## Publisher styles (As published)
+
+Counts are selector rules; shared assets are counted once in the total.
+### Total
+
+Rules kept: 51. Frozen: 0. Unapplied: 0.
+Frozen by step: {}.
+Fonts copied: 0 (0 bytes). Images copied: 0 (0 bytes).
+
+### index.html
+
+Rules kept: 0. Frozen: 0. Unapplied: 0.
+Frozen by step: {}.
+Fonts copied: 0 (0 bytes). Images copied: 0 (0 bytes).
+
+### epub-math-introduction.html
+
+Rules kept: 17. Frozen: 0. Unapplied: 0.
+Frozen by step: {}.
+Fonts copied: 0 (0 bytes). Images copied: 0 (0 bytes).
+
+### epub-mathml.html
+
+Rules kept: 17. Frozen: 0. Unapplied: 0.
+Frozen by step: {}.
+Fonts copied: 0 (0 bytes). Images copied: 0 (0 bytes).
+
+### epub-math-image-mathml-fallback.html
+
+Rules kept: 17. Frozen: 0. Unapplied: 0.
+Frozen by step: {}.
+Fonts copied: 0 (0 bytes). Images copied: 0 (0 bytes).
+
+## Audio
+
+Source audio: 0.0 KB. Converted audio: 0.0 KB.
+Mode: small audio (mp3). Maximum encoder duration difference: 0.000 seconds.
+
+Cleanup: on; target -18 LUFS, true peak -1.5 dBTP.
+Filters: 5 ms fades at joins, asubcut=cutoff=90:order=10, acrossover=split=200[lo][hi];[lo]acompressor=threshold=0.015:ratio=20:attack=0.1:release=40:knee=2[loc];[loc][hi]amix=inputs=2,volume=2, equalizer=f=220:t=q:w=1:g=0.75, equalizer=f=2800:t=q:w=0.7:g=-3, equalizer=f=5200:t=q:w=1:g=-1, acompressor=threshold=0.063:ratio=2:attack=20:release=250:makeup=1.1, afftdn=nr=8:nf=-35, deesser=i=0.2:m=0.5:f=0.5, adeclick, raised to the loudness target if quieter (never lowered), peak limiter.
+Loudness range before cleanup: not measurable.
+
+## Changes (6)
+
+### Book styles kept as reader classes (font-style) (4)
+
+- epub-mathml.html: 2
+- epub-math-image-mathml-fallback.html: 2
+
+### Empty spans unwrapped (1)
+
+- epub-math-image-mathml-fallback.html: 1
+
+### Ineffective xml:lang attributes removed (1)
+
+- index.html: 1
+
+## Warnings (0)
+
+No warnings.
+
+## Optional checks
+
+- Ace: not requested. Run with --check to request this check.
+- axe: not requested. Run with --check to request this check.
+

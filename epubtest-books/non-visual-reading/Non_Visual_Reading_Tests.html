@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1"><head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <!-- minimum-scale=1: a vertical book scrolls sideways, and without it a phone browser widens the page to the whole text, so the toolbars and messages run off the screen. Zooming in still works. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Non-Visual Reading Tests – Fundamental Accessibility Tests: Non-Visual Reading</title>
+    <!-- before the head script, which reads this book's As published setting -->
+    <meta name="webbook-book-id" content="com.github.epub-testsuite.epub30-test-0302-2.0.1">
+    <script>
+        (() => {
+            // The reader's layout from the first paint, instead of the plain page's until bootstrap.js
+            // (deferred) runs. Same rule as baselineDecision in bootstrap-policy.js; bootstrap.js still
+            // decides, and if it never runs (it failed to load), the plain page comes back.
+            try {
+                const root = document.documentElement;
+                const url = new URL(location.href);
+                let failed = null;
+                try { failed = sessionStorage.getItem('webbook-ui:' + new URL('./', url).href + ':baseline'); } catch { }
+                const auto = url.searchParams.get('webbook-ui') === 'auto';
+                if (!(location.protocol === 'file:' || (failed || url.searchParams.get('webbook-baseline') === '1') && !auto)) {
+                    root.classList.add('webbook-js');
+                    addEventListener('load', () => { if (!window.webbookBootstrapStarted) root.classList.remove('webbook-js'); });
+                }
+            } catch { }
+            try {
+                const root = document.documentElement;
+                const appearance = localStorage.getItem('webbook-appearance') || 'auto';
+                const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+                const dark = appearance === 'dark' || (appearance === 'auto' && prefersDark);
+                root.classList.toggle('webbook-dark', dark);
+                root.classList.toggle('webbook-light', !dark);
+
+                const storedSize = parseInt(localStorage.getItem('webbook-font-size') || '100', 10);
+                const size = Number.isFinite(storedSize) ? Math.min(200, Math.max(50, storedSize)) : 100;
+                root.style.setProperty('--webbook-main-font-size', `${size}%`);
+                root.style.setProperty('--webbook-font-scale', String(size / 100));
+
+                const storedFont = localStorage.getItem('webbook-font-family') || 'system-ui';
+                const font = ['system-ui', 'sans-serif', 'serif'].includes(storedFont) ? storedFont : 'system-ui';
+                // Serif and sans serif as settings.js sets them (FONT_STACKS: keep the two the same)
+                const stacks = { serif: 'Charter, "Bitstream Charter", serif', 'sans-serif': '"Avenir Next", Verdana, sans-serif' };
+                root.style.setProperty('--webbook-main-font-family', stacks[font] ?? font);
+
+                // Line length, as text-spacing.js sets it (keep the two the same), so the text
+                // doesn't change width when the reader starts
+                const floor = 'min(100%, 20rem)', narrow = `max(min(50ch, 50%), ${floor})`;
+                const lengths = { narrow, medium: `max(min(65ch, 75%), ${narrow})`, wide: '100%' };
+                const storedLength = localStorage.getItem('webbook-line-length');
+                const length = Object.hasOwn(lengths, storedLength) ? storedLength : 'medium';
+                root.setAttribute('data-webbook-line-length', length);
+                root.style.setProperty('--webbook-line-length', lengths[length]);
+
+                root.classList.toggle('webbook-caption-mode', localStorage.getItem('webbook-caption-mode') === 'true');
+
+                // As published, saved per book (appearance.js)
+                const bookId = document.querySelector('meta[name="webbook-book-id"]')?.content?.trim() || '';
+                const published = root.hasAttribute('data-webbook-has-published')
+                    && localStorage.getItem('webbook-appearance:' + bookId) === 'published';
+                if (published) root.setAttribute('data-webbook-appearance', 'published');
+
+                // Vertical text (writing-mode.js): always as published, else unless the reader chose horizontal
+                const writing = root.getAttribute('data-webbook-writing-mode');
+                const vertical = (writing === 'vertical-rl' || writing === 'vertical-lr')
+                    && (published || localStorage.getItem('webbook-writing-mode') !== 'horizontal');
+                root.classList.toggle('webbook-vertical', vertical);
+                root.classList.toggle('webbook-vertical-lr', vertical && writing === 'vertical-lr');
+            } catch { }
+        })();
+    </script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+<link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-3c16cd671868f2bca549.css"><meta name="webbook-source" content="{&quot;file&quot;:&quot;non-visual-reading.epub&quot;,&quot;identifier&quot;:&quot;com.github.epub-testsuite.epub30-test-0302-2.0.1&quot;,&quot;converter&quot;:&quot;1.0.0&quot;}"><meta name="webbook-ui-channel" content="https://webbook.daisy.org/ui/releases/v0/"><link rel="preconnect" href="https://webbook.daisy.org" crossorigin="anonymous"><meta name="referrer" content="no-referrer"><style data-webbook-baseline="">html:not(.webbook-js) body{display:block}html:not(.webbook-js) #webbook-basic-nav{display:flex!important;flex-wrap:wrap;gap:1rem;padding:1rem}html:not(.webbook-js) #webbook-spine-nav{display:none}html:not(.webbook-js) #webbook-toolbar{position:static;display:block!important;padding:1rem;background:transparent}html:not(.webbook-js) #webbook-toolbar audio{display:block!important;width:min(100%,40rem)}html:not(.webbook-js) main{padding:1rem;max-width:65ch;margin:auto}html:not(.webbook-js) #webbook-escape-container{display:none}html:not(.webbook-js) #webbook-skip-link{position:static}html:not(.webbook-js) :target{outline:2px solid currentColor;outline-offset:3px}@media(prefers-color-scheme:dark){html:not(.webbook-js):not(.webbook-light){--theme-bg:#111;--theme-fg:#fff;color-scheme:dark}}</style><meta name="webbook-page-file" content="Non_Visual_Reading_Tests.html"><meta name="webbook-page-number" content="4"><meta name="webbook-page-count" content="5"><meta name="webbook-page-label" content="Section: Non-Visual Reading Tests"><script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script></head>
+
+<body><a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a><nav id="webbook-basic-nav" aria-label="Book"><a href="toc.html#toc-4">Contents</a><a href="about.html">About</a><a href="introduction.html" rel="prev" id="webbook-basic-previous">Previous</a><a href="supplement.html" rel="next" id="webbook-basic-next">Next</a></nav><main id="webbook-main">
+  <h1 id="h-0" tabindex="-1">Non-Visual Reading Tests<a href="#h-0" rel="bookmark" class="webbook" title="Link to Non-Visual Reading Tests" aria-label="Link to Non-Visual Reading Tests" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h1>
+  <p>The tests given below are for evaluating the reading experience with the chosen assistive technology tool such as the Screen Reader or Refreshable Braille Display. Do not perform the tests given in this chapter using the Read Aloud feature of the Reading System. </p>
+  <section id="reading-010" class="test">
+    <h2 id="h-1" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-010</span> <span class="test-title">Initiate "read from here"</span><a href="#h-1" rel="bookmark" class="webbook" title="Link to reading-010 Initiate &quot;read from here&quot;" aria-label="Link to reading-010 Initiate &quot;read from here&quot;" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <div class="desc">
+      <p>Focus on the beginning of a paragraph or a sentence and initiate reading. Reading should continue until interrupted by the user or at the end of the current document, e.g. current chapter. </p>
+      <p>The text being read should preferably remain in view, but this is not a requirement to pass the test.</p>
+    </div>
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+  </section>
+  <section id="reading-110" class="test">
+    <h2 id="h-2" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-110</span> <span class="test-title">Stop and resume reading at the same reading location</span><a href="#h-2" rel="bookmark" class="webbook" title="Link to reading-110 Stop and resume reading at the same reading location" aria-label="Link to reading-110 Stop and resume reading at the same reading location" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <div class="desc">
+      <ol id="list-1">
+        <li>Initiate reading from any point in the book. </li>
+        <li>Stop reading and note the last read position. </li>
+        <li>Initiate reading again and check if reading starts at the last read location. </li>
+      </ol>
+    </div>
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+  </section>
+  <section id="reading-210" class="test">
+    <h2 id="h-3" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-210</span> <span class="test-title">All text should be read in the proper order</span><a href="#h-3" rel="bookmark" class="webbook" title="Link to reading-210 All text should be read in the proper order" aria-label="Link to reading-210 All text should be read in the proper order" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <div class="desc">
+      <p>Sample text has been provided to test the reading order. The Paragraph 2 should be read after Paragraph 1. Note that visually Paragraph 2 is placed to the left of Paragraph 1 but it is second in the reading order. </p>
+    </div>
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+    <section class="sample-text webbook-style-padding-left-1" id="section-1">
+      <p class="sample webbook-style-margin-left-1">
+        Paragraph 1: Mother's Day is a celebration honoring mothers and motherhood, maternal bonds, and the influence of mothers in society. It is celebrated on various days in many parts of the world, most commonly in the months of March or May. It
+        complements similar celebrations honoring family members, such as Father's Day and Siblings Day.
+      </p>
+      <p class="sidebartype webbook-style-margin-left-1 webbook-style-padding-left-1">
+        Paragraph 2: Mothers's Day in Israel: The Jewish population celebrates Mother's Day on Shevat 30 of the Jewish calendar, which falls between 30 January and 1 March. The celebration was set as the same date that Henrietta Szold died.
+      </p>
+    </section>
+  </section>
+  <section id="reading-310" class="test">
+    <h2 id="h-4" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-310</span> <span class="test-title">Image alternate text reading</span><a href="#h-4" rel="bookmark" class="webbook" title="Link to reading-310 Image alternate text reading" aria-label="Link to reading-310 Image alternate text reading" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <p><img src="images/mobydick.jpg" alt="Moby Dick with a sailor in his mouth and several with harpoons hanging on him and their ship in the background"></p>
+    <p class="desc">Ensure that the alternate text for the image is available. </p>
+    <p class="eval webbook-style-bold">If you can access the alternate text of the image above and are able to read it character by character as well as word by word then the test passes. The alternate text should read as "Moby Dick with a sailor in his mouth and
+      several with harpoons hanging on him and their ship in the background."</p>
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+  </section>
+
+  <section id="reading-420" class="test">
+    <h2 id="h-5" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-420</span> <span class="test-title">Footnote Reading</span><a href="#h-5" rel="bookmark" class="webbook" title="Link to reading-420 Footnote Reading" aria-label="Link to reading-420 Footnote Reading" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <p class="desc">This tests the usability and functionality of footnotes. The markup includes the semantics that the reference  is to   a note,which could be announced to the reader. The destination could be a footnote or an endnote  and announced to the reader. The link back to the original position has the semantics that it is a backlink and could also be announced to the reader.</p>
+
+<p>To pass this test:</p>
+<ul id="list-2">
+<li>Assistive technology is able to detect the reference to the footnote and reach  the content of the footnote.</li>
+<li>Assistive technology is able to read the content of the footnote.</li>
+<li>The Reading System  provides a mechanism to move back to the original reading position from the footnote, or the backlink is used to return to the original position.</li>
+</ul>
+
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+
+<p>Please put into the notes if the link to the note was announced, and upon reaching the destination  that it was a footnote. Include if the Reading System included its own mechanism to return to the original location or if the backlink was announced and used to return to the exact location.</p>
+<h3 id="h-6" tabindex="-1">Sample Footnote testing   example<a href="#h-6" rel="bookmark" class="webbook" title="Link to Sample Footnote testing example" aria-label="Link to Sample Footnote testing example" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+<p>
+     Chief Joseph was a leader of the Nez Perce tribe, who resisted the U.S. government’s attempt to remove them from their ancestral lands in the Wallowa Valley of Oregon. In 1877, after a series of violent encounters with white settlers, Chief Joseph and his people decided to flee the U.S. and seek refuge in Canada, where they hoped to join the Lakota people under Sitting Bull. Along the way, they fought several battles with the U.S. Army, who pursued them relentlessly. Chief Joseph also drove a large herd of horses<a id="backlink-target" href="#ft2f" role="doc-noteref" data-webbook-epub-type="noteref" class="epubtype_noteref"><sup class="webbook-style-bold">1</sup></a>, which he used for transportation and trade. He managed to lead his people across more than 1,000 miles of rugged terrain, reaching the border of Montana and Canada. However, he was surrounded by the army and forced to surrender, ending his remarkable journey of resistance and survival.
+   </p>
+<p>This is a filler paragraph to show there would be text between the note reference and the footnote.</p>
+<aside id="ft2f" role="doc-footnote" class="webbook-style-italic webbook-style-margin-left-1 webbook-style-padding-left-1 epubtype_footnote webbook-publisher-r44" data-webbook-epub-type="footnote">
+<p><a href="#backlink-target" role="doc-backlink">[return to note reference 1 about Chief Joseph]</a></p>
+   <p>
+     1 The Appaloosa is a spotted horse breed that originated from the selective breeding practices of the Nez Perce tribe in the northwestern U.S. The Nez Perce valued the Appaloosa for its speed, endurance, intelligence, and spiritual power. The name Appaloosa may have derived from the Palouse River or the Palouse tribe, which were associated with the Nez Perce. The Appaloosa is the official state horse of Idaho and a symbol of the region </p>
+
+</aside>
+
+<p>End of the footnote testing item.</p>
+  </section>
+
+
+  <section id="reading-510" class="test">
+    <h2 id="h-7" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-510</span> <span class="test-title">TTS allows pause for indicating headings, paragraphs, list items, etc</span><a href="#h-7" rel="bookmark" class="webbook" title="Link to reading-510 TTS allows pause for indicating headings, paragraphs, list items, etc" aria-label="Link to reading-510 TTS allows pause for indicating headings, paragraphs, list items, etc" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <p class="desc">The user should be able to identify the difference between content items such as headings, paragraphs or list items by sufficient pauses in the TTS reading or appropriate formatting in the Braille device.</p>
+    <p>Read the text below using TTS and listen for the pauses.</p>
+    <h3 id="h-8" tabindex="-1">Text for testing TTS<a href="#h-8" rel="bookmark" class="webbook" title="Link to Text for testing TTS" aria-label="Link to Text for testing TTS" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+    <p>The above heading should not have run into this text as if it were one sentence. Now we have a regular sentence that includes a comma, so it should be spoken as two phrases. And a pause should have indicated that this is a separate sentence.
+    </p>
+    <p>This is a new paragraph. Below is a list, which should be read as three separate groups:</p>
+    <ul id="list-3">
+      <li>Red, green, blue</li>
+      <li>One, two, three</li>
+      <li>Alpha, bravo, charlie</li>
+    </ul>
+    <p>End of text for testing TTS.</p>
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+  </section>
+  <section id="reading-610" class="test">
+    <h2 id="h-9" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-610</span> <span class="test-title">Navigate between the cells, rows and columns in the table</span><a href="#h-9" rel="bookmark" class="webbook" title="Link to reading-610 Navigate between the cells, rows and columns in the table" aria-label="Link to reading-610 Navigate between the cells, rows and columns in the table" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <p class="desc">Check if you can navigate between the rows and columns of the table</p>
+    <p>Sample table is given below. </p>
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+  </section>
+  <section id="table-example">
+    <div class="webbook-table-scroll" role="region" tabindex="0" aria-labelledby="table-caption-1" data-webbook-reader=""><table id="table-1">
+      <caption id="table-caption-1">Table of 4 columns and 5 rows, showing population figures for major U.S. cities.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Rank</th>
+          <th scope="col">City</th>
+          <th scope="col">State</th>
+          <th scope="col">Population</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>New York</td>
+          <td>New York</td>
+          <td>8,213,839</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Los Angeles</td>
+          <td>California</td>
+          <td>3,794,640</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Chicago</td>
+          <td>Illinois</td>
+          <td>2,824,584</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Houston</td>
+          <td>Texas</td>
+          <td>2,076,189</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Philadelphia</td>
+          <td>Pennsylvania</td>
+          <td>1,517,628</td>
+        </tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section id="reading-710" class="test">
+    <h2 id="h-10" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-710</span> <span class="test-title">Navigate between internal hyperlinks</span><a href="#h-10" rel="bookmark" class="webbook" title="Link to reading-710 Navigate between internal hyperlinks" aria-label="Link to reading-710 Navigate between internal hyperlinks" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <p class="desc">Check if you can navigate between internal hyperlinks.</p>
+    <ol id="list-4">
+      <li>Navigate to and select the internal hyperlink.</li>
+      <li>Verify that focus has moved to the new location.</li>
+
+    </ol>
+    <p class="eval webbook-style-bold">If you can navigate from this paragraph to the link target by selecting <a href="supplement.html#link-target-1">this link</a></p>
+    <p>, then this test passes.</p>
+    <p>Please check if the reading system has a go-back feature that allows you to return to this location. Place information about this functionality in the notes.</p>
+  </section>
+  <section id="reading-810" class="test">
+    <h2 id="h-11" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-810</span> <span class="test-title">Move to the next block item</span><a href="#h-11" rel="bookmark" class="webbook" title="Link to reading-810 Move to the next block item" aria-label="Link to reading-810 Move to the next block item" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <div class="desc">
+      <p>Check if you can move to the next available page element e.g. paragraph, image or table by using a common key/gesture like swipe right, down arrow etc.</p>
+    </div>
+    <p>Sample text has been provided below to perform this test. If on using the "next item" gesture/command the focus moves to the next block element on this page e.g. paragraph, figures, footnote etc. then this test passes. </p>
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+  </section>
+  <section class="sample-text webbook-style-padding-left-1" id="sample-text">
+    <figure class="image" id="figure-1">
+      <img src="images/img01.jpg" alt="Figure">
+      <figcaption>Figure 2.2 caption: Neurons transmit information to other neurons. Information passes from the axon of the presynaptic neuron to the dendrites of the postsynaptic neuron. </figcaption>
+    </figure>
+    <p>Paragraph: The site where a presynaptic terminal ends in close proximity to a receiving dendrite is called the <dfn data-webbook-epub-type="keyword" class="epubtype_keyword">synapse</dfn>. The cell that sends out information is called the<dfn data-webbook-epub-type="keyword" class="epubtype_keyword">presynaptic</dfn>
+      neuron, and the cell that receives the information is called the <dfn data-webbook-epub-type="keyword" class="epubtype_keyword">postsynaptic</dfn> neuron. The intercellular space between the presynaptic and postsynaptic neurons is called the <dfn data-webbook-epub-type="keyword" class="epubtype_keyword">synaptic
+        space</dfn> or <dfn data-webbook-epub-type="keyword" class="epubtype_keyword">synaptic cleft</dfn>. An average neuron forms approximately 1,000 synapses with other neurons. It has been estimated that there are more synapses in the human brain than there are stars in our galaxy.
+    </p>
+    <figure class="image" id="figure-2">
+      <img src="images/img02.jpg" alt="Figure">
+      <figcaption>Figure 2.3 caption: The synapse is the site where chemical signals pass between neurons. Neurotransmitters are released from the presynaptic neuron terminals into the extracellular space, the synaptic cleft or synaptic space. The
+        released neurotransmitter molecules can then bind to specific receptors on the postsynaptic neuron to elicit a response. Excess neurotransmitter can then be reabsorbed into the presynaptic neuron through the action of specific reuptake
+        molecules called transporters. This process ensures that the signal is terminated when appropriate. </figcaption>
+    </figure>
+    <p>Paragraph: The brain contains another class of cells called glia. There are as many as 10 to 50 times more glial cells than neurons in the central nervous system. Glial cells are categorized as microglia or macroglia. Microglia are phagocytic
+      cells that are mobilized after injury, infection, or disease. They are derived from macrophages and are unrelated to other cell types in the nervous system. </p>
+    <ul id="list-5">
+      <li>List: Support elements in the nervous system, providing structure and separating and insulating groups of neurons;</li>
+      <li>Oligodendrocytes in the central nervous system and Schwann cells in the peripheral nervous system, which form myelin, the sheath that wraps around certain axons;</li>
+      <li>Scavengers that remove debris after injury or neuronal death;</li>
+      <li>Helpers in regulating the potassium ion (K+) concentration in the extracellular space and taking up and removing chemical neurotransmitters from the extracellular space after synaptic transmission;</li>
+      <li>Guides for the migration of neurons and for the outgrowth of axons during development; and</li>
+      <li>Inducers of the formation of impermeable tight junctions in endothelial cells that line the capillaries and venules of the brain to form the blood-brain barrier.<a role="doc-noteref" href="#fn03" data-webbook-epub-type="noteref" class="epubtype_noteref" id="note-reference-1">3</a></li>
+    </ul>
+    <aside aria-labelledby="sidebar-heading" class="webbook-style-margin-left-1 webbook-style-padding-left-1 webbook-box epubtype_sidebar webbook-publisher-r42" data-webbook-epub-type="sidebar" id="sidebar-1">
+      <h3 id="sidebar-heading" tabindex="-1">Sidebar: The Blood-Brain Barrier<a href="#sidebar-heading" rel="bookmark" class="webbook" title="Link to Sidebar: The Blood-Brain Barrier" aria-label="Link to Sidebar: The Blood-Brain Barrier" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+      <p>The blood-brain barrier protects the neurons and glial cells in the brain from substances that could harm them. Endothelial cells that form the capillaries and venules make this barrier, forming impermeable tight junctions. </p>
+      <p>Astrocytes surround the endothelial cells and induce them to form these junctions. Unlike blood vessels in other parts of the body that are relatively leaky to a variety of molecules, the blood-brain barrier keeps many substances, including
+        toxins, away from the neurons and glia.</p>
+    </aside>
+    <p>Paragraph: Scientists know less about the functions of glial cells than they do about the functions of neurons. Glial cells fulfill a variety of functions including as</p>
+    <p>Paragraph: The billions of neurons that make up the brain coordinate thought, behavior, homeostasis, and more. How do all these neurons pass and receive information?</p>
+    <p>Paragraph: Neurons convey information by transmitting messages to other neurons or other types of cells, such as muscles. </p>
+    <aside id="fn03" role="doc-footnote" aria-labelledby="footnote-label" class="webbook-style-italic webbook-style-margin-left-1 webbook-style-padding-left-1 epubtype_footnote webbook-publisher-r44" data-webbook-epub-type="footnote">
+      <p><span id="footnote-label">Footnote 3</span>: Kandel, E. R. 1991. Nerve cells and behavior. In E.R. Kandel, J.H. Schwartz, and T.M. Jessell (Eds.), Principles of Neural Science, 3rd edition (pp. 18-32). </p>
+    </aside>
+  </section>
+  <section id="reading-910" class="test">
+    <h2 id="h-13" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-910</span> <span class="test-title">Navigate by characters</span><a href="#h-13" rel="bookmark" class="webbook" title="Link to reading-910 Navigate by characters" aria-label="Link to reading-910 Navigate by characters" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <p class="desc">Check if it is possible to navigate to next and previous character in the book text by way of any command or gesture.</p>
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+  </section>
+  <section id="reading-1010" class="test">
+    <h2 id="h-14" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-1010</span> <span class="test-title">Navigate by words</span><a href="#h-14" rel="bookmark" class="webbook" title="Link to reading-1010 Navigate by words" aria-label="Link to reading-1010 Navigate by words" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <p class="desc">Check if it is possible to navigate to next and previous word in the book text by way of any command or gesture.</p>
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+  </section>
+  <section id="reading-1110" class="test">
+    <h2 id="h-15" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-1110</span> <span class="test-title">Navigate by lines</span><a href="#h-15" rel="bookmark" class="webbook" title="Link to reading-1110 Navigate by lines" aria-label="Link to reading-1110 Navigate by lines" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <p class="desc">Check if it is possible to navigate to next and previous line in the book text by way of any command or gesture.</p>
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+  </section>
+  <section id="reading-1210" class="test">
+    <h2 id="h-16" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-1210</span> <span class="test-title">Navigate the content by headings</span><a href="#h-16" rel="bookmark" class="webbook" title="Link to reading-1210 Navigate the content by headings" aria-label="Link to reading-1210 Navigate the content by headings" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <p class="desc">Check if you can move to the next and previous headings in this book without using the Table of Contents.</p>
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+  </section>
+  <section id="reading-1310" class="test">
+    <h2 id="h-17" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-1310</span> <span class="test-title">Select and copy text</span><a href="#h-17" rel="bookmark" class="webbook" title="Link to reading-1310 Select and copy text" aria-label="Link to reading-1310 Select and copy text" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <p class="desc">Reading systems should provide the ability to copy pieces of text that could be used for notes, in quotations, or to facilitate searching terms contained in the book. In some cases, this could be achieved using an AT such as a
+      screen reader, for instance with a dedicated cursor or other procedures. </p>
+    <p>Copy the text (399 characters) between the words "Begin" and "End" from the passage below. </p>
+    <p>Begin Consider the subtleness of the sea; how its most dreaded creatures glide under water, unapparent for the most part, and treacherously hidden beneath the loveliest tints of azure. Consider also the devilish brilliance and beauty of many
+      of its most remorseless tribes, as the dainty embellished shape of many species of sharks. Consider, once more, the universal cannibalism of the sea; all whose creatures prey upon each other, carrying on eternal war since the world began. </p>
+    <p>End</p>
+    <p>If the text can be accurately selected, copied and pasted into another application, then mark the test as passed. Explain the mechanism in a note to assist other users.</p>
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+  </section>
+<section id="reading-1410" class="test">
+<h2 id="h-18" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-1410</span> <span class="test-title">MathML Reading</span><a href="#h-18" rel="bookmark" class="webbook" title="Link to reading-1410 MathML Reading" aria-label="Link to reading-1410 MathML Reading" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+
+<p class="desc">The block and inline math expressions   below are in the MathML format.  We want to determine that the Assistive Technology (AT) identifies the math and enables the detailed exploration of the math with the chosen  AT.</p>
+
+
+<p class="eval webbook-style-bold">Check if the assistive technology reports the presence of the MathML expressions in both     samples. Check that both of  the MathML expressions are read correctly, and the elements of the math expressions can be explored at different levels using the features of the assistive technology.
+The test fails if you  cannot read/hear the equation containing an equals sign and the presence of a fraction contained within.
+Indicate Pass or Fail.</p>
+
+<h3 id="h-19" tabindex="-1">MathML Block Test<a href="#h-19" rel="bookmark" class="webbook" title="Link to MathML Block Test" aria-label="Link to MathML Block Test" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+    <p>Block Math Equation will appear between the following two lines.</p>
+    <hr>
+        Text before block math.
+        <span>
+            <math display="block">
+              <mrow>
+                <mstyle displaystyle="true">
+                  <mi>y</mi>
+                  <mo>−<!-- − --></mo>
+                  <msub>
+                    <mi>y</mi>
+                    <mrow>
+                      <mn>1</mn>
+                    </mrow>
+                  </msub>
+                  <mo>=</mo>
+                  <mrow>
+                    <mfrac>
+                      <mrow>
+                        <msub>
+                          <mi>y</mi>
+                          <mrow>
+                            <mn>2</mn>
+                          </mrow>
+                        </msub>
+                        <mo>−<!-- − --></mo>
+                        <msub>
+                          <mi>y</mi>
+                          <mrow>
+                            <mn>1</mn>
+                          </mrow>
+                        </msub>
+                      </mrow>
+                      <mrow>
+                        <msub>
+                          <mi>x</mi>
+                          <mrow>
+                            <mn>2</mn>
+                          </mrow>
+                        </msub>
+                        <mo>−<!-- − --></mo>
+                        <msub>
+                          <mi>x</mi>
+                          <mrow>
+                            <mn>1</mn>
+                          </mrow>
+                        </msub>
+                      </mrow>
+                    </mfrac>
+                  </mrow>
+                  <mo stretchy="false">(</mo>
+                  <mi>x</mi>
+                  <mo>−<!-- − --></mo>
+                  <msub>
+                    <mi>x</mi>
+                    <mrow>
+                      <mn>1</mn>
+                    </mrow>
+                  </msub>
+                  <mo stretchy="false">)</mo>
+                </mstyle>
+              </mrow>
+          </math>
+        </span>
+        Text after block math.
+
+
+     <hr>
+<h3 id="h-20" tabindex="-1">MathML Inline Test<a href="#h-20" rel="bookmark" class="webbook" title="Link to MathML Inline Test" aria-label="Link to MathML Inline Test" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+    <p>Inline Math Equation will appear between the following two lines.</p>
+    <hr>
+        Text before inline math.
+        <span>
+            <math display="inline">
+              <mrow>
+                <mstyle displaystyle="true">
+                  <mi>y</mi>
+                  <mo>−<!-- − --></mo>
+                  <msub>
+                    <mi>y</mi>
+                    <mrow>
+                      <mn>1</mn>
+                    </mrow>
+                  </msub>
+                  <mo>=</mo>
+                  <mrow>
+                    <mfrac>
+                      <mrow>
+                        <msub>
+                          <mi>y</mi>
+                          <mrow>
+                            <mn>2</mn>
+                          </mrow>
+                        </msub>
+                        <mo>−<!-- − --></mo>
+                        <msub>
+                          <mi>y</mi>
+                          <mrow>
+                            <mn>1</mn>
+                          </mrow>
+                        </msub>
+                      </mrow>
+                      <mrow>
+                        <msub>
+                          <mi>x</mi>
+                          <mrow>
+                            <mn>2</mn>
+                          </mrow>
+                        </msub>
+                        <mo>−<!-- − --></mo>
+                        <msub>
+                          <mi>x</mi>
+                          <mrow>
+                            <mn>1</mn>
+                          </mrow>
+                        </msub>
+                      </mrow>
+                    </mfrac>
+                  </mrow>
+                  <mo stretchy="false">(</mo>
+                  <mi>x</mi>
+                  <mo>−<!-- − --></mo>
+                  <msub>
+                    <mi>x</mi>
+                    <mrow>
+                      <mn>1</mn>
+                    </mrow>
+                  </msub>
+                  <mo stretchy="false">)</mo>
+                </mstyle>
+              </mrow>
+          </math>
+        </span>
+       Text after inline math.
+   <hr>
+<p>Please describe your reading experience in the notes. If you are using refreshable braille, please also describe that experience.
+</p>
+</section>
+<section id="reading-1510" class="test">
+    <h2 id="h-21" tabindex="-1"><span class="test-id webbook-style-not-italic">reading-1510</span> <span class="test-title">TTS Change Languages Automatically</span><a href="#h-21" rel="bookmark" class="webbook" title="Link to reading-1510 TTS Change Languages Automatically" aria-label="Link to reading-1510 TTS Change Languages Automatically" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+    <p class="desc">Screen readers and other Assistive Technology that use TTS should be able to detect language changes marked in XHTML content. A screen reader should be able to be configured to automatically change the TTS speaking language when it encounters a language change in the XHTML. This test contains English, German, French, and Italian.</p>
+
+<p> Configure your screen reader or other Assistive Technology to automatically change the TTS language. Read the phrases below line by line and continuously. The test passes if the TTS language changes as it encounters the language change.</p>
+
+    <p class="eval webbook-style-bold">Indicate Pass or Fail.</p>
+<h3 id="h-22" tabindex="-1">Language Change Test<a href="#h-22" rel="bookmark" class="webbook" title="Link to Language Change Test" aria-label="Link to Language Change Test" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+
+<p>In English, "Good morning my darling."<br>
+  In German, <span lang="de">"Guten Morgen, mein Liebling."</span><br>
+In french, <span lang="fr">"Bonjour ma chérie."</span><br>
+in Italian, <span lang="it">"Buongiorno amore mio."</span>
+</p>
+<p>End of language change testing.</p>
+</section>
+
+
+
+
+</main><nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="introduction.html" rel="prev" title="Previous: Introduction" aria-label="Previous: Introduction">Previous</a>
+        <a id="webbook-next-document" href="supplement.html" title="Next: Supplemental content" aria-label="Next: Supplemental content" class="webbook-lightup" rel="next">Next</a>
+    </nav><div id="webbook-toolbar"></div><div id="webbook-escape-status" role="status"></div><div id="webbook-resume-banner" role="status" hidden=""></div><script>"use strict";
+(() => {
+  // template/src/js/bootstrap-policy.js
+  var uiKey = (root) => "webbook-ui:" + root;
+  var validVersion = (value) => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/.test(value);
+  var validOverride = (value) => ["local", "remote", "auto"].includes(value) || value?.startsWith("release:") && validVersion(value.slice(8));
+  function overrideDecision(parameter, stored) {
+    if (!validOverride(parameter)) return { value: stored || null, changed: false };
+    return { value: parameter === "auto" ? null : parameter, changed: true, persistent: parameter === "local" };
+  }
+  function validateManifest(data, { contract, channel, local }) {
+    if (!data || data.contract !== contract) throw new Error("Wrong UI contract");
+    if (data.useLocal === true) return local;
+    if (data.protocol !== void 0 && data.protocol !== 1) throw new Error("Incompatible offline protocol");
+    if (!validVersion(data.version) || data.minBootstrap !== 1) throw new Error("Incompatible release");
+    const base = new URL(data.version + "/", channel);
+    const file = (value, fallback) => {
+      if (typeof (value || fallback) !== "string") throw new Error("Missing release file");
+      const url = new URL(value || fallback, channel);
+      if (url.origin !== base.origin || !url.href.startsWith(base.href) || /[\\\u0000]|(?:^|\/)\.\.(?:\/|$)/.test(decodeURIComponent(url.pathname)) || url.search || url.hash) throw new Error("Invalid release path");
+      return url.href;
+    };
+    return { contract, channel: new URL(channel).href, version: data.version, script: file(data.script), stylesheet: file(data.stylesheet), inventory: file(data.inventory, `${data.version}/ui-files.json`), worker: data.worker ? file(data.worker) : null, protocol: 1, integrity: data.integrity };
+  }
+  function releaseSelection(version, options) {
+    return validateManifest({ contract: options.contract, minBootstrap: 1, version, script: `${version}/main.js`, stylesheet: `${version}/style.css`, worker: `${version}/offline-worker.js` }, options);
+  }
+  function selectionDecision({ channel, override, saved, cached, forceLocal, local }) {
+    if (!channel || override === "local" || forceLocal) return { selected: local };
+    if (override?.startsWith("release:")) return { version: override.slice(8) };
+    if (override === "remote") return { fetch: true };
+    if (saved) return saved.remote?.channel === new URL(channel).href && validVersion(saved.remote.version) ? { version: saved.remote.version, files: saved.remote.files, saved: true } : { selected: local };
+    return cached ? { selected: cached, refresh: true } : { fetch: true };
+  }
+  var sri = (hex) => "sha256-" + btoa(String.fromCharCode(...hex.match(/../g).map((byte) => parseInt(byte, 16))));
+  function verifyInventory(selection, inventory) {
+    if (inventory?.version !== 1 || inventory.contract !== selection.contract || !Array.isArray(inventory.files)) throw new Error("Missing compatible release inventory");
+    const base = new URL(selection.version + "/", selection.channel), files = /* @__PURE__ */ new Map();
+    for (const file of inventory.files) {
+      const url = new URL(file.href || file.url, base);
+      if (url.origin !== base.origin || !url.href.startsWith(base.href) || url.search || url.hash || /[\\\u0000]|(?:^|\/)\.\.(?:\/|$)/.test(decodeURIComponent(url.pathname)) || !/^[a-f0-9]{64}$/.test(file.sha256 || "") || files.has(url.href)) throw new Error("Invalid release integrity inventory");
+      files.set(url.href, file.sha256);
+    }
+    const integrity = {};
+    for (const name of ["script", "stylesheet"]) {
+      const hash = files.get(selection[name]);
+      if (!hash) throw new Error("Release integrity is missing for " + name);
+      integrity[name] = sri(hash);
+      if (selection.integrity?.[name] && selection.integrity[name] !== integrity[name]) throw new Error("Conflicting release integrity");
+    }
+    if (selection.worker && !files.has(selection.worker)) throw new Error("Worker integrity is missing");
+    return { ...selection, integrity };
+  }
+  function failureDecision(local, startup) {
+    return local ? "baseline" : startup ? "reload-local" : "local";
+  }
+  function validChannel(value) {
+    try {
+      const url = new URL(value);
+      return (url.protocol === "https:" || url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) && !url.username && !url.password && !url.search && !url.hash && url.pathname.endsWith("/") ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+  var baselineDecision = ({ file, failed, urlBaseline, auto }) => Boolean(file || (failed || urlBaseline) && !auto);
+  var finalSelection = (selected, { bad, forceLocal, local }) => !selected.local && bad || forceLocal ? local : selected;
+
+  // template/src/js/bootstrap-source.js
+  (async () => {
+    if (window.webbookBootstrapStarted) return;
+    window.webbookBootstrapStarted = true;
+    const root = document.documentElement, contract = Number(root.dataset.webbookContract);
+    const book = new URL("./", location.href), channelValue = document.querySelector('meta[name="webbook-ui-channel"]')?.content;
+    const key = uiKey(book.href), baselineKey = key + ":baseline";
+    const read = (store, name) => {
+      try {
+        return store.getItem(name);
+      } catch {
+        return null;
+      }
+    };
+    const write = (store, name, value) => {
+      try {
+        if (value === null) store.removeItem(name);
+        else store.setItem(name, value);
+      } catch {
+      }
+    };
+    let localStorageSafe, sessionStorageSafe;
+    try {
+      localStorageSafe = localStorage;
+    } catch {
+    }
+    try {
+      sessionStorageSafe = sessionStorage;
+    } catch {
+    }
+    const local = {
+      script: new URL("src/js/main.js", book).href,
+      stylesheet: new URL("src/css/style.css", book).href,
+      local: true
+    };
+    const baseline = () => {
+      root.classList.remove("webbook-js");
+      root.dataset.webbookUi = "baseline";
+    };
+    let reason = null;
+    const because = (text) => {
+      reason ??= text;
+    };
+    const say = (level, text) => {
+      try {
+        console[level](text);
+      } catch {
+      }
+    };
+    const described = (error, what) => error?.webbookReason || (error?.name === "TimeoutError" || error?.name === "AbortError" ? `${what} took too long to arrive` : error instanceof TypeError ? `${what} couldn't be downloaded` : `${what} failed (${error?.message || error})`);
+    const reasonError = (text) => Object.assign(new Error(text), { webbookReason: text });
+    const entryURL = new URL(location.href);
+    if (entryURL.searchParams.get("webbook-ui") === "auto") {
+      write(sessionStorageSafe, baselineKey, null);
+      write(sessionStorageSafe, key + ":force-local", null);
+      entryURL.searchParams.delete("webbook-ui-fallback");
+      entryURL.searchParams.delete("webbook-baseline");
+    }
+    if (baselineDecision({ failed: read(sessionStorageSafe, baselineKey), urlBaseline: entryURL.searchParams.get("webbook-baseline") === "1", auto: entryURL.searchParams.get("webbook-ui") === "auto", file: location.protocol === "file:" })) {
+      baseline();
+      return;
+    }
+    root.classList.add("webbook-js");
+    if (document.readyState === "loading")
+      await new Promise(
+        (resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true })
+      );
+    const channel = validChannel(channelValue);
+    const policy = { contract, channel, local };
+    const validate = (data) => validateManifest(data, policy);
+    async function fetchManifest(background = false) {
+      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 1500);
+      try {
+        let response, data;
+        try {
+          response = await fetch(new URL("current.json", channel), {
+            signal: controller.signal,
+            credentials: "omit",
+            cache: "no-cache",
+            referrerPolicy: "no-referrer"
+          });
+        } catch (error) {
+          throw reasonError(error?.name === "AbortError" ? "the update channel didn't answer within 1.5 s" : "the update channel couldn't be reached");
+        }
+        if (!response.ok) throw reasonError(`the update channel answered ${response.status}`);
+        try {
+          data = await response.json();
+        } catch {
+          throw reasonError("the update channel's current.json isn't valid");
+        }
+        let selection;
+        try {
+          selection = validate(data);
+        } catch (error) {
+          throw reasonError(`the update channel's current release isn't compatible (${error.message})`);
+        }
+        write(localStorageSafe, key + ":manifest", JSON.stringify(data));
+        if (selection.local) because("the update channel has updates switched off for now");
+        return selection;
+      } catch (error) {
+        if (!background) because(described(error, "the update channel's current.json"));
+        return local;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    let override = read(sessionStorageSafe, key + ":override") || read(localStorageSafe, key + ":override");
+    const url = new URL(location.href), parameter = url.searchParams.get("webbook-ui");
+    const overrideChange = overrideDecision(parameter, override);
+    if (overrideChange.changed) {
+      override = overrideChange.value;
+      write(localStorageSafe, key + ":override", overrideChange.persistent ? override : null);
+      write(sessionStorageSafe, key + ":override", overrideChange.persistent ? null : override);
+      url.searchParams.delete("webbook-ui");
+      if (parameter === "auto") {
+        url.searchParams.delete("webbook-ui-fallback");
+        url.searchParams.delete("webbook-baseline");
+      }
+      try {
+        history.replaceState(history.state, "", url);
+      } catch {
+      }
+    }
+    async function savedUI() {
+      const worker = navigator.serviceWorker?.controller;
+      if (!worker) return null;
+      const ask = (command) => new Promise((resolve) => {
+        const pipe = new MessageChannel(), timer = setTimeout(() => {
+          pipe.port1.close();
+          resolve({ unknown: true });
+        }, 1500);
+        pipe.port1.onmessage = (event) => {
+          clearTimeout(timer);
+          pipe.port1.close();
+          resolve(event.data);
+        };
+        try {
+          worker.postMessage({ webbookOffline: 1, protocol: 1, command }, [pipe.port2]);
+        } catch {
+          clearTimeout(timer);
+          pipe.port1.close();
+          resolve({ unknown: true });
+        }
+      });
+      let reply = await ask("saved-ui");
+      if (reply.error) reply = await ask("status");
+      if (reply.unknown || reply.error) return { unknown: true };
+      const value = reply.result;
+      if (value && "ui" in value) return value.recovering ? null : value.ui;
+      if (value?.recovering) return null;
+      return value?.complete ? value.saved?.ui || null : value?.saved ? { unknown: true } : null;
+    }
+    let selected = local, savedFiles;
+    if (channel) {
+      const saved = override === "local" ? null : await savedUI();
+      let cached;
+      try {
+        cached = validate(JSON.parse(read(localStorageSafe, key + ":manifest")));
+      } catch {
+      }
+      const forceLocal = read(sessionStorageSafe, key + ":force-local") || entryURL.searchParams.get("webbook-ui-fallback") === "local";
+      const decision = selectionDecision({ channel, override, saved, cached, local, forceLocal });
+      if (override === "local") because("you chose this book's own reader");
+      else if (forceLocal) because("a reader release failed to start in this tab");
+      else if (saved && !decision.version) because(saved.unknown ? "the saved copy didn't say which reader it has" : "the saved copy has this book's own reader");
+      try {
+        selected = decision.version ? releaseSelection(decision.version, policy) : decision.fetch ? await fetchManifest() : decision.selected;
+        if (decision.saved) savedFiles = decision.files;
+        if (decision.refresh) fetchManifest(true);
+      } catch (error) {
+        because(described(error, "the chosen reader release"));
+        selected = local;
+      }
+    }
+    const bad = read(localStorageSafe, key + ":bad:" + selected.version) || read(sessionStorageSafe, key + ":bad:" + selected.version);
+    if (!selected.local && bad) because(`reader release ${selected.version} failed to start before, so it's skipped`);
+    selected = finalSelection(selected, { local, bad, forceLocal: read(sessionStorageSafe, key + ":force-local") || entryURL.searchParams.get("webbook-ui-fallback") === "local" });
+    async function load(selection) {
+      if (!selection.local) {
+        let inventory;
+        if (savedFiles) inventory = { version: 1, contract, files: savedFiles };
+        else {
+          const what = `reader release ${selection.version}'s file list`;
+          try {
+            const response = await fetch(selection.inventory, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(5e3) });
+            if (!response.ok) throw reasonError(`${what} answered ${response.status}`);
+            inventory = await response.json();
+          } catch (error) {
+            throw reasonError(described(error, what));
+          }
+        }
+        try {
+          selection = verifyInventory(selection, inventory);
+        } catch (error) {
+          throw reasonError(`reader release ${selection.version} failed its checks (${error.message})`);
+        }
+      }
+      const localLink = document.querySelector("link[data-webbook-local-style]");
+      let remoteLink;
+      if (!selection.local) {
+        remoteLink = document.createElement("link");
+        remoteLink.rel = "stylesheet";
+        remoteLink.href = selection.stylesheet;
+        remoteLink.crossOrigin = "anonymous";
+        remoteLink.referrerPolicy = "no-referrer";
+        remoteLink.dataset.webbookUiStyle = "";
+        remoteLink.media = "not all";
+        remoteLink.integrity = selection.integrity.stylesheet;
+        try {
+          await new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(reasonError(`reader release ${selection.version}'s stylesheet took longer than 5 s`)), 5e3);
+            remoteLink.onload = () => {
+              clearTimeout(timer);
+              resolve();
+            };
+            remoteLink.onerror = () => {
+              clearTimeout(timer);
+              reject(reasonError(`reader release ${selection.version}'s stylesheet couldn't be downloaded, or didn't match its checksum`));
+            };
+            document.head.append(remoteLink);
+          });
+        } catch (error) {
+          remoteLink.remove();
+          throw error;
+        }
+      }
+      let module;
+      let scriptURL = selection.script, revoke;
+      try {
+        if (!selection.local) {
+          const what = `reader release ${selection.version}'s script`;
+          let bytes;
+          try {
+            const response = await fetch(selection.script, {
+              mode: "cors",
+              credentials: "omit",
+              referrerPolicy: "no-referrer",
+              signal: AbortSignal.timeout(5e3)
+            });
+            if (!response.ok) throw reasonError(`${what} answered ${response.status}`);
+            bytes = await response.arrayBuffer();
+          } catch (error) {
+            throw reasonError(described(error, what));
+          }
+          const digest = await crypto.subtle.digest("SHA-256", bytes);
+          const integrity = "sha256-" + btoa(String.fromCharCode(...new Uint8Array(digest)));
+          if (integrity !== selection.integrity.script)
+            throw reasonError(`${what} doesn't match its checksum`);
+          scriptURL = URL.createObjectURL(new Blob([bytes], { type: "text/javascript" }));
+          revoke = scriptURL;
+        }
+        module = selection.local ? await importLocal(scriptURL) : await Promise.race([
+          import(scriptURL).catch((error) => {
+            throw reasonError(`reader release ${selection.version}'s script couldn't be started (${error.message}; the site's security policy may block it)`);
+          }),
+          new Promise(
+            (_, reject) => setTimeout(() => reject(reasonError(`reader release ${selection.version}'s script took longer than 5 s to start`)), 5e3)
+          )
+        ]);
+        if (typeof module.init !== "function") throw reasonError(`${selection.local ? "this book's own reader" : `reader release ${selection.version}`} has no init()`);
+      } catch (error) {
+        remoteLink?.remove();
+        throw error;
+      } finally {
+        if (revoke) URL.revokeObjectURL(revoke);
+      }
+      if (remoteLink) remoteLink.media = "all";
+      if (localLink) localLink.disabled = !selection.local;
+      window.webbookUI = selection;
+      root.dataset.webbookUi = selection.local ? "local" : selection.version;
+      window.webbookUIStatus = { channel: channel || null, version: selection.local ? null : selection.version, reason: selection.local ? reason : null };
+      if (channel && selection.local) say(override === "local" ? "info" : "warn", `Reader updates: using this book's own reader, because ${reason || "of an unknown problem"}.`);
+      else if (channel) say("info", `Reader updates: using reader release ${selection.version}.`);
+      let startupTimer;
+      try {
+        await Promise.race([
+          module.init(),
+          new Promise((_, reject) => {
+            startupTimer = setTimeout(() => reject(new Error("Reader startup timeout")), 1e4);
+          })
+        ]);
+        write(sessionStorageSafe, key + ":force-local", null);
+      } catch (error) {
+        error.webbookStartup = true;
+        throw error;
+      } finally {
+        clearTimeout(startupTimer);
+      }
+    }
+    async function importLocal(href) {
+      const importing = import(href);
+      let waiting = false, giveUp;
+      const slow = setTimeout(() => {
+        waiting = true;
+        say("info", "Reader: still arriving after 5 s, so the plain page shows until it's here.");
+        baseline();
+      }, 5e3);
+      try {
+        const module = await Promise.race([
+          importing,
+          new Promise((_, reject) => {
+            giveUp = setTimeout(() => reject(Object.assign(new Error("Reader download stalled"), { webbookStalled: true })), 12e4);
+          })
+        ]);
+        if (waiting) root.classList.add("webbook-js");
+        return module;
+      } finally {
+        clearTimeout(slow);
+        clearTimeout(giveUp);
+      }
+    }
+    async function failLocal(error) {
+      say("warn", `Reader: this book's own reader couldn't start (${error?.webbookReason || error?.message || error}), so this tab shows the plain page.`);
+      write(sessionStorageSafe, baselineKey, "1");
+      if (read(sessionStorageSafe, baselineKey)) location.reload();
+      else {
+        const target = new URL(location.href);
+        target.searchParams.set("webbook-baseline", "1");
+        location.replace(target);
+      }
+    }
+    try {
+      await load(selected);
+    } catch (error) {
+      if (error.webbookStalled) {
+        say("warn", "Reader: this book's own reader stopped arriving, so this page shows the plain page.");
+        return baseline();
+      }
+      const failure = failureDecision(selected.local, error.webbookStartup);
+      if (failure === "reload-local") {
+        say("warn", `Reader updates: reader release ${selected.version} failed to start (${error?.message || error}); reloading with this book's own reader.`);
+        write(localStorageSafe, key + ":bad:" + selected.version, "1");
+        write(sessionStorageSafe, key + ":bad:" + selected.version, "1");
+        write(sessionStorageSafe, key + ":force-local", "1");
+        if (read(sessionStorageSafe, key + ":force-local")) location.reload();
+        else {
+          const target = new URL(location.href);
+          target.searchParams.set("webbook-ui-fallback", "local");
+          location.replace(target);
+        }
+      } else if (failure === "local") {
+        because(described(error, `reader release ${selected.version}`));
+        try {
+          await load(local);
+        } catch (localError) {
+          if (localError.webbookStalled) {
+            say("warn", "Reader: this book's own reader stopped arriving, so this page shows the plain page.");
+            baseline();
+          } else await failLocal(localError);
+        }
+      } else await failLocal(error);
+    }
+  })();
+})();
+</script></body></html>

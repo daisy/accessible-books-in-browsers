@@ -1,0 +1,302 @@
+@layer publisher { @layer source, inline, source-important, inline-important;
+@layer source {:where(:root[data-webbook-appearance="published"]) :where(h1:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,webbook-publisher-specificity) {
+  color: rgb(0,90,156);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(h2:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,webbook-publisher-specificity) {
+  font-size: 140%;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(h3:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,webbook-publisher-specificity) {
+  font-size: 130%;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(h4:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.ctest h2:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.ctest h3:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.ctest h4:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.ctest h5:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.otest h2:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.otest h3:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.otest h4:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.otest h5:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+/* accessibility classes */
+
+/* ftest: fundamental accessibility test */
+
+/* atest: advanced accessibility test */
+
+:where(:root[data-webbook-appearance="published"]) :where(.ftest h2:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.ftest h3:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.ftest h4:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.ftest h5:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.atest h2:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.atest h3:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.atest h4:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.atest h5:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 120%;
+  color: rgb(0,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(#webbook-main:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,webbook-publisher-specificity) {
+  font-family: arial, helvetica, sans-serif;
+  color: black;
+  background: white;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.test-id:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  font-size: 80%;
+  font-style: normal;
+  color: navy;
+  margin-right: 1em;
+  padding: 0.3em;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.demo-ctest:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  font-size: 80%;
+  font-style: normal;
+  color: navy;
+  margin-right: 1em;
+  padding: 0.3em;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.ctest:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  margin-bottom: 1em;
+  padding-left: 1em;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.otest:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  margin-bottom: 1em;
+  padding-left: 1em;
+}
+
+/* accessibility classes */
+
+:where(:root[data-webbook-appearance="published"]) :where(.ftest:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  margin-bottom: 1em;
+  padding-left: 1em;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.atest:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  margin-bottom: 1em;
+  padding-left: 1em;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.ctest:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  border: 1px solid gray;
+  margin-bottom: 1em;
+  padding-left: 1em;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.otest:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  border: 1px dotted gray;
+  margin-bottom: 1em;
+  padding-left: 1em;
+}
+
+/* accessibility class */
+
+:where(:root[data-webbook-appearance="published"]) :where(.ftest:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  border: 1px solid gray;
+  margin-bottom: 1em;
+  padding-left: 1em;
+}
+
+/* accessibility class */
+
+:where(:root[data-webbook-appearance="published"]) :where(.atest:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  border: 1px dotted gray;
+  margin-bottom: 1em;
+  padding-left: 1em;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.nature:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  display: block;
+  padding-right: 1em;
+  padding-left: 0.5em;
+  font-size: 50%;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.ctest .nature:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,.webbook-publisher-specificity) {
+  color: rgb(255,0,0);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.otest .nature:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,.webbook-publisher-specificity) {
+  color: rgb(0,0,255);
+}
+
+/* accessibility class */
+
+:where(:root[data-webbook-appearance="published"]) :where(.ftest .nature:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,.webbook-publisher-specificity) {
+  color: rgb(255,0,0);
+}
+
+/* accessibility class */
+
+:where(:root[data-webbook-appearance="published"]) :where(.atest .nature:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,.webbook-publisher-specificity) {
+  color: rgb(0,0,255);
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(dl.info dt:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-weight: bold;
+  margin-bottom: 1em;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(nav#toc ol:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,#webbook-publisher-specificity):is(*,webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  list-style-type: none;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(nav a:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  text-decoration: none;
+  color: black;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.eval:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  font-weight: bold;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.eval:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):before {
+  content: "→";
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.conditional:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  font-style: italic;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(table:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,webbook-publisher-specificity) {
+  border: 1px solid black;
+  border-collapse: collapse;
+  padding: 15px;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(th:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,webbook-publisher-specificity) {
+  border: 1px solid black;
+  border-collapse: collapse;
+  padding: 15px;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(td:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,webbook-publisher-specificity) {
+  border: 1px solid black;
+  border-collapse: collapse;
+  padding: 15px;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.webbook-publisher-r42:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  padding: 0.5em;
+  margin-left: 1em;
+  margin-right: 1em;
+  width: 30%;
+  background-color: rgb(240,240,240);
+  float: left;
+  border: 0.5px solid gray;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(p.sidebartype:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  padding: 0.5em;
+  margin-left: 1em;
+  margin-right: 1em;
+  width: 30%;
+  background-color: rgb(240,240,240);
+  float: left;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.webbook-publisher-r44:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: 80%;
+  font-style: italic;
+  color: navy;
+  margin-left: 1em;
+  margin-right: 1em;
+  padding: 0.5em;
+  clear: both;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(p.sample:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  width: 60%;
+  float: right;
+  margin-left: 1em;
+  margin-right: 1em;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(figure.image:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  margin-bottom: 30px;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(figure.image figcaption:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  font-size: medium;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(.sample-text:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity) {
+  overflow: hidden;
+  margin-bottom: 1em;
+  padding-left: 1em;
+}}
+@layer source-important {:where(:root[data-webbook-appearance="published"]) :where(figure.image figcaption:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,.webbook-publisher-specificity):is(*,webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  margin-top: inherit;
+  margin-bottom: inherit;
+}}
+@layer inline {}
+@layer inline-important {}
+}
