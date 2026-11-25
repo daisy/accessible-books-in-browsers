@@ -41,3 +41,17 @@
 .webbook-note-menu-context { margin-block-start: .15rem; font-size: .9em; font-weight: 400; }
 /* the reader's Back to text replaces a book's own back links while it shows */
 .webbook-note-return main :is([role="doc-backlink"], .epubtype_backlink) { display: none; }
+
+/* The note, glossary or bibliography entry a reference led to (notes-in-place.js): a thin box in
+   the text's own color, so it has the text's contrast in any page colors (or the book's own, as
+   published), shown for 3 seconds, then faded out. With reduced motion it goes without fading. */
+@keyframes webbook-landed {
+    0%, 83% { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+    100% { outline: 2px solid transparent; outline-offset: 4px; border-radius: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    @keyframes webbook-landed {
+        0%, 99.9% { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+        100% { outline: 2px solid transparent; }
+    }
+}

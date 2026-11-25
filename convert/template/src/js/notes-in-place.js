@@ -21,6 +21,8 @@ import { refreshCurrentEscape } from './escapability.js';
 const NOTE_SELECTOR = '.epubtype_footnote, .epubtype_endnote, .epubtype_note, [role="doc-footnote"], [role="doc-endnote"]';
 const NOTES_SECTION_SELECTOR = '.epubtype_endnotes, [role="doc-endnotes"]';
 const BACKLINK_SELECTOR = '[role="doc-backlink"], .epubtype_backlink';
+const ENTRY_SECTION_SELECTOR = '[role="doc-glossary"], .epubtype_glossary, [role="doc-bibliography"], .epubtype_bibliography';
+const ENTRY_REFERENCE_SELECTOR = '[role="doc-glossref"], .epubtype_glossref, [role="doc-biblioref"], .epubtype_biblioref';
 const REFERENCES_KEY = 'webbook-note-references';
 const REFERENCE_MODES = ['button', 'pause', 'follow'];
 const AUTO_RETURN_KEY = 'webbook-note-auto-return';
@@ -44,6 +46,8 @@ let notePause = null;
 // Notes still to go to, when narration went to the first of a phrase's notes by itself
 let followQueue = [];
 let pausingForNote = false;
+// The return record for the link being clicked, taken in the capture phase (handleNoteClick)
+let pendingOrigin = null;
 
 function storedSetting(key, fallback) {
     try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
@@ -87,6 +91,55 @@ function noteFromDocument(doc, url) {
     return target?.matches(NOTE_SELECTOR) ? target : target?.closest(NOTE_SELECTOR);
 }
 
+// A glossary or bibliography entry: a place inside one of those sections (not the section itself)
+function entryFromDocument(doc, url) {
+    const id = url?.hash ? decodeURIComponent(url.hash.slice(1)) : '';
+    const target = id ? doc.getElementById(id) : null;
+    return target && !target.matches(ENTRY_SECTION_SELECTOR) && target.closest(ENTRY_SECTION_SELECTOR) ? target : null;
+}
+
+async function resolveEntry(reference) {
+    const url = noteUrl(reference);
+    if (!url) return false;
+    if (url.pathname === new URL(window.location.href).pathname) return Boolean(entryFromDocument(document, url));
+    try { return Boolean(entryFromDocument(await fetchPage(url), url)); } catch { return false; }
+}
+
+// Following a glossary or bibliography reference: narration does what it does for any link (the
+// player has seen the click), and Back to text returns to where the reader was, from before the
+// player moved narration (origin, recorded when the click began)
+function goToEntry(reference, origin) {
+    const url = noteUrl(reference);
+    if (!url) return;
+    hidePhraseNotes();
+    lastNoteReturn = origin;
+    const id = decodeURIComponent(url.hash.slice(1));
+    const samePage = url.pathname === new URL(window.location.href).pathname;
+    if (!samePage) document.addEventListener('webbook:pagechange', () => markLanding(id), { once: true });
+    navigateTo(url.href, { state: { webbookNoteReturn: origin }, moveFocus: true });
+    if (samePage) markLanding(id);
+    setTimeout(showBackToText, 0);
+}
+
+// Outlines the note or entry a reference led to for a few seconds (notes-in-place.css), with a
+// style rule for its id, so nothing in the book's DOM changes, not even a class. A glossary
+// entry's term is outlined, the place the link points to.
+let landingSheet = null;
+
+function markLanding(id) {
+    clearLanding();
+    if (!id || !document.getElementById(id) || !('adoptedStyleSheets' in document)) return;
+    try {
+        landingSheet ??= new CSSStyleSheet();
+        landingSheet.replaceSync(`[id="${CSS.escape(id)}"] { animation: webbook-landed 3.6s forwards; }`);
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, landingSheet];
+    } catch { /* no outline */ }
+}
+
+function clearLanding() {
+    if (landingSheet) document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => sheet !== landingSheet);
+}
+
 async function resolveNote(reference) {
     const url = noteUrl(reference);
     if (!url) return null;
@@ -124,7 +177,10 @@ function returnRecord(reference) {
         href: window.location.href.split('#')[0] + (reference.id ? `#${encodeURIComponent(reference.id)}` : ''),
         scrollY: readingScroll(),
         audioTime: notePause ? notePause.resumeAt : playing ? audio?.currentTime : referenceTime(reference, audio),
-        autoplay: playing
+        autoplay: playing,
+        // A reference without an id (glossary and bibliography links often have none) is found
+        // again by its place among the page's links, so Back to text can return focus to it
+        referenceIndex: reference.id ? undefined : Array.from(document.querySelectorAll('main a[href]')).indexOf(reference)
     };
 }
 
@@ -152,10 +208,12 @@ function openNote(url, origin) {
     const samePage = url.pathname === new URL(window.location.href).pathname;
     if (samePage) {
         navigateTo(url.href, { state: { webbookNoteReturn: origin }, autoplay: false });
+        markLanding(origin.noteId);
         if (origin.autoplay) readNoteThenReturn();
     } else {
         // The note's page starts its narration at the note (the address's #id) and keeps playing
         // if narration was; readNoteThenReturn runs when it has loaded
+        document.addEventListener('webbook:pagechange', () => markLanding(origin.noteId), { once: true });
         navigateTo(url.href, { state: { webbookNoteReturn: origin }, autoplay: origin.autoplay, moveFocus: true });
         if (origin.autoplay) document.addEventListener('webbook:pagechange', () => readNoteThenReturn(), { once: true });
     }
@@ -354,9 +412,13 @@ async function backToText({ keepPlaying = false, continueNotes = false } = {}) {
         }
     }
     followQueue = [];
+    clearLanding();
     await navigateTo(origin.href, { push: false, replace: true, moveFocus: true, scrollY: origin.scrollY,
         audioTime: origin.audioTime, autoplay: origin.autoplay, state: null });
     lastNoteReturn = null;
+    if (origin.referenceIndex >= 0 && !new URL(origin.href).hash) {
+        document.querySelectorAll('main a[href]')[origin.referenceIndex]?.focus({ preventScroll: true });
+    }
     showBackToText();
     return true;
 }
@@ -558,6 +620,12 @@ async function handleNoteClick(e, capturing) {
         && local.pathname.slice(0, local.pathname.lastIndexOf('/')) === here.pathname.slice(0, here.pathname.lastIndexOf('/'));
     const localNote = sameBookHash && local.pathname === here.pathname && noteFromDocument(document, local);
     const clearlyNote = semantic || Boolean(localNote);
+    if (capturing) {
+        clearLanding();
+        // Where the reader is, before the player (between the two phases) moves narration to a
+        // same-page link's place: a glossary or bibliography entry returns here
+        pendingOrigin = sameBookHash && !clearlyNote ? { link, record: returnRecord(link) } : null;
+    }
     if (capturing !== clearlyNote) return;
     if (!sameBookHash) {
         if (currentReturn()) dismissReturn();
@@ -569,10 +637,14 @@ async function handleNoteClick(e, capturing) {
         goToNote(link);
         return;
     }
-    // A plain link into another page of the book: a note there is only known once it's fetched
+    // A plain link into another page of the book: a note there is only known once it's fetched.
+    // A glossary or bibliography entry, here or there, gets Back to text too.
     e.preventDefault();
+    const origin = pendingOrigin?.link === link ? pendingOrigin.record : returnRecord(link);
+    pendingOrigin = null;
     if (currentReturn()) dismissReturn();
     if (await resolveNote(link)) goToNote(link);
+    else if (link.matches(ENTRY_REFERENCE_SELECTOR) || await resolveEntry(link)) goToEntry(link, origin);
     else navigateTo(link.href);
 }
 
@@ -598,6 +670,8 @@ export function initNotesInPlace() {
         }, { capture: true });
     }
     document.addEventListener('webbook:pageplacing', endNotePause);
+    // Back or Forward leaves the place a reference led to
+    window.addEventListener('popstate', clearLanding);
     window.addEventListener('pagehide', endNotePause);
     // A new speed or position moves the end of the note or phrase
     for (const type of ['ratechange', 'seeked']) {
