@@ -13,7 +13,52 @@
     <meta name="webbook-ui-channel" content="https://webbook.daisy.org/ui/releases/v0/">
     <link rel="preconnect" href="https://webbook.daisy.org" crossorigin="anonymous">
     <meta name="referrer" content="no-referrer">
-    <style data-webbook-baseline="">html:not(.webbook-js) body{display:block}html:not(.webbook-js) #webbook-basic-nav{display:flex!important;flex-wrap:wrap;gap:1rem;padding:1rem}html:not(.webbook-js) #webbook-spine-nav{display:none}html:not(.webbook-js) #webbook-toolbar{position:static;display:block!important;padding:1rem;background:transparent}html:not(.webbook-js) #webbook-toolbar audio{display:block!important;width:min(100%,40rem)}html:not(.webbook-js) main{padding:1rem;max-width:65ch;margin:auto}html:not(.webbook-js) #webbook-escape-container{display:none}html:not(.webbook-js) #webbook-skip-link{position:static}html:not(.webbook-js) :target{outline:2px solid currentColor;outline-offset:3px}@media(prefers-color-scheme:dark){html:not(.webbook-js):not(.webbook-light){--theme-bg:#111;--theme-fg:#fff;color-scheme:dark}}</style>
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
     <meta name="webbook-page-file" content="9783111375854_057097-3.html">
     <meta name="webbook-page-number" content="71">
     <meta name="webbook-page-count" content="91">
@@ -22,7 +67,12 @@
   </head>
   <body>
     <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
-    <nav id="webbook-basic-nav" aria-label="Book"><a href="toc.html#toc-10-2">Contents</a><a href="about.html">About</a><a href="9783111375854_057097-2.html" rel="prev" id="webbook-basic-previous">Previous</a><a href="9783111375854_057097-4.html" rel="next" id="webbook-basic-next">Next</a></nav>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-10-2">Contents</a>
+      <a href="about.html">About</a>
+      <a href="9783111375854_057097-2.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="9783111375854_057097-4.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
     <main id="webbook-main" class="collection ltr webbook-style-left webbook-publisher-r2" dir="ltr"><section id="b_9783111376776-010_s_001">
             <h2 id="d73047e57185" class="webbook-style-left webbook-style-bold" tabindex="-1"><span class="label webbook-style-bold">1</span> <a></a>Introduction<a href="#d73047e57185" rel="bookmark" class="webbook" title="Link to 1 Introduction" aria-label="Link to 1 Introduction" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2> 
             <p class="webbook-style-left">The astonishing success of Neural Networks (NNs) relies heavily on over-parameterized architectures [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_079" class="xref" id="xref_d28617e104707">79</a>] containing up to billions of parameters. Consequently, modern networks require large amounts of storage and increasingly long, computationally intensive training and inference times, entailing tremendous financial and environmental costs [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_064" class="xref" id="xref_d28617e104710">64</a>]. To address this, a large body of work focuses on compressing networks, resulting in <i>sparse models</i> that require only a fraction of memory or floating-point operations while being as performant as their <i>dense</i> counterparts. Recent techniques include the <i>pruning</i> of individual parameters [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_026" class="xref" id="xref_d28617e104723">26</a>], [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_024" class="xref" id="xref_d28617e104726">24</a>], [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_049" class="xref" id="xref_d28617e104729">49</a>], [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_008" class="xref" id="xref_d28617e104732">8</a>] or group entities such as convolutional filters and entire neurons [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_046" class="xref" id="xref_d28617e104735">46</a>], [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_002" class="xref" id="xref_d28617e104738">2</a>], [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_051" class="xref" id="xref_d28617e104742">51</a>], [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_075" class="xref" id="xref_d28617e104745">75</a>], as well as classical matrix- or tensor-decompositions [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_080" class="xref" id="xref_d28617e104748">80</a>], [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_065" class="xref" id="xref_d28617e104751">65</a>], [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_072" class="xref" id="xref_d28617e104754">72</a>], [<a href="9783111375854_057097-6.html#b_9783111376776-010_ref_048" class="xref" id="xref_d28617e104757">48</a>] in order to reduce the number of parameters.</p> 

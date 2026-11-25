@@ -13,7 +13,52 @@
     <meta name="webbook-ui-channel" content="https://webbook.daisy.org/ui/releases/v0/">
     <link rel="preconnect" href="https://webbook.daisy.org" crossorigin="anonymous">
     <meta name="referrer" content="no-referrer">
-    <style data-webbook-baseline="">html:not(.webbook-js) body{display:block}html:not(.webbook-js) #webbook-basic-nav{display:flex!important;flex-wrap:wrap;gap:1rem;padding:1rem}html:not(.webbook-js) #webbook-spine-nav{display:none}html:not(.webbook-js) #webbook-toolbar{position:static;display:block!important;padding:1rem;background:transparent}html:not(.webbook-js) #webbook-toolbar audio{display:block!important;width:min(100%,40rem)}html:not(.webbook-js) main{padding:1rem;max-width:65ch;margin:auto}html:not(.webbook-js) #webbook-escape-container{display:none}html:not(.webbook-js) #webbook-skip-link{position:static}html:not(.webbook-js) :target{outline:2px solid currentColor;outline-offset:3px}@media(prefers-color-scheme:dark){html:not(.webbook-js):not(.webbook-light){--theme-bg:#111;--theme-fg:#fff;color-scheme:dark}}</style>
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
     <meta name="webbook-page-file" content="9783111375854_036645-8.html">
     <meta name="webbook-page-number" content="46">
     <meta name="webbook-page-count" content="91">
@@ -22,7 +67,12 @@
   </head>
   <body>
     <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
-    <nav id="webbook-basic-nav" aria-label="Book"><a href="toc.html#toc-6-7">Contents</a><a href="about.html">About</a><a href="9783111375854_036645-7.html" rel="prev" id="webbook-basic-previous">Previous</a><a href="9783111375854_036645-9.html" rel="next" id="webbook-basic-next">Next</a></nav>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-6-7">Contents</a>
+      <a href="about.html">About</a>
+      <a href="9783111375854_036645-7.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="9783111375854_036645-9.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
     <main id="webbook-main" class="collection ltr webbook-style-left webbook-publisher-r2" dir="ltr"><section id="b_9783111376776-006_s_013">
             <h2 id="d73047e41263" class="webbook-style-left webbook-style-bold" tabindex="-1"><span class="label webbook-style-bold">6</span> <a></a>Discussion<a href="#d73047e41263" rel="bookmark" class="webbook" title="Link to 6 Discussion" aria-label="Link to 6 Discussion" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2> 
             <p class="webbook-style-left">In this paper, we have introduced the stacking FBPINN and FB-DON approaches. For the considered time-dependent problems, stacking FBPINNs yielded more accurate results than stacking PINNs alone, and in some cases, they additionally required fewer total trainable parameters. This indicates that a domain decomposition in time can greatly improve the performance of stacking PINNs. In contrast to prior work on stacking PINNs and DeepONets, stacking FBPINNs and FB-DONs use a sum of subdomain networks weighted by the partition of unity functions on the corresponding level. In contrast to multilevel FBPINNS in [<a href="9783111375854_036645-9.html#b_9783111376776-006_ref_008" class="xref" id="xref_d28617e75122">8</a>], in which the subdomain networks are summed across all levels and trained simultaneously, the architecture and training of stacking FBPINNs and FB-DONs is sequential with respect to the levels; the idea is similar to multiplicative coupling as discussed in [<a href="9783111375854_036645-9.html#b_9783111376776-006_ref_007" class="xref" id="xref_d28617e75125">7</a>] but implemented differently using the stacking approach. This difference allows for stacking FBPINNs and FB-DONs to consider different equations on different levels, akin to simulated annealing, as considered in [<a href="9783111375854_036645-9.html#b_9783111376776-006_ref_013" class="xref" id="xref_d28617e75128">13</a>], or to consider different physical models at different length scales. We leave this for future work. The extension to stacking FB-DONs allows for use of physics-informed FB-DONs as surrogate models in place of traditional numerical solvers. The computation of a solution using a trained stacking FB-DONs is very efficient: it requires only one forward pass of the networks and, therefore, the computational time compared with classical numerical solvers can be greatly reduced. One advantage of the FB-DON approach is that it can be used in conjunction with existing methods for increasing accuracy of physics-informed DeepONets, including long-time integration [<a href="9783111375854_036645-9.html#b_9783111376776-006_ref_029" class="xref" id="xref_d28617e75131">29</a>] and adaptive weighting schemes [<a href="9783111375854_036645-9.html#b_9783111376776-006_ref_030" class="xref" id="xref_d28617e75134">30</a>], [<a href="9783111375854_036645-9.html#b_9783111376776-006_ref_015" class="xref" id="xref_d28617e75138">15</a>], [<a href="9783111375854_036645-9.html#b_9783111376776-006_ref_023" class="xref" id="xref_d28617e75141">23</a>].</p> 

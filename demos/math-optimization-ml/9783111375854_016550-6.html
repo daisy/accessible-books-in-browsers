@@ -13,7 +13,52 @@
     <meta name="webbook-ui-channel" content="https://webbook.daisy.org/ui/releases/v0/">
     <link rel="preconnect" href="https://webbook.daisy.org" crossorigin="anonymous">
     <meta name="referrer" content="no-referrer">
-    <style data-webbook-baseline="">html:not(.webbook-js) body{display:block}html:not(.webbook-js) #webbook-basic-nav{display:flex!important;flex-wrap:wrap;gap:1rem;padding:1rem}html:not(.webbook-js) #webbook-spine-nav{display:none}html:not(.webbook-js) #webbook-toolbar{position:static;display:block!important;padding:1rem;background:transparent}html:not(.webbook-js) #webbook-toolbar audio{display:block!important;width:min(100%,40rem)}html:not(.webbook-js) main{padding:1rem;max-width:65ch;margin:auto}html:not(.webbook-js) #webbook-escape-container{display:none}html:not(.webbook-js) #webbook-skip-link{position:static}html:not(.webbook-js) :target{outline:2px solid currentColor;outline-offset:3px}@media(prefers-color-scheme:dark){html:not(.webbook-js):not(.webbook-light){--theme-bg:#111;--theme-fg:#fff;color-scheme:dark}}</style>
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
     <meta name="webbook-page-file" content="9783111375854_016550-6.html">
     <meta name="webbook-page-number" content="24">
     <meta name="webbook-page-count" content="91">
@@ -22,7 +67,12 @@
   </head>
   <body>
     <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
-    <nav id="webbook-basic-nav" aria-label="Book"><a href="toc.html#toc-3-5">Contents</a><a href="about.html">About</a><a href="9783111375854_016550-5.html" rel="prev" id="webbook-basic-previous">Previous</a><a href="9783111375854_016550-7.html" rel="next" id="webbook-basic-next">Next</a></nav>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-3-5">Contents</a>
+      <a href="about.html">About</a>
+      <a href="9783111375854_016550-5.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="9783111375854_016550-7.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
     <main id="webbook-main" class="collection ltr webbook-style-left webbook-publisher-r2" dir="ltr"><section id="b_9783111376776-003_s_007">
             <h2 id="d73047e18703" class="webbook-style-left webbook-style-bold" tabindex="-1"><span class="label webbook-style-bold">4</span> <a></a>Results<a href="#d73047e18703" rel="bookmark" class="webbook" title="Link to 4 Results" aria-label="Link to 4 Results" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2> 
             <p class="webbook-style-left">The graph neural network is implemented in Pytorch-Geometric [<a href="9783111375854_016550-7.html#b_9783111376776-003_ref_014" class="xref" id="xref_d28617e32925">14</a>]. Results with a graph neural network with optimizers Adam [<a href="9783111375854_016550-7.html#b_9783111376776-003_ref_026" class="xref" id="xref_d28617e32928">26</a>] and AdamW [<a href="9783111375854_016550-7.html#b_9783111376776-003_ref_028" class="xref" id="xref_d28617e32931">28</a>] are shown in <a href="#b_9783111376776-003_fig_003" class="xref">Figure 3.2</a>. The training process was repeated with several configurations of hyperparameters, as listed below, with very similar performance. The starting learning rate varied between <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="1×10−2" altimg="images/b_9783111376776-003_ineq_068.png"><mn>1</mn><mo>×</mo><msup><mrow><mn>10</mn></mrow><mrow><mo>−</mo><mn>2</mn></mrow></msup></math></span></span> and <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="1×10−3" altimg="images/b_9783111376776-003_ineq_069.png"><mn>1</mn><mo>×</mo><msup><mrow><mn>10</mn></mrow><mrow><mo>−</mo><mn>3</mn></mrow></msup></math></span></span> and weight decay set between <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="1×10−5" altimg="images/b_9783111376776-003_ineq_070.png"><mn>1</mn><mo>×</mo><msup><mrow><mn>10</mn></mrow><mrow><mo>−</mo><mn>5</mn></mrow></msup></math></span></span> and <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="5×10−4" altimg="images/b_9783111376776-003_ineq_071.png"><mn>5</mn><mo>×</mo><msup><mrow><mn>10</mn></mrow><mrow><mo>−</mo><mn>4</mn></mrow></msup></math></span></span>. The clustering layer extracts the top 50 nodes with the highest total variation. We set 5 as the maximum path length for which clusters are coalesced. The feature length (width) of the GraphSAGE layers (after clustering) was varied among 16 and 32 and the dropout [<a href="9783111375854_016550-7.html#b_9783111376776-003_ref_040" class="xref" id="xref_d28617e33042">40</a>] rate was varied among <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="30 %" altimg="images/b_9783111376776-003_ineq_072.png"><mn>30</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">%</mi></math></span></span>, <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="40 %" altimg="images/b_9783111376776-003_ineq_073.png"><mn>40</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">%</mi></math></span></span>, and <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="50 %" altimg="images/b_9783111376776-003_ineq_074.png"><mn>50</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">%</mi></math></span></span>. In these cases, the model accuracy plateaus between <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="82.5 %" altimg="images/b_9783111376776-003_ineq_075.png"><mn>82.5</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">%</mi></math></span></span> and <span class="inline-formula webbook-style-unbold webbook-style-not-italic"><span class="alternatives"><math alttext="87.5 %" altimg="images/b_9783111376776-003_ineq_076.png"><mn>87.5</mn><mspace width="0.1667em"></mspace><mi mathvariant="normal">%</mi></math></span></span>. For the figure shown in <a href="#b_9783111376776-003_fig_003" class="xref">Figure 3.2</a>, the GraphSAGE model has depth 4 and width 16, with a dropout rate of 0.5 and we use a 3-layer MLP (of width 16). The precision recall curve, on the test set, for the model trained with AdamW is shown in <a href="#b_9783111376776-003_fig_004" class="xref">Figure 3.3</a>.</p> 
