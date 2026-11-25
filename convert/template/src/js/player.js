@@ -88,12 +88,16 @@ export function startPlayerForPage({ audioTime } = {}) {
         audio = thisPageAudio;
         initAudioElement();
     }
-    if (!audio) return;
+    const controls = document.querySelectorAll('#webbook-narration-position, #webbook-audio-controls');
+    // A page without narration has no audio element, but the reader's toolbar has the controls
+    if (!audio) {
+        controls.forEach(group => group.setAttribute('hidden', ''));
+        return;
+    }
     applyStoredPlaybackRate();
     if (!controlsReady) initControls();
     resetTimeline();
 
-    const controls = document.querySelectorAll('#webbook-narration-position, #webbook-audio-controls');
     const hasAudioSource = Boolean(audio.getAttribute('src') || audio.querySelector('source[src]'));
     if (!hasAudioSource) {
         controls.forEach(group => group.setAttribute('hidden', ''));

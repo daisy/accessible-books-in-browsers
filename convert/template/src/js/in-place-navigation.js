@@ -294,9 +294,12 @@ function swapNarration(doc) {
         const newControls = doc.querySelector('#webbook-audio-controls');
         const after = tocButton ? tocButton.nextSibling : toolbar.firstChild;
         toolbar.insertBefore(audio, after);
-        // The time and slider come first, above the buttons
-        if (newPosition) toolbar.insertBefore(document.importNode(newPosition, true), toolbar.firstChild);
-        if (newControls) toolbar.insertBefore(document.importNode(newControls, true), audio.nextSibling);
+        // The time and slider come first, above the buttons. The reader's toolbar already has them
+        // (hidden on a page without narration), so add them only if they're missing.
+        if (newPosition && !toolbar.querySelector('#webbook-narration-position'))
+            toolbar.insertBefore(document.importNode(newPosition, true), toolbar.firstChild);
+        if (newControls && !toolbar.querySelector('#webbook-audio-controls'))
+            toolbar.insertBefore(document.importNode(newControls, true), audio.nextSibling);
     }
     if (!audio) return;
 
