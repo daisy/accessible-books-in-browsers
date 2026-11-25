@@ -3,7 +3,7 @@
 const SECTIONS = [
     // Only in books with publisher styles (appearance.js); the section hides itself otherwise
     ['appearance', 'Appearance option', ['#webbook-publisher-appearance']],
-    ['colors', 'Colors', ['#webbook-colors', '#webbook-colors-custom', '#webbook-appearance', '#webbook-color', '#webbook-highlight-style']],
+    ['colors', 'Colors', ['#webbook-colors', '#webbook-colors-custom', '#webbook-appearance', '#webbook-color', '#webbook-highlight-style', '#webbook-image-background']],
     ['text', 'Text', ['#webbook-font-family', '#webbook-font-size', '#webbook-writing-mode', '#webbook-text-spacing', '#webbook-copy-math', '#webbook-dialog-blur-toggle', '#webbook-toolbar-auto-hide']],
     ['narration', 'Narration', ['#webbook-rate', '#webbook-caption-mode-toggle', '#webbook-skip-settings', '#webbook-structure-sounds']],
     ['notes', 'Notes', ['#webbook-note-references-options', '#webbook-note-wait-sound-toggle', '#webbook-note-auto-return-toggle']],

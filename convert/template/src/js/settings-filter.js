@@ -15,6 +15,7 @@ const KEYWORDS = {
     '#webbook-colors-custom': 'theme colour color background text',
     '#webbook-color': 'highlight narration colour color',
     '#webbook-highlight-style': 'highlight underline narration',
+    '#webbook-image-background': 'images pictures transparent white dark contrast math diagrams',
     '#webbook-font-family': 'typeface font serif',
     '#webbook-font-size': 'text size zoom bigger larger smaller',
     '#webbook-writing-mode': 'vertical horizontal japanese chinese columns direction',

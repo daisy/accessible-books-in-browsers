@@ -12,7 +12,7 @@ import { readingStart, readingEnd, readingScroll, scrollToReading, textWritingMo
 const KEY_PREFIX = 'webbook-appearance:';
 const bookKey = () => KEY_PREFIX + (document.querySelector('meta[name="webbook-book-id"]')?.content?.trim() || '');
 let generation = 0;
-const REPLACED_ROWS = '#webbook-colors, #webbook-colors-custom, #webbook-font-family, #webbook-font-size, #webbook-writing-mode-row, #webbook-text-spacing';
+const REPLACED_ROWS = '#webbook-colors, #webbook-colors-custom, #webbook-image-background, #webbook-font-family, #webbook-font-size, #webbook-writing-mode-row, #webbook-text-spacing';
 function areaStart() {
     return textWritingMode() === 'horizontal-tb' ? Math.max(0, document.getElementById('webbook-top-toolbar')?.getBoundingClientRect().bottom || 0) + 8 : 16;
 }

@@ -209,6 +209,13 @@ main { position: relative; isolation: isolate; z-index: 0; grid-area: main; box-
     background-image: none !important;
     border-color: color-mix(in srgb, var(--webbook-page-fg) 40%, transparent) !important;
 }
+/* Image backgrounds: White (image-backgrounds.js) puts the book's images on white, so dark line art on
+   a transparent background shows on any page colors, including forced colors. The reader's own
+   icons (.webbook) are left alone. More specific than the rule above, which clears backgrounds. */
+:root:not([data-webbook-appearance="published"])[data-webbook-image-background="white"] main :is(img, svg):not(svg *, .webbook, .webbook *) {
+    background-color: #fff !important;
+    forced-color-adjust: none;
+}
 /* As published, the reader's UI takes the book's own colors (published-colors.js), so the page is one
    surface. The text inside <main> keeps the publisher's colors. */
 :root[data-webbook-appearance="published"][data-webbook-published-colors],

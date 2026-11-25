@@ -26,6 +26,7 @@ export const SETTINGS_DEFINITIONS = Object.freeze({
     'webbook-highlight-auto': boolean,
     'webbook-highlight-color': color,
     'webbook-highlight-style': oneOf('background', 'underline', 'both'),
+    'webbook-image-background': oneOf('white'),
     'webbook-font-family': oneOf('system-ui', 'sans-serif', 'serif'),
     'webbook-font-size': percent,
     'webbook-line-height': oneOf( '', '1.8', '2'),

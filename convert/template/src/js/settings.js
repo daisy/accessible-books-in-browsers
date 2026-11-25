@@ -4,6 +4,7 @@ import { navigateTo } from './in-place-navigation.js';
 import { registerAction, announceReaderAction } from './reader-actions.js';
 import { pageAudio } from './dom-utils.js';
 import { initHighlightSettings } from './highlight-settings.js';
+import { initImageBackgrounds } from './image-backgrounds.js';
 import { initTextSpacing } from './text-spacing.js';
 import { optionElement, readSetting, writeSetting } from './stored-settings.js';
 import { initPageColors } from './page-colors.js';
@@ -229,6 +230,7 @@ export function initSettings() {
     initPageColors();
     initDialogBackdropBlur();
     initHighlightSettings();
+    initImageBackgrounds();
     initFontSize();
     initFontFamily();
     initTextSpacing();
