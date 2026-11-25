@@ -329,6 +329,15 @@ var init_highlight_settings = __esm({
   }
 });
 
+// template/src/js/image-backgrounds.js
+var init_image_backgrounds = __esm({
+  "template/src/js/image-backgrounds.js"() {
+    "use strict";
+    init_settings_sections();
+    init_stored_settings();
+  }
+});
+
 // template/src/js/text-spacing.js
 function lineLength(step) {
   const floor = "min(100%, 20rem)";
@@ -421,6 +430,7 @@ var init_settings = __esm({
     init_reader_actions();
     init_dom_utils();
     init_highlight_settings();
+    init_image_backgrounds();
     init_text_spacing();
     init_stored_settings();
     init_page_colors();
@@ -818,6 +828,7 @@ var SETTINGS_DEFINITIONS = Object.freeze({
   "webbook-highlight-auto": boolean,
   "webbook-highlight-color": color,
   "webbook-highlight-style": oneOf("background", "underline", "both"),
+  "webbook-image-background": oneOf("white"),
   "webbook-font-family": oneOf("system-ui", "sans-serif", "serif"),
   "webbook-font-size": percent,
   "webbook-line-height": oneOf("", "1.8", "2"),

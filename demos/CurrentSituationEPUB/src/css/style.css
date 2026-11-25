@@ -326,6 +326,13 @@ main { position: relative; isolation: isolate; z-index: 0; grid-area: main; box-
     background-image: none !important;
     border-color: color-mix(in srgb, var(--webbook-page-fg) 40%, transparent) !important;
 }
+/* Image backgrounds: White (image-backgrounds.js) puts the book's images on white, so dark line art on
+   a transparent background shows on any page colors, including forced colors. The reader's own
+   icons (.webbook) are left alone. More specific than the rule above, which clears backgrounds. */
+:root:not([data-webbook-appearance="published"])[data-webbook-image-background="white"] main :is(img, svg):not(svg *, .webbook, .webbook *) {
+    background-color: #fff !important;
+    forced-color-adjust: none;
+}
 /* As published, the reader's UI takes the book's own colors (published-colors.js), so the page is one
    surface. The text inside <main> keeps the publisher's colors. */
 :root[data-webbook-appearance="published"][data-webbook-published-colors],
@@ -682,6 +689,20 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
 .webbook-note-menu-context { margin-block-start: .15rem; font-size: .9em; font-weight: 400; }
 /* the reader's Back to text replaces a book's own back links while it shows */
 .webbook-note-return main :is([role="doc-backlink"], .epubtype_backlink) { display: none; }
+
+/* The note, glossary or bibliography entry a reference led to (notes-in-place.js): a thin box in
+   the text's own color, so it has the text's contrast in any page colors (or the book's own, as
+   published), shown for 3 seconds, then faded out. With reduced motion it goes without fading. */
+@keyframes webbook-landed {
+    0%, 83% { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+    100% { outline: 2px solid transparent; outline-offset: 4px; border-radius: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    @keyframes webbook-landed {
+        0%, 99.9% { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+        100% { outline: 2px solid transparent; }
+    }
+}
 
 /* resume-banner.css */
 /* "loaded last position" toast */
@@ -2462,5 +2483,157 @@ main :is(img, svg, video):not(.webbook-copy-button *, a.webbook *) {
     color: var(--theme-fg);
     background: var(--theme-bg);
     cursor: pointer;
+}
+
+/* image-viewer.css */
+/* Enlarging book images (image-viewer.js) */
+.webbook-image-enlarge.webbook {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    margin: .25rem;
+    padding: 0;
+    vertical-align: top;
+    border: 1px solid currentColor;
+    border-radius: .5rem;
+    background: var(--theme-bg);
+    color: var(--theme-fg);
+    cursor: zoom-in;
+}
+/* On the image's top right corner, where anchor positioning works; after it elsewhere */
+.webbook-image-enlarge.webbook-image-enlarge-anchored {
+    position: absolute;
+    top: anchor(top);
+    right: anchor(right);
+    margin: .375rem;
+}
+.webbook-image-enlarge.webbook:focus-visible {
+    outline: 3px solid var(--webbook-focus-color);
+    outline-offset: 2px;
+}
+
+#webbook-image-viewer {
+    box-sizing: border-box;
+    inline-size: 100vw;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--theme-bg);
+    color: var(--theme-fg);
+    writing-mode: horizontal-tb;
+}
+#webbook-image-viewer[open] {
+    display: flex;
+    flex-direction: column;
+}
+#webbook-image-viewer::backdrop {
+    background: rgb(0 0 0 / 85%);
+}
+.webbook-image-viewer-frame {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+    display: grid;
+    cursor: grab;
+}
+.webbook-image-viewer-frame:active { cursor: grabbing; }
+.webbook-image-viewer-frame:focus-visible {
+    outline: 3px solid var(--webbook-focus-color);
+    outline-offset: -3px;
+}
+/* Centered while it fits; from the top left once it's larger, so all of it can be scrolled to */
+.webbook-image-viewer-frame img {
+    margin: auto;
+    max-inline-size: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+.webbook-image-viewer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .5rem;
+    border-block-start: 1px solid color-mix(in srgb, var(--theme-fg) 30%, transparent);
+}
+.webbook-image-viewer-controls button {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    font-size: 1.25rem;
+    border: 1px solid currentColor;
+    border-radius: .5rem;
+    background: var(--theme-bg);
+    color: var(--theme-fg);
+}
+.webbook-image-viewer-controls button:last-child { font-size: 1rem; padding-inline: .75rem; }
+.webbook-image-viewer-controls button:disabled { opacity: .45; }
+.webbook-image-viewer-controls button:focus-visible {
+    outline: 3px solid var(--webbook-focus-color);
+    outline-offset: 2px;
+}
+.webbook-image-viewer-status {
+    min-inline-size: 8rem;
+    margin: 0;
+    text-align: center;
+}
+@media (prefers-contrast: more) {
+    .webbook-image-viewer-controls { border-block-start-color: currentColor; }
+    .webbook-image-viewer-controls button:disabled { opacity: 1; border-style: dashed; }
+}
+
+/* prefers-contrast.css */
+/* More contrast (prefers-contrast: more, e.g. Increase Contrast on macOS and iOS): plain black and
+   white, no muted grays, stronger outlines, no translucency. In the reader's own colors only; as
+   published, the book's colors stand. The narration highlight's part is in color-contrast.js. */
+@media (prefers-contrast: more) {
+    :root, :root.webbook-light, body.webbook-light {
+        --theme-bg: #fff;
+        --theme-fg: #000;
+    }
+    :root, :root.webbook-light, body.webbook-light,
+    :root.webbook-dark, body.webbook-dark,
+    .webbook[popover]:popover-open {
+        --webbook-muted-fg: var(--theme-fg);
+        --webbook-panel-edge: var(--theme-fg);
+        --webbook-panel-surface: var(--theme-bg);
+    }
+
+    /* Borders the reader draws in a faded text color take the full color. Only the color: an
+       element without a border keeps none. Links are left out: the contents marks the current
+       page with a border that is transparent on the others. */
+    .webbook :is(input, select, button, textarea),
+    .webbook-popover-close,
+    .webbook-cover-page-link,
+    .webbook-title-cover,
+    #webbook-search-results a {
+        border-color: currentColor !important;
+    }
+    :root:not([data-webbook-appearance="published"]) main :is(td, th, .epubtype_pagebreak, .webbook-box, .epubtype_sidebar) {
+        border-color: currentColor !important;
+    }
+
+    /* Focus outlines at least 3px */
+    :focus-visible {
+        outline-width: 3px !important;
+    }
+
+    /* No blur behind dialogs, and a darker backdrop */
+    body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
+        backdrop-filter: none;
+    }
+    .webbook[popover]:popover-open::backdrop {
+        background: rgb(0 0 0 / 85%);
+    }
+
+    /* The landing outline (notes-in-place.css) is thicker and stays */
+    @keyframes webbook-landed {
+        0%, 100% { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+    }
 }
 

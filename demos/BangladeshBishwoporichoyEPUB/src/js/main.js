@@ -48,7 +48,7 @@ import {
   syncPositionUrl,
   viewportLength,
   writeSetting
-} from "./chunk-6AI32LQI.js";
+} from "./chunk-K3F3Y2WL.js";
 import {
   cacheCueElements,
   cueForElement,
@@ -119,6 +119,7 @@ var SETTINGS_DEFINITIONS = Object.freeze({
   "webbook-highlight-auto": boolean,
   "webbook-highlight-color": color,
   "webbook-highlight-style": oneOf("background", "underline", "both"),
+  "webbook-image-background": oneOf("white"),
   "webbook-font-family": oneOf("system-ui", "sans-serif", "serif"),
   "webbook-font-size": percent,
   "webbook-line-height": oneOf("", "1.8", "2"),
@@ -210,11 +211,11 @@ function initSettingsTransfer() {
   if (!settingsSection("all") || document.getElementById("webbook-settings-transfer")) return;
   const group = document.createElement("div");
   group.id = "webbook-settings-transfer";
-  const status = document.createElement("p");
-  status.id = "webbook-settings-result";
+  const status2 = document.createElement("p");
+  status2.id = "webbook-settings-result";
   const report = (message) => {
-    status.textContent = message;
-    announceReaderAction(message, { show: !status.getClientRects().length });
+    status2.textContent = message;
+    announceReaderAction(message, { show: !status2.getClientRects().length });
   };
   const button2 = (id, label, run) => {
     const element = document.createElement("button");
@@ -303,7 +304,7 @@ function initSettingsTransfer() {
     resetButton.focus();
   });
   confirmation.append(question, cancel, confirm);
-  group.append(exportButton, importButton, picker, resetButton, confirmation, status);
+  group.append(exportButton, importButton, picker, resetButton, confirmation, status2);
   appendSetting("all", group);
   for (const [id, label, control] of [
     ["export-settings", "Export settings", exportButton],
@@ -392,9 +393,9 @@ function restoreAfterReload(report) {
 
 // template/src/js/reader-updates.js
 function runningReader() {
-  const status = window.webbookUIStatus;
-  if (status?.version) return `Reader updates are on. This page uses reader release ${status.version}.`;
-  if (status?.reason) return `Reader updates are on, but this page uses the book's own reader, because ${status.reason}.`;
+  const status2 = window.webbookUIStatus;
+  if (status2?.version) return `Reader updates are on. This page uses reader release ${status2.version}.`;
+  if (status2?.reason) return `Reader updates are on, but this page uses the book's own reader, because ${status2.reason}.`;
   return "Reader updates are on.";
 }
 function initReaderUpdates() {
@@ -414,9 +415,9 @@ function initReaderUpdates() {
   section.id = "webbook-reader-updates";
   const heading = document.createElement("h3");
   heading.textContent = "Reader updates";
-  const status = document.createElement("p");
+  const status2 = document.createElement("p");
   const channel = document.querySelector('meta[name="webbook-ui-channel"]')?.content;
-  status.textContent = !channel ? "This book uses its fixed bundled reader." : override === "local" ? "Updates are paused for this book: you chose the bundled reader." : override?.startsWith("release:") ? `This tab is pinned to reader release ${override.slice(8)}.` : override === "remote" ? "This tab checks the reader channel on every page load." : runningReader();
+  status2.textContent = !channel ? "This book uses its fixed bundled reader." : override === "local" ? "Updates are paused for this book: you chose the bundled reader." : override?.startsWith("release:") ? `This tab is pinned to reader release ${override.slice(8)}.` : override === "remote" ? "This tab checks the reader channel on every page load." : runningReader();
   const restore = document.createElement("button");
   restore.type = "button";
   restore.id = "webbook-reader-updates-auto";
@@ -437,7 +438,7 @@ function initReaderUpdates() {
   heading.id = "webbook-reader-updates-heading";
   heading.tabIndex = -1;
   section.setAttribute("aria-labelledby", heading.id);
-  section.append(heading, status, restore);
+  section.append(heading, status2, restore);
   const offline = panel.querySelector("#webbook-offline");
   if (offline) offline.after(section);
   else panel.append(section);
@@ -961,10 +962,10 @@ function initOfflineReading() {
   heading.tabIndex = -1;
   heading.textContent = "Offline reading";
   section.setAttribute("aria-labelledby", heading.id);
-  const status = document.createElement("p");
-  status.id = "webbook-offline-status";
-  status.setAttribute("role", "status");
-  status.setAttribute("aria-atomic", "true");
+  const status2 = document.createElement("p");
+  status2.id = "webbook-offline-status";
+  status2.setAttribute("role", "status");
+  status2.setAttribute("aria-atomic", "true");
   const storage = document.createElement("p");
   storage.id = "webbook-offline-storage";
   const progressLabel = document.createElement("label");
@@ -994,7 +995,7 @@ function initOfflineReading() {
   indicator.hidden = true;
   indicator.addEventListener("click", open);
   document.getElementById("webbook-top-toolbar")?.prepend(indicator);
-  section.append(heading, library, status, storage, progressLabel, progress, count, controls, confirmation);
+  section.append(heading, library, status2, storage, progressLabel, progress, count, controls, confirmation);
   const title = panel.querySelector("h2");
   if (title) title.after(section);
   else panel.prepend(section);
@@ -1074,7 +1075,7 @@ function initOfflineReading() {
     heading.scrollIntoView({ block: "start" });
   }
   function report(message) {
-    if (status.textContent !== message) status.textContent = message;
+    if (status2.textContent !== message) status2.textContent = message;
   }
   function fail(error2) {
     if (error2.name === "AbortError") report("Download canceled.");
@@ -1258,7 +1259,7 @@ function initOfflineReading() {
       if (previous !== reachable) {
         if (!busy) await refresh3().catch(() => {
         });
-        if (!status.getClientRects().length && (previous !== null || !reachable)) announceReaderAction(reachable ? "Book server available." : "Book server unavailable. Open About for saved-book status.", reachable ? {} : { action: { label: "About", run: open } });
+        if (!status2.getClientRects().length && (previous !== null || !reachable)) announceReaderAction(reachable ? "Book server available." : "Book server unavailable. Open About for saved-book status.", reachable ? {} : { action: { label: "About", run: open } });
       }
     } finally {
       probing = false;
@@ -1538,9 +1539,9 @@ function nestedLists() {
   return Array.from(list.querySelectorAll("ol"));
 }
 function listLevel(ol) {
-  let level = 1;
-  for (let parent = ol.parentElement?.closest("ol"); parent && list.contains(parent); parent = parent.parentElement?.closest("ol")) level += 1;
-  return level;
+  let level2 = 1;
+  for (let parent = ol.parentElement?.closest("ol"); parent && list.contains(parent); parent = parent.parentElement?.closest("ol")) level2 += 1;
+  return level2;
 }
 function linkDepth(link) {
   return listLevel(link.closest("ol"));
@@ -1944,7 +1945,7 @@ function readerStatus() {
   const timeline = bookTimelineStatus();
   const options = settingState();
   const title = document.title.split(" \u2013 ").at(-1)?.trim() || document.title;
-  const status = {
+  const status2 = {
     bookTitle: title,
     page: pageTitle(),
     chapter: chapterTitle(),
@@ -1955,7 +1956,7 @@ function readerStatus() {
     bookTimeLeft: timeline?.timeLeft ?? null,
     ...options
   };
-  return result(`${status.narration === "playing" ? "Narration playing" : status.narration === "paused" ? "Narration paused" : "No narration"} at ${status.chapter}.`, status);
+  return result(`${status2.narration === "playing" ? "Narration playing" : status2.narration === "paused" ? "Narration paused" : "No narration"} at ${status2.chapter}.`, status2);
 }
 function tocItems() {
   const walk = (list2) => Array.from(list2?.children || []).filter((item) => item.matches("li")).map((item) => {
@@ -2737,6 +2738,200 @@ function initCopyContent() {
   document.addEventListener("webbook:layoutchange", updateCopyScroll);
 }
 
+// template/src/js/image-viewer.js
+var MIN_SIZE = 48;
+var LEVELS = [1, 1.5, 2, 3, 4];
+var BUTTON_CLASS = "webbook-image-enlarge";
+var dialog = null;
+var frame = null;
+var viewImage = null;
+var status = null;
+var zoomOutButton = null;
+var zoomInButton = null;
+var level = 0;
+var fitSize = { width: 0, height: 0 };
+var anchorCount = 0;
+var anchorSupported = typeof CSS !== "undefined" && CSS.supports?.("anchor-name: --a");
+function icon2() {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("width", "20");
+  svg.setAttribute("height", "20");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  for (const [name, attrs] of [
+    ["circle", { cx: "10.5", cy: "10.5", r: "6.5", stroke: "currentColor", "stroke-width": "2" }],
+    ["path", { d: "M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round" }]
+  ]) {
+    const shape = document.createElementNS(svgNS, name);
+    for (const [key, value] of Object.entries(attrs)) shape.setAttribute(key, value);
+    svg.append(shape);
+  }
+  return svg;
+}
+function enlargeable(img) {
+  if (img.closest(".webbook, [data-webbook-reader]")) return false;
+  if (img.getAttribute("alt") === "" || img.getAttribute("role") === "presentation" || img.closest('[aria-hidden="true"]')) return false;
+  const rect = img.getBoundingClientRect();
+  return rect.width >= MIN_SIZE && rect.height >= MIN_SIZE;
+}
+function addButton(img) {
+  if (img.webbookEnlarge || !enlargeable(img)) return;
+  const button2 = document.createElement("button");
+  button2.type = "button";
+  button2.className = `${BUTTON_CLASS} webbook`;
+  button2.dataset.webbookReader = "";
+  button2.setAttribute("aria-label", "Enlarge image");
+  button2.title = "Enlarge image";
+  button2.append(icon2());
+  button2.addEventListener("click", () => openViewer(img));
+  if (anchorSupported) {
+    const name = `--webbook-image-${++anchorCount}`;
+    img.style.setProperty("anchor-name", name);
+    button2.style.setProperty("position-anchor", name);
+    button2.classList.add("webbook-image-enlarge-anchored");
+  }
+  (img.closest("main a[href]") || img).after(button2);
+  img.webbookEnlarge = button2;
+}
+function enhanceImages() {
+  for (const img of document.querySelectorAll("main img")) {
+    if (img.complete) addButton(img);
+    else img.addEventListener("load", () => addButton(img), { once: true });
+  }
+}
+function buildViewer() {
+  if (dialog) return;
+  dialog = document.createElement("dialog");
+  dialog.id = "webbook-image-viewer";
+  dialog.className = "webbook";
+  dialog.dataset.webbookReader = "";
+  frame = document.createElement("div");
+  frame.className = "webbook-image-viewer-frame";
+  frame.tabIndex = 0;
+  frame.setAttribute("role", "region");
+  viewImage = document.createElement("img");
+  frame.append(viewImage);
+  const controls = document.createElement("div");
+  controls.className = "webbook-image-viewer-controls";
+  const button2 = (label, text, run) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = text;
+    b.setAttribute("aria-label", label);
+    b.title = label;
+    b.addEventListener("click", run);
+    return b;
+  };
+  zoomOutButton = button2("Zoom out", "\u2212", () => zoomBy(-1));
+  const fitButton = button2("Fit to screen", "=", () => setLevel(0));
+  zoomInButton = button2("Zoom in", "+", () => zoomBy(1));
+  status = document.createElement("p");
+  status.className = "webbook-image-viewer-status";
+  status.setAttribute("role", "status");
+  const close = button2("Close", "Close", () => dialog.close());
+  close.removeAttribute("aria-label");
+  close.removeAttribute("title");
+  controls.append(zoomOutButton, fitButton, zoomInButton, status, close);
+  dialog.append(frame, controls);
+  document.body.append(dialog);
+  dialog.addEventListener("close", () => {
+    viewImage.removeAttribute("src");
+  });
+  window.addEventListener("resize", () => {
+    if (dialog.open) fit();
+  });
+  initDragging();
+}
+function fit() {
+  const natural = { width: viewImage.naturalWidth, height: viewImage.naturalHeight };
+  const ratio = natural.width && natural.height ? natural.width / natural.height : viewImage.dataset.ratio ? Number(viewImage.dataset.ratio) : 1;
+  const box = { width: frame.clientWidth, height: frame.clientHeight };
+  fitSize = box.width / box.height > ratio ? { width: box.height * ratio, height: box.height } : { width: box.width, height: box.width / ratio };
+  applyLevel(false);
+}
+function applyLevel(announce = true) {
+  const zoom = LEVELS[level];
+  const centerX = (frame.scrollLeft + frame.clientWidth / 2) / Math.max(1, frame.scrollWidth);
+  const centerY = (frame.scrollTop + frame.clientHeight / 2) / Math.max(1, frame.scrollHeight);
+  viewImage.style.width = `${Math.floor(fitSize.width * zoom)}px`;
+  viewImage.style.height = `${Math.floor(fitSize.height * zoom)}px`;
+  frame.scrollLeft = centerX * frame.scrollWidth - frame.clientWidth / 2;
+  frame.scrollTop = centerY * frame.scrollHeight - frame.clientHeight / 2;
+  const focused = document.activeElement;
+  zoomOutButton.disabled = level === 0;
+  zoomInButton.disabled = level === LEVELS.length - 1;
+  if (focused?.disabled) frame.focus();
+  const text = level === 0 ? "Fitted to screen" : `${Math.round(zoom * 100)}%`;
+  if (announce) status.textContent = text;
+  frame.setAttribute("aria-label", `${viewImage.alt || "Image"}, ${text.toLowerCase()}`);
+}
+function setLevel(next) {
+  if (!dialog?.open) return;
+  level = Math.max(0, Math.min(LEVELS.length - 1, next));
+  applyLevel();
+}
+function zoomBy(delta) {
+  setLevel(level + delta);
+}
+function openViewer(img) {
+  buildViewer();
+  level = 0;
+  status.textContent = "";
+  const rect = img.getBoundingClientRect();
+  viewImage.dataset.ratio = rect.width && rect.height ? String(rect.width / rect.height) : "";
+  viewImage.alt = img.alt || "";
+  dialog.setAttribute("aria-label", img.alt ? `Image: ${img.alt}` : "Image");
+  viewImage.src = img.currentSrc || img.src;
+  dialog.showModal();
+  const ready = () => {
+    fit();
+    frame.focus();
+  };
+  if (viewImage.complete) ready();
+  else viewImage.addEventListener("load", ready, { once: true });
+}
+function initDragging() {
+  let drag = null;
+  frame.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, left: frame.scrollLeft, top: frame.scrollTop };
+    frame.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  frame.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    frame.scrollLeft = drag.left - (e.clientX - drag.x);
+    frame.scrollTop = drag.top - (e.clientY - drag.y);
+  });
+  const end = () => {
+    drag = null;
+  };
+  frame.addEventListener("pointerup", end);
+  frame.addEventListener("pointercancel", end);
+}
+function imageViewerOpen() {
+  return Boolean(dialog?.open);
+}
+function initImageViewer() {
+  const open = () => imageViewerOpen();
+  for (const [id, label, defaultKeys, run] of [
+    ["image-zoom-in", "Zoom image in", [{ code: "Equal", shift: true }, { code: "NumpadAdd" }], () => zoomBy(1)],
+    ["image-zoom-out", "Zoom image out", [{ code: "Minus" }, { code: "NumpadSubtract" }], () => zoomBy(-1)],
+    ["image-zoom-fit", "Fit image to screen", [{ code: "Equal" }], () => setLevel(0)]
+  ]) {
+    registerAction({ id, label, group: "Reading", defaultKeys, isAvailable: open, inImageViewer: true, run });
+  }
+  enhanceImages();
+  document.addEventListener("webbook:pagechange", () => {
+    if (dialog?.open) dialog.close();
+    enhanceImages();
+  });
+  document.addEventListener("webbook:playerready", enhanceImages);
+  document.addEventListener("webbook:layoutchange", enhanceImages);
+}
+
 // template/src/js/responsive-equations.js
 function updateEquation(equation) {
   const scroll = equation.querySelector(":scope > .webbook-equation-scroll");
@@ -2890,8 +3085,8 @@ function headingFor(target, main) {
   return found;
 }
 function headingLevel(heading) {
-  const level = /^H([1-6])$/.exec(heading.tagName)?.[1] ?? heading.getAttribute("aria-level");
-  return level ? Number(level) : null;
+  const level2 = /^H([1-6])$/.exec(heading.tagName)?.[1] ?? heading.getAttribute("aria-level");
+  return level2 ? Number(level2) : null;
 }
 function describeStructure(target) {
   const main = document.querySelector("main");
@@ -3094,9 +3289,9 @@ function panelDetail(panel, active) {
   if (panel.id === "webbook-toc-nav") {
     const item = active.closest("li > a");
     if (!item || !panel.contains(item)) return "";
-    let level = 0;
-    for (let nested = item.closest("ol, ul"); nested && panel.contains(nested); nested = nested.parentElement?.closest("ol, ul")) level++;
-    return `\u2018${plainName(item)}\u2019, level ${level}.`;
+    let level2 = 0;
+    for (let nested = item.closest("ol, ul"); nested && panel.contains(nested); nested = nested.parentElement?.closest("ol, ul")) level2++;
+    return `\u2018${plainName(item)}\u2019, level ${level2}.`;
   }
   if (panel.id === "webbook-settings") {
     const section = active.closest(".webbook-settings-section");
@@ -3137,6 +3332,7 @@ async function init() {
   initCurrentPrintPage();
   initNotesInPlace();
   initCopyContent();
+  initImageViewer();
   initResponsiveEquations();
   initSettingsTransfer();
   initOfflineReading();
@@ -3152,7 +3348,7 @@ async function init() {
   initSkipLink();
   initReaderActionNotice();
   initInPlaceNavigation();
-  import("./chunk-ZHIW4F2R.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
+  import("./chunk-ERKW5WB4.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
 }
 function initSearchOnDemand() {
   const panel = document.getElementById("webbook-search");
