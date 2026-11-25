@@ -6,7 +6,7 @@ import { appendSetting } from './settings-sections.js';
 // background is black or white, whichever is more readable (always at least 4.5:1). Under forced
 // colors the CSS keeps the system's Mark and MarkText instead.
 
-import { composite, highlightColors, parseColor, toHex } from './color-contrast.js';
+import { composite, highlightColors, parseColor, prefersMoreContrast, toHex } from './color-contrast.js';
 import { lastNarratedElement } from './narration-position.js';
 import { optionElement, readSetting, writeSetting } from './stored-settings.js';
 
@@ -57,7 +57,7 @@ export function updateHighlightColors(elm = lastNarratedElement()) {
     const known = elm ? backgroundBehind(elm) : themeBackground();
     // Unknown: the theme's background, white and black, so the color works on any of them
     const backgrounds = known?.a === 1 ? [known] : [themeBackground(), WHITE, BLACK].filter(color => color?.a === 1);
-    const basis = `${customColor}|${highlightStyle}|${backgrounds.map(toHex).join()}`;
+    const basis = `${customColor}|${highlightStyle}|${prefersMoreContrast()}|${backgrounds.map(toHex).join()}`;
     if (basis === lastBasis) return;
     lastBasis = basis;
 
@@ -136,4 +136,6 @@ export function initHighlightSettings() {
     });
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    // So does asking for more contrast (prefers-contrast.css), and the highlight's colors with it
+    window.matchMedia?.('(prefers-contrast: more)').addEventListener?.('change', () => updateHighlightColors());
 }

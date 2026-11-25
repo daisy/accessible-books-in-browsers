@@ -1,0 +1,48 @@
+/* More contrast (prefers-contrast: more, e.g. Increase Contrast on macOS and iOS): plain black and
+   white, no muted grays, stronger outlines, no translucency. In the reader's own colors only; as
+   published, the book's colors stand. The narration highlight's part is in color-contrast.js. */
+@media (prefers-contrast: more) {
+    :root, :root.webbook-light, body.webbook-light {
+        --theme-bg: #fff;
+        --theme-fg: #000;
+    }
+    :root, :root.webbook-light, body.webbook-light,
+    :root.webbook-dark, body.webbook-dark,
+    .webbook[popover]:popover-open {
+        --webbook-muted-fg: var(--theme-fg);
+        --webbook-panel-edge: var(--theme-fg);
+        --webbook-panel-surface: var(--theme-bg);
+    }
+
+    /* Borders the reader draws in a faded text color take the full color. Only the color: an
+       element without a border keeps none. Links are left out: the contents marks the current
+       page with a border that is transparent on the others. */
+    .webbook :is(input, select, button, textarea),
+    .webbook-popover-close,
+    .webbook-cover-page-link,
+    .webbook-title-cover,
+    #webbook-search-results a {
+        border-color: currentColor !important;
+    }
+    :root:not([data-webbook-appearance="published"]) main :is(td, th, .epubtype_pagebreak, .webbook-box, .epubtype_sidebar) {
+        border-color: currentColor !important;
+    }
+
+    /* Focus outlines at least 3px */
+    :focus-visible {
+        outline-width: 3px !important;
+    }
+
+    /* No blur behind dialogs, and a darker backdrop */
+    body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
+        backdrop-filter: none;
+    }
+    .webbook[popover]:popover-open::backdrop {
+        background: rgb(0 0 0 / 85%);
+    }
+
+    /* The landing outline (notes-in-place.css) is thicker and stays */
+    @keyframes webbook-landed {
+        0%, 100% { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+    }
+}

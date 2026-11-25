@@ -102,11 +102,16 @@ export function pickHighlight(backgrounds, palette = HIGHLIGHT_PALETTE) {
     return passing || colors.reduce((best, color) => worst(color) > worst(best) ? color : best);
 }
 
+// With more contrast asked for (prefers-contrast: more), light pages get a highlight with 3:1 too
+export function prefersMoreContrast() {
+    return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-contrast: more)').matches);
+}
+
 // The automatic narration highlight: on light pages (black text reads better than white on every one
-// of them), the first light color that stands out from all of them enough; otherwise, or if none
-// does, as pickHighlight
+// of them), the first light color that stands out from all of them enough, unless more contrast is
+// asked for; otherwise, or if none does, as pickHighlight
 export function automaticHighlight(backgrounds) {
-    const light = backgrounds.length && backgrounds.every(background => readableTextOn(background) === BLACK);
+    const light = !prefersMoreContrast() && backgrounds.length && backgrounds.every(background => readableTextOn(background) === BLACK);
     if (light) {
         const colors = LIGHT_PAGE_PALETTE.map(parseColor);
         const found = colors.find(color => backgrounds.every(background => contrastRatio(color, background) >= MIN_LIGHT_PAGE_DIFFERENCE));
