@@ -2194,7 +2194,7 @@ var require_path_browserify = __commonJS({
         }
         return path24.slice(startDot, end);
       },
-      format: function format2(pathObject) {
+      format: function format3(pathObject) {
         if (pathObject === null || typeof pathObject !== "object") {
           throw new TypeError('The "pathObject" argument must be of type Object. Received type ' + typeof pathObject);
         }
@@ -25515,15 +25515,15 @@ var Command = class {
 function wavInfo(file) {
   const b = fs_default.readFileSync(file);
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
-  let offset = 12, format2;
+  let offset = 12, format3;
   while (offset + 8 <= view.byteLength) {
     const id = String.fromCharCode(b[offset], b[offset + 1], b[offset + 2], b[offset + 3]);
     let size = view.getUint32(offset + 4, true);
-    if (id === "fmt ") format2 = { channels: view.getUint16(offset + 10, true), sampleRate: view.getUint32(offset + 12, true), bits: view.getUint16(offset + 22, true) };
+    if (id === "fmt ") format3 = { channels: view.getUint16(offset + 10, true), sampleRate: view.getUint32(offset + 12, true), bits: view.getUint16(offset + 22, true) };
     if (id === "data") {
       size = Math.min(size, view.byteLength - offset - 8);
-      const bytesPerSecond = format2.sampleRate * format2.channels * format2.bits / 8;
-      return { duration: size / bytesPerSecond, format: format2 };
+      const bytesPerSecond = format3.sampleRate * format3.channels * format3.bits / 8;
+      return { duration: size / bytesPerSecond, format: format3 };
     }
     offset += 8 + size + size % 2;
   }
@@ -25582,20 +25582,20 @@ function toSeconds(value) {
   let hours = 0;
   let mins = 0;
   let secs = 0;
-  let format2 = "s";
+  let format3 = "s";
   if (value.includes("min")) {
     mins = parseFloat(value.substring(0, value.indexOf("min")));
-    format2 = "min";
+    format3 = "min";
   } else if (value.includes("ms")) {
     const ms = parseFloat(value.substring(0, value.indexOf("ms")));
     secs = ms / 1e3;
-    format2 = "ms";
+    format3 = "ms";
   } else if (value.includes("s")) {
     secs = parseFloat(value.substring(0, value.indexOf("s")));
-    format2 = "s";
+    format3 = "s";
   } else if (value.includes("h")) {
     hours = parseFloat(value.substring(0, value.indexOf("h")));
-    format2 = "h";
+    format3 = "h";
   } else {
     const parts = value.split(":");
     secs = parseFloat(parts.pop() ?? "0");
@@ -25603,11 +25603,11 @@ function toSeconds(value) {
       mins = parseFloat(parts.pop() ?? "0");
     if (parts.length > 0)
       hours = parseFloat(parts.pop() ?? "0");
-    format2 = "hms";
+    format3 = "hms";
   }
   return {
     seconds: hours * 3600 + mins * 60 + secs,
-    format: format2
+    format: format3
   };
 }
 function addItem(key, value, obj) {
@@ -28871,6 +28871,116 @@ ${doc.documentElement.outerHTML}`;
 
 // ../convert/build/book-shape.js
 init_globals();
+
+// ../convert/build/pretty-markup.js
+init_globals();
+var INDENT = "  ";
+var BLOCKISH = /* @__PURE__ */ new Set([
+  "html",
+  "head",
+  "body",
+  "meta",
+  "link",
+  "title",
+  "style",
+  "script",
+  "base",
+  "noscript",
+  "div",
+  "section",
+  "nav",
+  "header",
+  "footer",
+  "aside",
+  "article",
+  "main",
+  "address",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "p",
+  "ul",
+  "ol",
+  "li",
+  "dl",
+  "dt",
+  "dd",
+  "hr",
+  "table",
+  "thead",
+  "tbody",
+  "tfoot",
+  "tr",
+  "td",
+  "th",
+  "caption",
+  "colgroup",
+  "col",
+  "figure",
+  "figcaption",
+  "blockquote",
+  "details",
+  "summary",
+  "dialog",
+  "form",
+  "fieldset",
+  "legend",
+  "audio",
+  "video",
+  "track",
+  "source",
+  "datalist",
+  "option",
+  "progress",
+  "template"
+]);
+var UNTOUCHED = /* @__PURE__ */ new Set(["pre", "textarea", "script", "style", "svg", "math", "template"]);
+function isBlank(node) {
+  return node.nodeType === 3 && !/\S/.test(node.nodeValue || "");
+}
+function format2(element, depth, withMain) {
+  const name3 = element.localName;
+  if (UNTOUCHED.has(name3) || name3 === "main" && !withMain)
+    return;
+  const children = Array.from(element.childNodes);
+  const allBlocks = children.length > 0 && children.every((node) => isBlank(node) || node.nodeType === 8 || node.nodeType === 1 && (name3 === "body" || BLOCKISH.has(node.localName)));
+  if (allBlocks) {
+    const doc = element.ownerDocument;
+    for (const node of children)
+      if (isBlank(node))
+        node.remove();
+    for (const node of Array.from(element.childNodes)) {
+      element.insertBefore(doc.createTextNode("\n" + INDENT.repeat(depth + 1)), node);
+    }
+    element.append(doc.createTextNode("\n" + INDENT.repeat(depth)));
+  }
+  for (const child of Array.from(element.children))
+    format2(child, depth + 1, withMain);
+}
+function removeReaderComments(doc, withMain) {
+  const walker = doc.createTreeWalker(
+    doc.documentElement,
+    128
+    /* NodeFilter.SHOW_COMMENT */
+  );
+  const comments = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (withMain || !node.parentElement?.closest("main"))
+      comments.push(node);
+  }
+  for (const node of comments)
+    node.parentNode?.removeChild(node);
+}
+function serializePage(doc, { withMain = false } = {}) {
+  removeReaderComments(doc, withMain);
+  format2(doc.documentElement, 0, withMain);
+  return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML + "\n";
+}
+
+// ../convert/build/book-shape.js
 var baseline = `html:not(.webbook-js) body{display:block}html:not(.webbook-js) #webbook-basic-nav{display:flex!important;flex-wrap:wrap;gap:1rem;padding:1rem}html:not(.webbook-js) #webbook-spine-nav{display:none}html:not(.webbook-js) #webbook-toolbar{position:static;display:block!important;padding:1rem;background:transparent}html:not(.webbook-js) #webbook-toolbar audio{display:block!important;width:min(100%,40rem)}html:not(.webbook-js) main{padding:1rem;max-width:65ch;margin:auto}html:not(.webbook-js) #webbook-escape-container{display:none}html:not(.webbook-js) #webbook-skip-link{position:static}html:not(.webbook-js) :target{outline:2px solid currentColor;outline-offset:3px}@media(prefers-color-scheme:dark){html:not(.webbook-js):not(.webbook-light){--theme-bg:#111;--theme-fg:#fff;color-scheme:dark}}`;
 function shapeBookPage(html, delivery) {
   const doc = new JSDOM(html).window.document;
@@ -28951,7 +29061,7 @@ function shapeBookPage(html, delivery) {
     nav.append(home);
     navdoc.body.replaceChildren(nav, navmain);
     navdoc.querySelector("title").textContent = title + " \u2014 " + doc.querySelector("title").textContent;
-    navigation2[filename] = "<!DOCTYPE html>\n" + navdoc.documentElement.outerHTML;
+    navigation2[filename] = serializePage(navdoc, { withMain: true });
   };
   if (delivery.navigation !== false) {
     makeNav("toc.html", "Contents", [
@@ -28987,7 +29097,7 @@ function shapeBookPage(html, delivery) {
       details.append(summary, pre);
       section.append(details);
       about.querySelector("main").append(section);
-      navigation2["about.html"] = "<!DOCTYPE html>\n" + about.documentElement.outerHTML;
+      navigation2["about.html"] = serializePage(about, { withMain: true });
     }
     if (hasPages) {
       const pages = doc.createElement("ol");
@@ -29029,17 +29139,14 @@ function shapeBookPage(html, delivery) {
     a.textContent = a.getAttribute("rel") === "prev" ? "Previous" : "Next";
   const escape = doc.querySelector("#webbook-escape-status"), resume = doc.querySelector("#webbook-resume-banner"), skip = doc.querySelector("#webbook-skip-link");
   doc.body.replaceChildren(skip, basic, main, spine, toolbar, escape, resume);
-  doc.querySelectorAll("script[src]").forEach((node) => node.remove());
+  doc.querySelectorAll('script[src]:not([src="src/js/startup.js"])').forEach((node) => node.remove());
   doc.documentElement.setAttribute("data-webbook-shell", "1");
-  const script = doc.createElement("script");
-  script.textContent = delivery.bootstrap.replace(/<\/script/gi, "<\\/script");
-  doc.body.append(script);
   const externalBootstrap = doc.createElement("script");
   externalBootstrap.src = "src/js/bootstrap.js";
   externalBootstrap.defer = true;
   externalBootstrap.setAttribute("data-webbook-bootstrap", "");
   doc.head.append(externalBootstrap);
-  return { html: "<!DOCTYPE html>\n" + doc.documentElement.outerHTML, navigation: navigation2 };
+  return { html: serializePage(doc), navigation: navigation2 };
 }
 
 // ../convert/build/audio.js
@@ -29527,17 +29634,17 @@ async function wavDuration(filename) {
     if (bytes2.byteLength < 12 || String.fromCharCode(...bytes2.subarray(0, 4)) !== "RIFF")
       return null;
     let offset = 12;
-    let format2 = null;
+    let format3 = null;
     while (offset + 8 <= view.byteLength) {
       const id = String.fromCharCode(...bytes2.subarray(offset, offset + 4));
       let size = view.getUint32(offset + 4, true);
       if (id === "fmt ")
-        format2 = { channels: view.getUint16(offset + 10, true), sampleRate: view.getUint32(offset + 12, true), bits: view.getUint16(offset + 22, true) };
+        format3 = { channels: view.getUint16(offset + 10, true), sampleRate: view.getUint32(offset + 12, true), bits: view.getUint16(offset + 22, true) };
       if (id === "data") {
-        if (!format2 || !format2.sampleRate || !format2.channels || !format2.bits)
+        if (!format3 || !format3.sampleRate || !format3.channels || !format3.bits)
           return null;
         size = Math.min(size, view.byteLength - offset - 8);
-        return size / (format2.sampleRate * format2.channels * format2.bits / 8);
+        return size / (format3.sampleRate * format3.channels * format3.bits / 8);
       }
       offset += 8 + size + size % 2;
     }
@@ -31551,7 +31658,6 @@ async function convert(input, output2, template, options = {}) {
     const referencedIdsByPage = await crossPageReferencedIds(site);
     const coverAsset = site.metadata.coverPath ? imageRegistry.register(site.metadata.coverPath) : null;
     await copyUiAssets(template, outputPaths);
-    const bootstrap = await fs_default.readFile(import_path18.default.join(outputPaths.stagingDir, "src/js/bootstrap.js"), "utf8");
     await writeServiceWorkerStub(outputPaths);
     const favicon = await createBookFavicon(site.metadata.coverPath, outputPaths);
     const mediaSegmentsByPage = new Map(site.pages.map((page) => [page.outputFilename, []]));
@@ -31624,7 +31730,7 @@ async function convert(input, output2, template, options = {}) {
         publisherHref,
         hasPublished
       });
-      const shaped = shapeBookPage(html, { channel, source: import_path18.default.basename(input), identifier: site.metadata.identifier || "", converter: converterVersion, bootstrap, page: page.outputFilename, metadataXml, navigation: page.index === 0 });
+      const shaped = shapeBookPage(html, { channel, source: import_path18.default.basename(input), identifier: site.metadata.identifier || "", converter: converterVersion, page: page.outputFilename, metadataXml, navigation: page.index === 0 });
       await fs_default.writeFile(outputPath(outputPaths, page.outputFilename), shaped.html);
       if (page.index === 0)
         for (const [filename, content] of Object.entries(shaped.navigation))
