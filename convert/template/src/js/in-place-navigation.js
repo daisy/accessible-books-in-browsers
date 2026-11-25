@@ -78,6 +78,15 @@ function handleLinkClick(e) {
     if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
     let url;
     try { url = new URL(link.href, window.location.href); } catch { return; }
+    // A link to a place on this page. While narration plays the URL carries ?t=, so the browser
+    // would see another URL and reload the page, stopping narration; player.js has already moved
+    // it to the link's place. Only the address, scroll and focus change here.
+    if (url.hash && currentPage && pagePath(url.href) === currentPage
+        && url.origin === window.location.origin && url.search !== window.location.search) {
+        e.preventDefault();
+        navigateTo(url.href, { moveFocus: e.isTrusted });
+        return;
+    }
     if (!isOtherPageOfBook(url)) return;
 
     e.preventDefault();
