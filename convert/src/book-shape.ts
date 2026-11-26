@@ -190,6 +190,25 @@ export function shapeBookPage(
         about.querySelector('main')!.append(section);
         navigation['about.html'] = serializePage(about, { withMain: true });
     }
+    if (navigation['about.html']) {
+        // The reader's Luciole font is CC BY 4.0: its credit goes with every book's About page
+        const about = new JSDOM(navigation['about.html']).window.document;
+        const section = about.createElement('section');
+        section.id = 'webbook-font-credits';
+        const heading = about.createElement('h2');
+        heading.textContent = 'Fonts';
+        const credit = about.createElement('p');
+        const site = about.createElement('a');
+        site.href = 'https://www.luciole-vision.com/';
+        site.textContent = 'Luciole';
+        const license = about.createElement('a');
+        license.href = 'https://creativecommons.org/licenses/by/4.0/';
+        license.textContent = 'CC BY 4.0';
+        credit.append(site, ' © Laurent Bourcellier & Jonathan Perez, 2019, under ', license, '.');
+        section.append(heading, credit);
+        about.querySelector('main')!.append(section);
+        navigation['about.html'] = serializePage(about, { withMain: true });
+    }
     if (hasPages) {
         const pages = doc.createElement('ol');
         pages.id = 'webbook-page-list';

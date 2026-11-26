@@ -33,9 +33,15 @@ function format(element: Element, depth: number, withMain: boolean): void {
     if (UNTOUCHED.has(name) || (name === 'main' && !withMain)) return;
     const children = Array.from(element.childNodes);
     const laidOut = LAID_OUT(element);
-    const allBlocks = children.length > 0 && children.every(node =>
-        isBlank(node) || node.nodeType === 8 /* comment */
-        || (node.nodeType === 1 && (laidOut || BLOCKISH.has((node as Element).localName))));
+    // A line break shows as a space only between two inline neighbors: next to a block, or at the
+    // start or end of the container, it falls at a line's edge and isn't shown. So a container may
+    // hold an inline element (a cover image) between blocks, never two inline ones side by side.
+    // Only inside a block: inside an inline element, a break at its edge can sit mid-line.
+    const content = children.filter(node => !isBlank(node) && node.nodeType !== 8 /* comment */);
+    const inline = (node: Node) => !laidOut && !BLOCKISH.has((node as Element).localName);
+    const allBlocks = (laidOut || BLOCKISH.has(name)) && content.length > 0
+        && content.every(node => node.nodeType === 1)
+        && content.every((node, i) => i === 0 || !(inline(node) && inline(content[i - 1])));
     if (allBlocks) {
         const doc = element.ownerDocument;
         for (const node of children) if (isBlank(node)) node.remove();

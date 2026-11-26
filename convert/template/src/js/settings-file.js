@@ -27,7 +27,7 @@ export const SETTINGS_DEFINITIONS = Object.freeze({
     'webbook-highlight-color': color,
     'webbook-highlight-style': oneOf('background', 'underline', 'both'),
     'webbook-image-background': oneOf('white'),
-    'webbook-font-family': oneOf('system-ui', 'sans-serif', 'serif'),
+    'webbook-font-family': oneOf('system-ui', 'sans-serif', 'serif', 'luciole'),
     'webbook-font-size': percent,
     'webbook-line-height': oneOf( '', '1.8', '2'),
     'webbook-letter-spacing': oneOf( '', 'wider', 'widest'),

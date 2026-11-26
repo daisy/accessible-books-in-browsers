@@ -65,6 +65,8 @@ test('range, color and shortcut validators reject malformed values', () => {
         ].map(value => ({ 'webbook-keyboard-shortcut-map': JSON.stringify(value) }))
     ]) assert.throws(() => validateSettingsFile(file(settings)), /Invalid value/);
     for (const value of ['50', '100', '105', '200']) assert.doesNotThrow(() => validateSettingsFile(file({ 'webbook-rate': value })));
+    for (const value of ['system-ui', 'sans-serif', 'serif', 'luciole']) assert.doesNotThrow(() => validateSettingsFile(file({ 'webbook-font-family': value })));
+    assert.throws(() => validateSettingsFile(file({ 'webbook-font-family': 'Luciole' })), /Invalid value/);
 });
 
 test('unknown keys are ignored; null removes a preference; missing keys stay unchanged', () => {
