@@ -20,7 +20,7 @@ export function initReaderUpdates() {
     const heading = document.createElement('h3'); heading.textContent = 'Reader updates';
     const status = document.createElement('p');
     const channel = document.querySelector('meta[name="webbook-ui-channel"]')?.content;
-    status.textContent = !channel ? 'This book uses its fixed bundled reader.' : override === 'local' ? 'Updates are paused for this book: you chose the bundled reader.'
+    status.textContent = !channel ? "This book keeps the reader it was converted with; it doesn't get updates." : override === 'local' ? 'Updates are paused for this book: you chose the bundled reader.'
         : override?.startsWith('release:') ? `This tab is pinned to reader release ${override.slice(8)}.`
         : override === 'remote' ? 'This tab checks the reader channel on every page load.'
         : runningReader();

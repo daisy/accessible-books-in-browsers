@@ -45,8 +45,8 @@ import { uiKey, validChannel, baselineDecision, finalSelection, overrideDecision
     const say = (level, text) => { try { console[level](text); } catch {} };
     const described = (error, what) =>
         error?.webbookReason ||
-        (error?.name === 'TimeoutError' || error?.name === 'AbortError' ? `${what} took too long to arrive`
-            : error instanceof TypeError ? `${what} couldn't be downloaded`
+        (error?.name === 'TimeoutError' || error?.name === 'AbortError' ? `${what} took too long to arrive (timed out)`
+            : error instanceof TypeError ? `${what} couldn't be downloaded (network error)`
             : `${what} failed (${error?.message || error})`);
     const reasonError = (text) => Object.assign(new Error(text), { webbookReason: text });
     const entryURL = new URL(location.href);
@@ -82,17 +82,17 @@ import { uiKey, validChannel, baselineDecision, finalSelection, overrideDecision
                     referrerPolicy: 'no-referrer',
                 });
             } catch (error) {
-                throw reasonError(error?.name === 'AbortError' ? "the update channel didn't answer within 1.5 s" : "the update channel couldn't be reached");
+                throw reasonError(error?.name === 'AbortError' ? "the update service didn't respond in time (no answer within 1.5 s)" : "the update service couldn't be reached (network error)");
             }
-            if (!response.ok) throw reasonError(`the update channel answered ${response.status}`);
-            try { data = await response.json(); } catch { throw reasonError("the update channel's current.json isn't valid"); }
+            if (!response.ok) throw reasonError(`the update service isn't available right now (HTTP ${response.status})`);
+            try { data = await response.json(); } catch { throw reasonError("the update service sent information it can't read (current.json isn't valid JSON)"); }
             let selection;
-            try { selection = validate(data); } catch (error) { throw reasonError(`the update channel's current release isn't compatible (${error.message})`); }
+            try { selection = validate(data); } catch (error) { throw reasonError(`the latest reader doesn't work with this book (${error.message})`); }
             write(localStorageSafe, key + ':manifest', JSON.stringify(data));
-            if (selection.local) because('the update channel has updates switched off for now');
+            if (selection.local) because('updates are paused on the update service for now');
             return selection;
         } catch (error) {
-            if (!background) because(described(error, "the update channel's current.json"));
+            if (!background) because(described(error, "the update service's information (current.json)"));
             return local;
         } finally {
             clearTimeout(timer);
@@ -168,15 +168,15 @@ import { uiKey, validChannel, baselineDecision, finalSelection, overrideDecision
             let inventory;
             if (savedFiles) inventory = {version:1, contract, files:savedFiles};
             else {
-                const what = `reader release ${selection.version}'s file list`;
+                const what = `reader release ${selection.version}'s file list (ui-files.json)`;
                 try {
                     const response = await fetch(selection.inventory, {mode:'cors', credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(5000)});
-                    if (!response.ok) throw reasonError(`${what} answered ${response.status}`);
+                    if (!response.ok) throw reasonError(`${what} isn't available (HTTP ${response.status})`);
                     inventory = await response.json();
                 } catch (error) { throw reasonError(described(error, what)); }
             }
             try { selection = verifyInventory(selection, inventory); }
-            catch (error) { throw reasonError(`reader release ${selection.version} failed its checks (${error.message})`); }
+            catch (error) { throw reasonError(`reader release ${selection.version} didn't pass its safety checks (${error.message})`); }
         }
         const localLink = document.querySelector('link[data-webbook-local-style]');
         let remoteLink;
@@ -191,14 +191,14 @@ import { uiKey, validChannel, baselineDecision, finalSelection, overrideDecision
             remoteLink.integrity = selection.integrity.stylesheet;
             try {
                 await new Promise((resolve, reject) => {
-                    const timer = setTimeout(() => reject(reasonError(`reader release ${selection.version}'s stylesheet took longer than 5 s`)), 5000);
+                    const timer = setTimeout(() => reject(reasonError(`reader release ${selection.version}'s styles took too long to download (over 5 s)`)), 5000);
                     remoteLink.onload = () => {
                         clearTimeout(timer);
                         resolve();
                     };
                     remoteLink.onerror = () => {
                         clearTimeout(timer);
-                        reject(reasonError(`reader release ${selection.version}'s stylesheet couldn't be downloaded, or didn't match its checksum`));
+                        reject(reasonError(`reader release ${selection.version}'s styles couldn't be downloaded or arrived damaged (download failed or checksum mismatch)`));
                     };
                     document.head.append(remoteLink);
                 });
@@ -221,13 +221,13 @@ import { uiKey, validChannel, baselineDecision, finalSelection, overrideDecision
                         referrerPolicy: 'no-referrer',
                         signal: AbortSignal.timeout(5000),
                     });
-                    if (!response.ok) throw reasonError(`${what} answered ${response.status}`);
+                    if (!response.ok) throw reasonError(`${what} isn't available (HTTP ${response.status})`);
                     bytes = await response.arrayBuffer();
                 } catch (error) { throw reasonError(described(error, what)); }
                 const digest = await crypto.subtle.digest('SHA-256', bytes);
                 const integrity = 'sha256-' + btoa(String.fromCharCode(...new Uint8Array(digest)));
                 if (integrity !== selection.integrity.script)
-                    throw reasonError(`${what} doesn't match its checksum`);
+                    throw reasonError(`${what} arrived damaged (checksum mismatch)`);
                 scriptURL = URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }));
                 revoke = scriptURL;
             }
@@ -235,13 +235,13 @@ import { uiKey, validChannel, baselineDecision, finalSelection, overrideDecision
                 ? await importLocal(scriptURL)
                 : await Promise.race([
                     import(scriptURL).catch((error) => {
-                        throw reasonError(`reader release ${selection.version}'s script couldn't be started (${error.message}; the site's security policy may block it)`);
+                        throw reasonError(`reader release ${selection.version} couldn't start (${error.message}; the site's security policy may block it)`);
                     }),
                     new Promise((_, reject) =>
-                        setTimeout(() => reject(reasonError(`reader release ${selection.version}'s script took longer than 5 s to start`)), 5000),
+                        setTimeout(() => reject(reasonError(`reader release ${selection.version} took too long to start (over 5 s)`)), 5000),
                     ),
                 ]);
-            if (typeof module.init !== 'function') throw reasonError(`${selection.local ? "this book's own reader" : `reader release ${selection.version}`} has no init()`);
+            if (typeof module.init !== 'function') throw reasonError(`${selection.local ? "this book's own reader" : `reader release ${selection.version}`} is incomplete (no init())`);
         } catch (error) {
             remoteLink?.remove();
             throw error;
