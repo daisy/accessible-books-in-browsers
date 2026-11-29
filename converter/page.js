@@ -26,8 +26,6 @@ function loadTemplate() {
     return templateLoaded;
 }
 
-// The beta reader channel (plan 11)
-const UI_CHANNEL = 'https://webbook.daisy.org/ui/releases/v0/';
 // The converter's options, listed once in convert/src/options.ts: the command line and this page's
 // form both come from it. Defaults are the command line's.
 const OPTIONS = globalThis.spike.options, OPTION_GROUPS = globalThis.spike.optionGroups;
@@ -37,7 +35,6 @@ export const CLI_DEFAULTS = Object.fromEntries(OPTIONS.flatMap(option =>
 // Converts EPUB bytes; returns the output as { path: Uint8Array }, and the conversion report's data
 export async function convertBytes(bytes, options = {}, fileName = 'book.epub') {
     options = { ...CLI_DEFAULTS, ...options, audioCache: false };
-    if (options.remoteUi && !options.uiBaseUrl) options.uiBaseUrl = UI_CHANNEL;
     await loadTemplate();
     await releaseConversion();
     // Use the selected EPUB's filename for the conversion report and each page's source metadata.
@@ -122,8 +119,6 @@ function readOptions() {
             ? web.items.filter(item => document.getElementById(`${option.key}-${item.value}`).checked).map(item => item.value) : [];
     }
     if (result.language) result.language = Intl.getCanonicalLocales(result.language)[0];   // throws on a bad tag
-    // Reader updates (user, 2026-11-17): the beta channel unless the person chooses the bundled reader
-    if (result.remoteUi) result.uiBaseUrl = UI_CHANNEL;
     return result;
 }
 

@@ -25755,6 +25755,7 @@ async function parse3(inputFilename, options = {}) {
   return {
     coverDocumentHref: parseGuideCoverHref(inputFilename, doc),
     metadata,
+    hasMediaOverlays: select2("//opf:manifest/opf:item[@media-overlay]", doc).length > 0,
     spine: parseSpine(inputFilename, doc, options),
     ...pageProgression(doc),
     navFilename: getManifestItemHrefByProperty("nav", doc, inputFilename)
@@ -26434,6 +26435,7 @@ async function parse4(inputFilename, options = {}) {
   })));
   return {
     spine,
+    hasMediaOverlays: packageObj.hasMediaOverlays,
     metadata: packageObj.metadata,
     navFilename: packageObj.navFilename,
     packageFilename: opfFilename,
@@ -28547,8 +28549,17 @@ var TemplateRenderer = class _TemplateRenderer {
     }
     setText(doc.querySelector("title"), documentTitle(site, page, content));
     doc.querySelector('meta[name="webbook-book-id"]')?.setAttribute("content", site.bookId);
+    if (options.allowDeviceSpeech) {
+      const narration = doc.createElement("meta");
+      narration.name = "webbook-narration";
+      narration.content = "none";
+      doc.head.append(narration);
+    }
     const main = requireElement(doc, "main");
     content.bodyAttributes.filter(({ name: name3 }) => name3 !== "id").forEach(({ name: name3, value }) => main.setAttribute(name3, value));
+    if (!main.hasAttribute("lang") && content.language && content.language !== site.metadata.language) {
+      main.setAttribute("lang", content.language);
+    }
     const printPageBefore = printPageBeforePage(site, page);
     if (printPageBefore)
       main.setAttribute("data-webbook-print-page-before", printPageBefore);
@@ -28948,7 +28959,12 @@ function format2(element, depth, withMain) {
     return;
   const children = Array.from(element.childNodes);
   const laidOut = LAID_OUT(element);
-  const allBlocks = children.length > 0 && children.every((node) => isBlank(node) || node.nodeType === 8 || node.nodeType === 1 && (laidOut || BLOCKISH.has(node.localName)));
+  const content = children.filter(
+    (node) => !isBlank(node) && node.nodeType !== 8
+    /* comment */
+  );
+  const inline = (node) => !laidOut && !BLOCKISH.has(node.localName);
+  const allBlocks = (laidOut || BLOCKISH.has(name3)) && content.length > 0 && content.every((node) => node.nodeType === 1) && content.every((node, i) => i === 0 || !(inline(node) && inline(content[i - 1])));
   if (allBlocks) {
     const doc = element.ownerDocument;
     for (const node of children)
@@ -29143,6 +29159,24 @@ function shapeBookPage(html, delivery) {
       pre.textContent = delivery.metadataXml;
       details.append(summary, pre);
       section.append(details);
+      about.querySelector("main").append(section);
+      navigation2["about.html"] = serializePage(about, { withMain: true });
+    }
+    if (navigation2["about.html"]) {
+      const about = new JSDOM(navigation2["about.html"]).window.document;
+      const section = about.createElement("section");
+      section.id = "webbook-font-credits";
+      const heading = about.createElement("h2");
+      heading.textContent = "Fonts";
+      const credit = about.createElement("p");
+      const site = about.createElement("a");
+      site.href = "https://www.luciole-vision.com/";
+      site.textContent = "Luciole";
+      const license = about.createElement("a");
+      license.href = "https://creativecommons.org/licenses/by/4.0/";
+      license.textContent = "CC BY 4.0";
+      credit.append(site, " \xA9 Laurent Bourcellier & Jonathan Perez, 2019, under ", license, ".");
+      section.append(heading, credit);
       about.querySelector("main").append(section);
       navigation2["about.html"] = serializePage(about, { withMain: true });
     }
@@ -31021,6 +31055,7 @@ async function transformContent(page, site, imageRegistry, searchData, narratedT
     updateNarratedSearchSelectors(searchData, page.index, narrationSelectors);
   return {
     bodyAttributes: Array.from(doc.body.attributes, (attribute) => ({ name: attribute.name, value: attribute.value })),
+    language: doc.documentElement.getAttribute("lang")?.trim() || void 0,
     bodyHtml: doc.body.innerHTML,
     title: doc.querySelector("title")?.textContent?.trim() ?? "",
     narrationSelectors,
@@ -31636,7 +31671,7 @@ var AUDIO_PAGE_CONCURRENCY = Math.max(1, Math.min(4, Math.floor(node_stubs_defau
 async function convert(input, output2, template, options = {}) {
   if (options.remoteUi === false && options.uiBaseUrl)
     throw new Error("--no-remote-ui cannot be combined with --ui-base-url.");
-  const channelValue = options.uiBaseUrl || (options.remoteUi !== false ? process.env.WEBBOOK_UI_BASE_URL || "https://webbook.daisy.org/ui/releases/v0/" : void 0);
+  const channelValue = options.uiBaseUrl || (options.remoteUi !== false ? process.env.WEBBOOK_UI_BASE_URL || "https://daisy.org/webbook/ui/releases/v0/" : void 0);
   if (options.remoteUi && !channelValue)
     throw new Error("The beta UI channel is not configured. Supply --ui-base-url or WEBBOOK_UI_BASE_URL.");
   let channel;
@@ -31773,6 +31808,7 @@ async function convert(input, output2, template, options = {}) {
         coverHref: coverAsset?.href ?? "",
         favicon,
         narratedPages,
+        allowDeviceSpeech: !epub.hasMediaOverlays,
         accessibility,
         publisherHref,
         hasPublished
