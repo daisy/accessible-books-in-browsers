@@ -1,8 +1,13 @@
 {
   "version": 1,
   "contract": 0,
-  "revision": "781bbc4734d00007d856b747564ccc883f067f1f78d95032f3217d30b3f7986f",
+  "revision": "aad7add7985fa8883a8a03917502d447fe7e0e14f9f398ac19e424ccb4ef5dc2",
   "files": [
+    {
+      "href": "src/css/fonts.css",
+      "bytes": 1018,
+      "sha256": "064997c7c2822aea362d0e38a7b650866adbc71d8c27f71f9c901cf4518d33e8"
+    },
     {
       "href": "src/css/offline-books.css",
       "bytes": 971,
@@ -14,29 +19,54 @@
       "sha256": "26c7e3eb8e3258fac46d9e113cbfcdf902d2763a495a9388ffcb8e1a2c59366c"
     },
     {
+      "href": "src/fonts/Luciole-Bold.woff2",
+      "bytes": 42108,
+      "sha256": "b25e139960a6eb48d0df6ce6ee61d10c7adf233b8347e1a6617655ac8133b9e4"
+    },
+    {
+      "href": "src/fonts/Luciole-BoldItalic.woff2",
+      "bytes": 44552,
+      "sha256": "b5f64948188b08ff454ff1bddd750c2dfb6ed9d0a637777a56032784e2c3f3de"
+    },
+    {
+      "href": "src/fonts/Luciole-Italic.woff2",
+      "bytes": 45072,
+      "sha256": "0b6d80dfb233d4a7a1cbcccf5e32df3b33af3748ed3f3fee7f96a7fe5874a914"
+    },
+    {
+      "href": "src/fonts/Luciole-LICENSE.txt",
+      "bytes": 513,
+      "sha256": "aa0fc79e20dfba2cec3cf0cf764a15200697b04d1f7fea818c83fb2913ba2f5d"
+    },
+    {
+      "href": "src/fonts/Luciole-Regular.woff2",
+      "bytes": 42416,
+      "sha256": "976698d86b3da2f0986f6ecac74c6de8fee3a19826fb8e27fc60e43667d411af"
+    },
+    {
       "href": "src/icons/book.svg",
       "bytes": 384,
       "sha256": "31a31f579efab8bdba6de584729dc2fe1c54b2b9a2bd76dd5876219ea80d54d0"
     },
     {
       "href": "src/js/bootstrap.js",
-      "bytes": 20516,
-      "sha256": "2b63f847934357bf63b52122c774ecfa890782f886852263e35d6ebef0db0fde"
+      "bytes": 20738,
+      "sha256": "4582b958ca7b4b65d3542b44be319fd6987d6f07490c76883de75ddcbe3c1803"
     },
     {
-      "href": "src/js/chunk-2V5IFMMP.js",
+      "href": "src/js/chunk-3ZY2XWVT.js",
+      "bytes": 17399,
+      "sha256": "09830941c4f3be96bac3c8e80483e1eb3e4989d86f3e08d66d15f7f420adbd43"
+    },
+    {
+      "href": "src/js/chunk-6ESEBTRY.js",
       "bytes": 183,
-      "sha256": "9f881d4ee294ce9555cbd4a95a090600aa6c60b52310d0474711cb03c813985f"
+      "sha256": "53b9ef909a87d23f544ff54c3d1a687afa5a74aab6175ebd51f12e6c3b85d7c9"
     },
     {
       "href": "src/js/chunk-CQENM7MV.js",
       "bytes": 4760,
       "sha256": "e2d98f7e66abfcd968374751c67f3bd2309ffd768f3303b9b28f079d337020ac"
-    },
-    {
-      "href": "src/js/chunk-EB3VDWUD.js",
-      "bytes": 17399,
-      "sha256": "b30edaf6bd4abe6980464b603dbeddf76b9b16bbb7e18411475ad52f65c0d92f"
     },
     {
       "href": "src/js/chunk-F443KPQR.js",
@@ -54,14 +84,14 @@
       "sha256": "757d830e2920ca12a3d4bd8ab4a21db87e1e06406cbcaf4a6f8b35bef1041c5e"
     },
     {
-      "href": "src/js/chunk-NMFMO7YX.js",
-      "bytes": 217451,
-      "sha256": "7023f1e834de1bcf4e1c207c600337519dd3a0ef08b965c63e14797654783396"
+      "href": "src/js/chunk-LPILGM6U.js",
+      "bytes": 241861,
+      "sha256": "44e5898f8c9b18a41d4cbac3380beb9fc80ed5182024ad43b0e163811d065e0c"
     },
     {
-      "href": "src/js/chunk-ULQ5RSQB.js",
-      "bytes": 2297,
-      "sha256": "0e70d83629b799e9258a9f5def334c59cf67e86d3ad7539ddedeb7d08eb74155"
+      "href": "src/js/chunk-NY3DFEE6.js",
+      "bytes": 3053,
+      "sha256": "741c96808ab19882f625a0dd43ed677e542821677102225b4119766b235638ba"
     },
     {
       "href": "src/js/chunk-VKFVGLPJ.js",
@@ -70,13 +100,13 @@
     },
     {
       "href": "src/js/main.js",
-      "bytes": 150639,
-      "sha256": "a9bb0535e25e9055219747a9d8168f3e5b578cfe4ee11c52496bf432ed881ce6"
+      "bytes": 150817,
+      "sha256": "c1ec21cb52608fe327471b5497215f36d3f1838de5d0536fcb75c71c921d9dd8"
     },
     {
       "href": "src/js/offline-books.js",
-      "bytes": 47980,
-      "sha256": "3235295005b8f5a9daf835ba8159494f0d38812798dbd9dd093c48b8c0af3760"
+      "bytes": 48493,
+      "sha256": "4b920b1e216f6a98bbe39c7d104382253aeef3e01d5ff7e07cce339064305538"
     },
     {
       "href": "src/js/offline-download-worker.js",
@@ -105,8 +135,8 @@
     },
     {
       "href": "src/js/startup.js",
-      "bytes": 4911,
-      "sha256": "d4ca1a0d48ff2ef81f77bd15ddc4e33308c5df5456efb85ebf080144068174f2"
+      "bytes": 4978,
+      "sha256": "9a9aa97754db2da1c2ce2c43ba30f23b703aebbf82e57b70a519a407d9c6a47c"
     },
     {
       "href": "src/js/vendor/mathml-to-latex.README.md",

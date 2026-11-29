@@ -233,6 +233,27 @@ var init_narration_loading = __esm({
   }
 });
 
+// template/src/js/speech-text.js
+var init_speech_text = __esm({
+  "template/src/js/speech-text.js"() {
+    "use strict";
+  }
+});
+
+// template/src/js/speech-player.js
+var init_speech_player = __esm({
+  "template/src/js/speech-player.js"() {
+    "use strict";
+    init_autoplay();
+    init_narration_position();
+    init_reading_axis();
+    init_reader_actions();
+    init_skippability();
+    init_speech_text();
+    init_structure_sounds();
+  }
+});
+
 // template/src/js/player.js
 var init_player = __esm({
   "template/src/js/player.js"() {
@@ -251,6 +272,7 @@ var init_player = __esm({
     init_book_timeline();
     init_dom_utils();
     init_narration_loading();
+    init_speech_player();
   }
 });
 
@@ -269,6 +291,7 @@ var init_in_place_navigation = __esm({
     init_resume_position();
     init_page_entry();
     init_autoplay();
+    init_speech_player();
   }
 });
 
@@ -829,7 +852,7 @@ var SETTINGS_DEFINITIONS = Object.freeze({
   "webbook-highlight-color": color,
   "webbook-highlight-style": oneOf("background", "underline", "both"),
   "webbook-image-background": oneOf("white"),
-  "webbook-font-family": oneOf("system-ui", "sans-serif", "serif"),
+  "webbook-font-family": oneOf("system-ui", "sans-serif", "serif", "luciole"),
   "webbook-font-size": percent,
   "webbook-line-height": oneOf("", "1.8", "2"),
   "webbook-letter-spacing": oneOf("", "wider", "widest"),

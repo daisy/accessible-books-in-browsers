@@ -45,10 +45,12 @@ import {
   seekBookTime,
   settingsSection,
   shortcutRejection,
+  speechAvailable,
+  speechPlaying,
   syncPositionUrl,
   viewportLength,
   writeSetting
-} from "./chunk-NMFMO7YX.js";
+} from "./chunk-LPILGM6U.js";
 import {
   cacheCueElements,
   cueForElement,
@@ -120,7 +122,7 @@ var SETTINGS_DEFINITIONS = Object.freeze({
   "webbook-highlight-color": color,
   "webbook-highlight-style": oneOf("background", "underline", "both"),
   "webbook-image-background": oneOf("white"),
-  "webbook-font-family": oneOf("system-ui", "sans-serif", "serif"),
+  "webbook-font-family": oneOf("system-ui", "sans-serif", "serif", "luciole"),
   "webbook-font-size": percent,
   "webbook-line-height": oneOf("", "1.8", "2"),
   "webbook-letter-spacing": oneOf("", "wider", "widest"),
@@ -428,7 +430,7 @@ function initReaderUpdates() {
   heading.textContent = "Reader updates";
   const status2 = document.createElement("p");
   const channel = document.querySelector('meta[name="webbook-ui-channel"]')?.content;
-  status2.textContent = !channel ? "This book uses its fixed bundled reader." : override === "local" ? "Updates are paused for this book: you chose the bundled reader." : override?.startsWith("release:") ? `This tab is pinned to reader release ${override.slice(8)}.` : override === "remote" ? "This tab checks the reader channel on every page load." : runningReader();
+  status2.textContent = !channel ? "This book keeps the reader it was converted with; it doesn't get updates." : override === "local" ? "Updates are paused for this book: you chose the bundled reader." : override?.startsWith("release:") ? `This tab is pinned to reader release ${override.slice(8)}.` : override === "remote" ? "This tab checks the reader channel on every page load." : runningReader();
   const restore = document.createElement("button");
   restore.type = "button";
   restore.id = "webbook-reader-updates-auto";
@@ -1961,7 +1963,7 @@ function readerStatus() {
     page: pageTitle(),
     chapter: chapterTitle(),
     printPage: currentPrintPageLabel() || null,
-    narration: audio ? audio.paused || audio.ended ? "paused" : "playing" : "unavailable",
+    narration: narrationState(audio),
     pageTime: audio ? audio.currentTime : null,
     bookTime: timeline?.time ?? null,
     bookTimeLeft: timeline?.timeLeft ?? null,
@@ -1982,14 +1984,17 @@ function flatToc(items = tocItems()) {
   return flatten(items);
 }
 function actionState() {
-  const audio = pageAudio();
   return {
     page: pageTitle(),
     chapter: chapterTitle(),
-    narration: audio ? audio.paused || audio.ended ? "paused" : "playing" : "unavailable",
+    narration: narrationState(),
     speed: Number(document.querySelector("#webbook-rate-range")?.value || 100),
     textSize: Number(document.querySelector("#webbook-font-size-range")?.value || 100)
   };
+}
+function narrationState(audio = pageAudio()) {
+  if (speechAvailable()) return speechPlaying() ? "playing" : "paused";
+  return audio ? audio.paused || audio.ended ? "paused" : "playing" : "unavailable";
 }
 async function focusDestination(href, title) {
   await navigateTo(href, { moveFocus: true });
@@ -2069,11 +2074,11 @@ function runReaderAction(id) {
   return result(`${action.label}.`, { action: id, state: actionState() });
 }
 function narration(input) {
-  const audio = pageAudio();
   if (input.action === "play" || input.action === "pause") {
-    if (!audio) return error("Narration is not available on this page.");
+    const state = narrationState();
+    if (state === "unavailable") return error("Narration is not available on this page.");
     const shouldPlay = input.action === "play";
-    if (shouldPlay === !audio.paused) return result(`Narration is already ${shouldPlay ? "playing" : "paused"}.`);
+    if (shouldPlay === (state === "playing")) return result(`Narration is already ${shouldPlay ? "playing" : "paused"}.`);
     const action = getActions().find((candidate) => candidate.id === "play-pause");
     if (!action?.isAvailable()) return error("Narration is not available on this page.");
     runAction("play-pause");
@@ -3359,7 +3364,7 @@ async function init() {
   initSkipLink();
   initReaderActionNotice();
   initInPlaceNavigation();
-  import("./chunk-ULQ5RSQB.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
+  import("./chunk-NY3DFEE6.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
 }
 function initSearchOnDemand() {
   const panel = document.getElementById("webbook-search");

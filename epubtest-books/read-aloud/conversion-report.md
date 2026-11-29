@@ -1,6 +1,6 @@
 # Conversion report
 
-READER UPDATES: this book will receive reader updates from the beta channel at https://webbook.daisy.org/ui/releases/v0/. To choose a fixed bundled copy, use --no-remote-ui. The address and releases may change; a new contract requires reconverting from the source EPUB. Keep the EPUB.
+READER UPDATES: this book will receive reader updates from the beta channel at https://daisy.org/webbook/ui/releases/v0/. To choose a fixed bundled copy, use --no-remote-ui. The address and releases may change; a new contract requires reconverting from the source EPUB. Keep the EPUB.
 
 Source: read-aloud.epub; identifier: com.github.epub-testsuite.epub30-test-0304-2.0.0; converter: 1.0.0. Keep the source EPUB for future reconversion.
 
@@ -17,7 +17,7 @@ Changes: 27. Warnings for review: 1. Optional checks: Ace not requested, axe not
 - audio cleanup: true
 - audio enhancements: warm-eq,compression,noise,deess,declick
 - optional checks: false
-- reader updates: https://webbook.daisy.org/ui/releases/v0/
+- reader updates: https://daisy.org/webbook/ui/releases/v0/
 
 ## Publisher styles (As published)
 

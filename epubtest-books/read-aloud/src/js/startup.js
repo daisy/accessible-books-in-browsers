@@ -30,9 +30,9 @@
         root.style.setProperty('--webbook-font-scale', String(size / 100));
 
         const storedFont = localStorage.getItem('webbook-font-family') || 'system-ui';
-        const font = ['system-ui', 'sans-serif', 'serif'].includes(storedFont) ? storedFont : 'system-ui';
+        const font = ['system-ui', 'sans-serif', 'serif', 'luciole'].includes(storedFont) ? storedFont : 'system-ui';
         // Serif and sans serif as settings.js sets them (FONT_STACKS: keep the two the same)
-        const stacks = { serif: 'Charter, "Bitstream Charter", serif', 'sans-serif': '"Avenir Next", Verdana, sans-serif' };
+        const stacks = { serif: 'Charter, "Bitstream Charter", serif', 'sans-serif': '"Avenir Next", Verdana, sans-serif', luciole: 'Luciole, "Avenir Next", Verdana, sans-serif' };
         root.style.setProperty('--webbook-main-font-family', stacks[font] ?? font);
 
         // Line length, as text-spacing.js sets it (keep the two the same), so the text
