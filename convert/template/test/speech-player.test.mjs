@@ -32,6 +32,13 @@ function html({ main = '<p>First sentence. Second sentence.</p><p id="third">Thi
 }
 
 let fixture;
+// After a cancel, speech waits for the engine to settle (Safari). These tests check what is spoken,
+// not when, so each reading of the clock is a second later and the wait never applies; one test
+// below turns this off to check the wait itself.
+let clockStep = 1000;
+const realNow = performance.now.bind(performance);
+let clockShift = 0;
+performance.now = () => realNow() + (clockShift += clockStep);
 
 function setup({ voices = [remote, en, enDefault, fr], page = {}, href = url, routes, rect, reportsCancellation = true } = {}) {
     resetSpeechPage();
@@ -355,6 +362,24 @@ test('Play starts from text selected while paused, once', () => {
     assert.equal(player.last().text, 'Second sentence.', 'a phrase step after the selection wins');
     play().click();
     window.getSelection().removeAllRanges();
+});
+
+test('after a cancel, the next phrase is spoken once the engine settles, and only the last of quick steps', async () => {
+    const player = setup();
+    play().click();
+    assert.equal(player.last().text, 'First sentence.');
+    clockStep = 0;
+    try {
+        runAction('next-phrase');
+        runAction('next-phrase');
+        assert.deepEqual(highlight(), ['Third sentence.'], 'the highlight moves at once');
+        assert.equal(player.last().text, 'First sentence.', 'nothing is spoken straight after the cancel');
+        await tick(100);
+        assert.deepEqual(player.spoken.map(u => u.text), ['First sentence.', 'Third sentence.']);
+    } finally {
+        clockStep = 1000;
+        play().click();
+    }
 });
 
 test('page completion carries speech through in-place navigation and announces the end', async () => {

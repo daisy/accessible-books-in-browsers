@@ -17,6 +17,12 @@ let engine, onChange;
 let page = null;
 let utterance = null;
 let speechTimer;
+// Safari finishes a cancel after cancel() returns, and sends its end event to the utterance spoken
+// right after it, as if that had finished too: a phrase step then skipped a phrase. So after a
+// cancel, the next utterance starts once the engine has settled.
+const AFTER_CANCEL_MS = 60;
+let pendingSpeak;
+let canceledAt = -Infinity;
 let transition = null;
 let scrollFrame = 0;
 
@@ -300,7 +306,15 @@ function speakPiece(piece, { structureSounds = true } = {}) {
         highlightRanges(piece.ranges, piece.element);
         onChange();
         watchUtterance(next, START_TIMEOUT_MS);
-        engine.speak(next);
+        const wait = canceledAt + AFTER_CANCEL_MS - performance.now();
+        if (wait > 0) {
+            pendingSpeak = setTimeout(() => {
+                if (utterance !== next) return;
+                try { engine.speak(next); } catch { speechFailed(); }
+            }, wait);
+        } else {
+            engine.speak(next);
+        }
         return true;
     } catch {
         speechFailed();
@@ -367,8 +381,12 @@ function watchUtterance(next, timeout) {
 
 function clearUtterance({ cancel = false } = {}) {
     clearTimeout(speechTimer);
+    clearTimeout(pendingSpeak);
     utterance = null;
-    if (cancel) engine.cancel();
+    if (cancel) {
+        engine.cancel();
+        canceledAt = performance.now();
+    }
 }
 
 function speechFailed({ stalled = false } = {}) {
