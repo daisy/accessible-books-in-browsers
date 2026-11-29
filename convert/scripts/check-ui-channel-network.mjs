@@ -7,7 +7,7 @@
 //   node scripts/check-ui-channel-network.mjs <channel-directory> <version>
 //
 // Hosts (all on this machine, over HTTPS with a throwaway certificate):
-//   webbook.test  the stable URL: /ui/* redirects to the files' current home
+//   webbook.test  the stable URL: /webbook/ui/* redirects to the files' current home
 //   pages.test    like GitHub Pages: /accessible-books-in-browsers/ui/releases/v0/...
 //   cdn.test      a later home: /releases/v0/...
 //   gone.test     doesn't resolve
@@ -36,6 +36,7 @@ const template = fileURLToPath(new URL('../template', import.meta.url));
 const fixture = fileURLToPath(new URL('../../source-epubs/notes-test', import.meta.url));
 const releaseDir = path.resolve(channelDirectory, version);
 const manifestText = await fs.readFile(path.resolve(channelDirectory, 'candidate.json'), 'utf8');
+const stablePrefix = '/webbook/ui/';
 
 // Throwaway certificate for the test hosts
 const certDir = path.join(base, 'cert');
@@ -54,7 +55,7 @@ const defaults = () => ({
     status: 302,          // the stable URL's redirect
     target: 'pages',      // where it points: pages, cdn, gone (doesn't resolve), loop
     redirectDelay: 0,     // ms before the redirect answers
-    redirectCache: 'public, max-age=3600', // Cache-Control on the redirect, as webbook.daisy.org will send it
+    redirectCache: 'public, max-age=3600', // Cache-Control on the stable redirect
     redirectCors: true,   // Access-Control-Allow-Origin on the redirect: browsers check it there too
     cors: true,           // Access-Control-Allow-Origin on the files' host
     manifest: manifestText,
@@ -75,14 +76,14 @@ const channelServer = createSecureServer(tls, async (req, res) => {
     requests.push({ host, path: url.pathname, at: Date.now() });
     try {
         if (host === 'webbook.test') {
-            if (!url.pathname.startsWith('/ui/')) { res.statusCode = 404; return res.end(); }
+            if (!url.pathname.startsWith(stablePrefix)) { res.statusCode = 404; return res.end(); }
             if (net.redirectDelay) await sleep(net.redirectDelay);
-            const rest = url.pathname.slice('/ui/'.length);
+            const rest = url.pathname.slice(stablePrefix.length) + url.search;
             const location = {
                 pages: `https://pages.test:${port}/accessible-books-in-browsers/ui/${rest}`,
                 cdn: `https://cdn.test:${port}/${rest}`,
                 gone: `https://gone.test:${port}/${rest}`,
-                loop: `https://webbook.test:${port}/ui/${rest}`
+                loop: `https://webbook.test:${port}${stablePrefix}${rest}`
             }[net.target];
             res.statusCode = net.status;
             res.setHeader('Location', location);
@@ -133,7 +134,7 @@ const channelServer = createSecureServer(tls, async (req, res) => {
 });
 await new Promise(resolve => channelServer.listen(0, '127.0.0.1', resolve));
 const port = channelServer.address().port;
-const stable = `https://webbook.test:${port}/ui/releases/v0/`;
+const stable = `https://webbook.test:${port}${stablePrefix}releases/v0/`;
 
 // The channel's files, as the release workflow publishes them
 await fs.mkdir(path.join(base, 'channel/releases/v0'), { recursive: true });

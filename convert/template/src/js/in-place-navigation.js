@@ -9,6 +9,7 @@ import { clearNarrationHighlight, readingPositionTime } from './narration-positi
 import { recordPageVisit } from './resume-position.js';
 import { resetPageEntry } from './page-entry.js';
 import { requestAutoplayForLink } from './autoplay.js';
+import { SPEECH_PAGE_MARKER, stopSpeechForNavigation } from './speech-player.js';
 
 // Moving to another page of the book swaps that page's content into this one instead of loading
 // it: its text, title, spine links and narration go in, and the address bar shows its URL. The
@@ -64,6 +65,7 @@ export function navigateTo(href, { push = true, moveFocus = true, audioTime, aut
     }
     if (autoplay) requestAutoplayForLink({ href: url.href });
     if (!currentPage || !isOtherPageOfBook(url)) {
+        stopSpeechForNavigation();
         window.location.href = url.href;
         return;
     }
@@ -114,6 +116,7 @@ function pagePath(href) {
 
 async function loadInPlace(url, { push, moveFocus, scrollY, audioTime, state = null, replace = false, autoplay = false }) {
     const navigation = ++navigationCount;
+    stopSpeechForNavigation();
     let doc;
     try {
         doc = await fetchPage(url);
@@ -223,6 +226,9 @@ function swapIn(doc) {
     document.title = doc.title;
     const lang = doc.documentElement.getAttribute('lang');
     if (lang) document.documentElement.setAttribute('lang', lang);
+    document.head.querySelector(SPEECH_PAGE_MARKER)?.remove();
+    const speechMarker = doc.head.querySelector(SPEECH_PAGE_MARKER);
+    if (speechMarker) document.head.append(document.importNode(speechMarker, true));
     // The page's writing mode and line-breaking rules (plan 28), before it's placed
     for (const name of ['data-webbook-writing-mode', 'data-webbook-line-break',
         'data-webbook-word-break', 'data-webbook-page-progression', 'data-webbook-has-published']) {

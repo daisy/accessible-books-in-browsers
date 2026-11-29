@@ -1,14 +1,15 @@
 # Beta remote reader UI
 
-Reader updates use the beta channel by default: `https://webbook.daisy.org/ui/releases/v0/`.
-That's a stable URL, so the files can move without changing any book: `https://webbook.daisy.org/ui/*`
-redirects (302, `Cache-Control: public, max-age=3600`, `Access-Control-Allow-Origin: *`) to
-`https://daisy.github.io/accessible-books-in-browsers/ui/*`, where the release workflow publishes
-them, and later to a CDN. In the channel folder, `current.json` names the current release, and
-each release is a folder named by its version: `v0/current.json`, `v0/2026-11-20/main.js`. The redirect needs the CORS header itself: browsers check it on the
-redirect, and without it every book quietly uses its own reader. Saving for offline follows the
-redirect for release files only (they're checked against the release's hashes), and stores them
-under the stable URL. `scripts/check-ui-channel-network.mjs` tests the redirect, timeouts,
+Reader updates use `https://daisy.org/webbook/ui/releases/v0/` by default. The stable URL lets the
+release host change without replacing the book files. Configure an HTTPS 302 redirect from
+`https://daisy.org/webbook/ui/*` to `https://daisy.github.io/accessible-books-in-browsers/ui/*`, where
+the release workflow publishes the files. Preserve the rest of the path and any query string. The
+redirect and file host both need `Access-Control-Allow-Origin: *`. The redirect can optionally
+send `Cache-Control: public, max-age=3600` to allow caches to reuse it for an hour. In the channel folder,
+`current.json` names the current release. Each release has a versioned folder such as
+`v0/2026-11-20/main.js`. A missing CORS header on either host makes the book use its own reader.
+Saving for offline follows the redirect for release files only. The reader verifies their hashes
+and stores them under the stable URL. `scripts/check-ui-channel-network.mjs` tests the redirect, timeouts,
 failures, connection speeds, offline saving and books with updates off. The command-line converter always
 announces this choice and explains `--no-remote-ui`, which selects a fixed bundled reader.
 `--ui-base-url https://your-channel.example/releases/v0/` selects a different channel and conflicts with

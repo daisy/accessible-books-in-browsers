@@ -8,6 +8,7 @@ import { lastNarratedElement } from './narration-position.js';
 import { pageAudio } from './dom-utils.js';
 import { bookTimelineStatus, bookTimeDestination, seekBookTime } from './book-timeline.js';
 import { adjacentPageLink } from './page-entry.js';
+import { speechAvailable, speechPlaying } from './speech-player.js';
 
 const STORAGE_KEY = 'webbook-agent-tools';
 let controller = null;
@@ -58,7 +59,7 @@ function readerStatus() {
         page: pageTitle(),
         chapter: chapterTitle(),
         printPage: currentPrintPageLabel() || null,
-        narration: audio ? (audio.paused || audio.ended ? 'paused' : 'playing') : 'unavailable',
+        narration: narrationState(audio),
         pageTime: audio ? audio.currentTime : null,
         bookTime: timeline?.time ?? null,
         bookTimeLeft: timeline?.timeLeft ?? null,
@@ -82,14 +83,18 @@ function flatToc(items = tocItems()) {
 }
 
 function actionState() {
-    const audio = pageAudio();
     return {
         page: pageTitle(),
         chapter: chapterTitle(),
-        narration: audio ? (audio.paused || audio.ended ? 'paused' : 'playing') : 'unavailable',
+        narration: narrationState(),
         speed: Number(document.querySelector('#webbook-rate-range')?.value || 100),
         textSize: Number(document.querySelector('#webbook-font-size-range')?.value || 100)
     };
+}
+
+function narrationState(audio = pageAudio()) {
+    if (speechAvailable()) return speechPlaying() ? 'playing' : 'paused';
+    return audio ? (audio.paused || audio.ended ? 'paused' : 'playing') : 'unavailable';
 }
 
 async function focusDestination(href, title) {
@@ -178,11 +183,11 @@ function runReaderAction(id) {
 }
 
 function narration(input) {
-    const audio = pageAudio();
     if (input.action === 'play' || input.action === 'pause') {
-        if (!audio) return error('Narration is not available on this page.');
+        const state = narrationState();
+        if (state === 'unavailable') return error('Narration is not available on this page.');
         const shouldPlay = input.action === 'play';
-        if (shouldPlay === !audio.paused) return result(`Narration is already ${shouldPlay ? 'playing' : 'paused'}.`);
+        if (shouldPlay === (state === 'playing')) return result(`Narration is already ${shouldPlay ? 'playing' : 'paused'}.`);
         const action = getActions().find(candidate => candidate.id === 'play-pause');
         if (!action?.isAvailable()) return error('Narration is not available on this page.');
         runAction('play-pause');

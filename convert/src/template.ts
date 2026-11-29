@@ -17,6 +17,7 @@ export type RenderOptions = {
     coverHref: string;
     // Output filenames of the pages that have narration
     narratedPages: Set<string>;
+    allowDeviceSpeech: boolean;
 };
 
 const NARRATED_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4.54 3.46a5 5 0 0 1 0 7.07l-1.41-1.41a3 3 0 0 0 0-4.24l1.41-1.42Zm2.83-2.83a9 9 0 0 1 0 12.73l-1.42-1.42a7 7 0 0 0 0-9.9l1.42-1.41Z"/></svg>';
@@ -66,11 +67,20 @@ class TemplateRenderer {
         }
         setText(doc.querySelector('title'), documentTitle(site, page, content));
         doc.querySelector('meta[name="webbook-book-id"]')?.setAttribute('content', site.bookId);
+        if (options.allowDeviceSpeech) {
+            const narration = doc.createElement('meta');
+            narration.name = 'webbook-narration';
+            narration.content = 'none';
+            doc.head.append(narration);
+        }
 
         const main = requireElement(doc, 'main');
         // The book's <body> attributes go on <main>, but not its id: <main> is #webbook-main, the skip
         // link's target (contract). A link to the body's id still opens the page, at its top.
         content.bodyAttributes.filter(({ name }) => name !== 'id').forEach(({ name, value }) => main.setAttribute(name, value));
+        if (!main.hasAttribute('lang') && content.language && content.language !== site.metadata.language) {
+            main.setAttribute('lang', content.language);
+        }
         const printPageBefore = printPageBeforePage(site, page);
         if (printPageBefore) main.setAttribute('data-webbook-print-page-before', printPageBefore);
         main.innerHTML = content.bodyHtml;

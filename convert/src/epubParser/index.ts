@@ -32,6 +32,7 @@ async function parse(inputFilename: string, options: EpubParseOptions = {}): Pro
 
     return {
         spine,
+        hasMediaOverlays: packageObj.hasMediaOverlays,
         metadata: packageObj.metadata,
         navFilename: packageObj.navFilename,
         packageFilename: opfFilename,

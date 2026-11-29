@@ -12,6 +12,7 @@ export type PackageDocument = {
     coverDocumentHref?: string;
     metadata: Metadata;
     navFilename: string;
+    hasMediaOverlays: boolean;
     // The spine's page-progression-direction, when it says rtl or ltr
     pageProgression?: 'ltr' | 'rtl';
     spine: SpineItem[];
@@ -27,6 +28,7 @@ async function parse(inputFilename: string, options: PackageDocumentParseOptions
     return {
         coverDocumentHref: parseGuideCoverHref(inputFilename, doc),
         metadata,
+        hasMediaOverlays: (select('//opf:manifest/opf:item[@media-overlay]', doc) as Element[]).length > 0,
         spine: parseSpine(inputFilename, doc, options),
         ...pageProgression(doc),
         navFilename: getManifestItemHrefByProperty('nav', doc, inputFilename)

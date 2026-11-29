@@ -81,6 +81,7 @@ function setCaptionMode(enabled, options = {}) {
         else main.removeAttribute('aria-hidden');
     }
     if (captionView) captionView.hidden = !enabled;
+    document.dispatchEvent(new document.defaultView.Event('webbook:captionmodechange'));
 
     if (enabled) {
         refreshCaptionItems();

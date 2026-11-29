@@ -12,6 +12,7 @@ import { handleNarratedPhrase, hidePhraseNotes } from './notes-in-place.js';
 import { initBookTimeline, hasBookTimeline, resetBookTimeline, updateBookTimeline, enhanceBookTimeline, showTimelineValue, stepFromAssistiveTechnology, seekBookTime, handleBookTimelineKeydown, announceTimeLeft, canAnnounceTimeLeft, formatTime } from './book-timeline.js';
 import { pageAudio } from './dom-utils.js';
 import { watchNarrationLoading, watchTimingLoading, playAfterFailure } from './narration-loading.js';
+import { SPEECH_PAGE_MARKER, canStepSpeech, highlightCurrentSpeechPiece, initSpeechPlayer, isMacFirefox, isSpeechPiece, pauseSpeech, playSpeech, playSpeechAt, playSpeechFromHere, resetSpeechPage, setSpeechHash, speechAvailable, speechPlaying, startSpeechPage, stepSpeech } from './speech-player.js';
 
 const PLAY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>`;
 const PAUSE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/></svg>`;
@@ -28,12 +29,14 @@ let shouldAutoplayThisPage = false;
 let startsPartway = false;
 let returnToTime = null;
 let controlsReady = false;
+let speechControls = false;
 const ui = {};
 
 export function initPlayer() {
     keepHighlightInView();
+    initSpeechPlayer(updateSpeechControls);
     registerAction({ id: 'play-pause', label: 'Play or pause', group: 'Narration',
-        defaultKeys: [{ code: 'Backslash' }], run: togglePlayback, isAvailable: () => Boolean(metadataTrack) });
+        defaultKeys: [{ code: 'Backslash' }], run: togglePlayback, isAvailable: () => Boolean(metadataTrack) || speechAvailable() });
     for (const [id, label, code, delta] of [
         ['previous-phrase', 'Previous phrase', 'BracketLeft', -1],
         ['next-phrase', 'Next phrase', 'BracketRight', 1]
@@ -41,6 +44,7 @@ export function initPlayer() {
         registerAction({ id, label, group: 'Narration', defaultKeys: [{ code }],
             run: () => stepPhrase(delta),
             isAvailable: () => {
+                if (speechAvailable()) return canStepSpeech(delta);
                 const cues = pageCues();
                 if (!cues.length) return canStepCaption(delta);
                 return Boolean(cues.length && (playableCueIndex(cues, cueIndexAtOrBefore(audio.currentTime, cues), delta) >= 0 || adjacentPageLink(delta)));
@@ -55,7 +59,7 @@ export function initPlayer() {
     // Alt+Shift+R (read from here): the other way round, narration starts where the reader is
     registerAction({ id: 'play-from-here', label: 'Play from here', group: 'Narration',
         defaultKeys: [{ code: 'KeyR', alt: true, shift: true }],
-        run: playFromHere, isAvailable: () => pageCues().length > 0 });
+        run: playFromHere, isAvailable: () => speechAvailable() || pageCues().length > 0 });
     // Alt+Shift+L (left): free in the screen readers and browsers checked, see .claude/TODOS.md
     registerAction({ id: 'announce-time-left', label: 'Announce time left', group: 'Narration',
         defaultKeys: [{ code: 'KeyL', alt: true, shift: true }],
@@ -76,6 +80,8 @@ export function initPlayer() {
 
 // audioTime: the exact position to return to, when going back to a page loaded in place
 export function startPlayerForPage({ audioTime } = {}) {
+    resetSpeechPage();
+    speechControls = false;
     returnToTime = typeof audioTime === 'number' ? audioTime : null;
     shouldAutoplayThisPage = consumeAutoplayRequest();
     startsPartway = Boolean(window.location.hash) || consumePageEntry() !== null;
@@ -89,18 +95,18 @@ export function startPlayerForPage({ audioTime } = {}) {
         initAudioElement();
     }
     const controls = document.querySelectorAll('#webbook-narration-position, #webbook-audio-controls');
-    // A page without narration has no audio element, but the reader's toolbar has the controls
-    if (!audio) {
-        controls.forEach(group => group.setAttribute('hidden', ''));
-        return;
+    if (audio) {
+        applyStoredPlaybackRate();
+        if (!controlsReady) initControls();
+        resetTimeline();
     }
-    applyStoredPlaybackRate();
-    if (!controlsReady) initControls();
-    resetTimeline();
 
-    const hasAudioSource = Boolean(audio.getAttribute('src') || audio.querySelector('source[src]'));
+    const hasAudioSource = Boolean(thisPageAudio?.getAttribute('src') || thisPageAudio?.querySelector('source[src]'));
+    updateSpeechNotice(hasAudioSource);
     if (!hasAudioSource) {
         controls.forEach(group => group.setAttribute('hidden', ''));
+        speechControls = true;
+        startSpeechPage(shouldAutoplayThisPage);
         return;
     }
     controls.forEach(group => group.removeAttribute('hidden'));
@@ -159,8 +165,8 @@ function initAudioElement() {
         if (elm) handleCuePlayability(elm, audio, metadataTrack, index, cue);
     });
     // Narration moving on, or the reader seeking it, supersedes a place focused while paused
-    audio.addEventListener('play', () => { focusedWhilePaused = null; });
-    audio.addEventListener('seeking', () => { focusedWhilePaused = null; });
+    audio.addEventListener('play', () => { placeWhilePaused = null; });
+    audio.addEventListener('seeking', () => { placeWhilePaused = null; });
     audio.addEventListener('ended', () => {
         cancelSkipPreroll(audio);
         clearNarrationHighlight();
@@ -236,7 +242,12 @@ function initDocumentListeners() {
         if (!link || (link.target && link.target !== '_self')) return;
         let url;
         try { url = new URL(link.href, window.location.href); } catch { return; }
-        if (url.origin !== window.location.origin || !audio) return;
+        if (url.origin !== window.location.origin) return;
+        if (speechControls) {
+            if (url.hash && normalizeAutoplayUrl(url.href) === normalizeAutoplayUrl(window.location.href)) setSpeechHash(url.hash);
+            return;
+        }
+        if (!audio) return;
         const playing = !audio.paused && !audio.ended;
 
         if (normalizeAutoplayUrl(url.href) === normalizeAutoplayUrl(window.location.href)) {
@@ -257,7 +268,10 @@ function initDocumentListeners() {
         }
     });
     // Back/forward between positions on this page
-    window.addEventListener('hashchange', () => seekToHash(window.location.hash));
+    window.addEventListener('hashchange', () => {
+        if (speechControls) setSpeechHash(window.location.hash);
+        else seekToHash(window.location.hash);
+    });
 }
 
 function resetTimeline() {
@@ -296,14 +310,51 @@ function setSeekMax() {
 }
 
 function updatePlayPause() {
-    if (!ui.playPauseBtn || !audio) return;
-    const paused = audio.paused || audio.ended;
+    if (!ui.playPauseBtn || (!speechControls && !audio)) return;
+    const paused = speechControls ? !speechPlaying() : audio.paused || audio.ended;
     ui.playPauseBtn.innerHTML = paused ? PLAY_SVG : PAUSE_SVG;
     ui.playPauseBtn.title = paused ? 'Play' : 'Pause';
     ui.playPauseBtn.setAttribute('aria-label', paused ? 'Play' : 'Pause');
 }
 
+function updateSpeechNotice(hasAudioSource) {
+    if (!isMacFirefox()) return;
+    const show = !hasAudioSource && Boolean(document.head.querySelector(SPEECH_PAGE_MARKER));
+    const existing = document.getElementById('webbook-speech-notice');
+    if (existing) {
+        existing.hidden = !show;
+        return;
+    }
+    const heading = document.getElementById('webbook-info-hd');
+    if (!show || !heading) return;
+    const notice = document.createElement('p');
+    notice.id = 'webbook-speech-notice';
+    notice.textContent = 'Device read-aloud is turned off in Firefox on macOS because speech can make popping sounds or stop unexpectedly. Use Safari or Chrome for device read-aloud.';
+    heading.after(notice);
+}
+
+function updateSpeechControls() {
+    if (!speechControls) return;
+    const available = speechAvailable();
+    if (available && !controlsReady) initControls();
+    const group = document.querySelector('#webbook-audio-controls');
+    group?.toggleAttribute('hidden', !available);
+    if (available) {
+        updatePlayPause();
+        updatePhraseButtons();
+    }
+    document.dispatchEvent(new document.defaultView.Event('webbook:speechstatechange'));
+}
+
 function togglePlayback() {
+    if (speechAvailable()) {
+        if (speechPlaying()) pauseSpeech();
+        else {
+            const place = takePlaceWhilePaused();
+            if (!place || !playSpeechAt(place.node, place.offset)) playSpeech();
+        }
+        return;
+    }
     if (!metadataTrack) return;
     if (audio.paused || audio.ended) {
         if (explainExcludedPage()) return;
@@ -321,31 +372,56 @@ function explainExcludedPage() {
     return true;
 }
 
-// Where the reader moved focus in the text while narration was paused: Tab to a heading, a click
-// on a phrase, a screen reader's cursor. Play starts there instead of where narration stopped.
-// Scrolling doesn't count, nor focus the reader moves itself (placing a bookmark, a page load).
-let focusedWhilePaused = null;
+// Where the reader moved to in the text while narration was paused: text they selected (a
+// double-click, a press and hold on a phone, Shift and the arrow keys), Tab to a heading, a click on
+// a phrase, a screen reader's cursor. Play starts there instead of where narration stopped, for
+// recorded narration and device read-aloud alike. Whichever came last counts. Scrolling doesn't
+// count, nor focus the reader moves itself (placing a bookmark, a page load).
+let placeWhilePaused = null;
 let lastUserInput = 0;
 const USER_FOCUS_WINDOW = 1000;
+
+function narrationPaused() {
+    if (speechAvailable()) return !speechPlaying();
+    return Boolean(audio) && (audio.paused || audio.ended);
+}
 
 function trackReaderFocus() {
     for (const type of ['keydown', 'pointerdown']) {
         document.addEventListener(type, () => { lastUserInput = Date.now(); }, { capture: true });
     }
     document.addEventListener('focusin', e => {
-        if (!audio || !(audio.paused || audio.ended) || !(e.target instanceof Element)) return;
+        if (!narrationPaused() || !(e.target instanceof Element)) return;
         if (!document.querySelector('main')?.contains(e.target)) return;
         // A screen reader's cursor brings focus to a phrase without any key reaching the page
         const userMoved = Date.now() - lastUserInput < USER_FOCUS_WINDOW
+            || isSpeechPiece(e.target)
             || pageCues().some(cue => elmForCue(cue) === e.target);
-        if (userMoved) focusedWhilePaused = e.target;
+        if (userMoved) placeWhilePaused = { node: e.target, offset: 0 };
+    });
+    // A selection in the book's text. Only a selection with something in it: a click collapses
+    // the selection, and the focus it brings is what counts then.
+    document.addEventListener('selectionchange', () => {
+        if (!narrationPaused()) return;
+        const selection = window.getSelection?.();
+        if (!selection?.rangeCount || selection.isCollapsed) return;
+        const range = selection.getRangeAt(0);
+        if (!document.querySelector('main')?.contains(range.startContainer)) return;
+        placeWhilePaused = { node: range.startContainer, offset: range.startOffset };
     });
 }
 
+function takePlaceWhilePaused() {
+    const place = placeWhilePaused;
+    placeWhilePaused = null;
+    return place?.node.isConnected ? place : null;
+}
+
 function startFromReaderFocus() {
-    const target = focusedWhilePaused;
-    focusedWhilePaused = null;
-    if (!target?.isConnected) return;
+    const place = takePlaceWhilePaused();
+    if (!place) return;
+    const target = place.node.nodeType === Node.ELEMENT_NODE ? place.node : place.node.parentElement;
+    if (!target) return;
     const cues = pageCues();
     const cue = cueForReaderElement(cues, target);
     const current = cues[cueIndexAtOrBefore(audio.currentTime, cues)];
@@ -368,6 +444,11 @@ function pageCues() {
 }
 
 function updatePhraseButtons() {
+    if (speechAvailable()) {
+        if (ui.previousPhraseBtn) ui.previousPhraseBtn.disabled = !canStepSpeech(-1);
+        if (ui.nextPhraseBtn) ui.nextPhraseBtn.disabled = !canStepSpeech(1);
+        return;
+    }
     if (!metadataTrack) return;
     const cues = pageCues();
     const currentIdx = cueIndexAtOrBefore(audio.currentTime, cues);
@@ -423,7 +504,8 @@ function narrationPositionElement() {
 function goToNarrationPosition() {
     const elm = narrationPositionElement();
     if (!elm) return;
-    highlightElm(elm);
+    if (speechAvailable()) highlightCurrentSpeechPiece();
+    else highlightElm(elm);
     if (!elm.matches('a[href], button, input, select, textarea, [tabindex]')) elm.setAttribute('tabindex', '-1');
     elm.focus({ preventScroll: true });
 }
@@ -448,6 +530,8 @@ function cueAtReader(cues) {
 }
 
 function playFromHere() {
+    placeWhilePaused = null;
+    if (speechAvailable()) return playSpeechFromHere();
     const cue = cueAtReader(pageCues());
     if (cue) seekToCue(cue);
     playOrOfferToContinue(audio);
@@ -559,5 +643,8 @@ let phraseStepper = null;
 
 // Phrase keys and caption arrows share navigation, including captions without narration.
 export function stepPhrase(delta) {
+    // Stepping moves the place narration starts from: an earlier selection no longer counts
+    placeWhilePaused = null;
+    if (speechAvailable()) return stepSpeech(delta);
     return phraseStepper ? phraseStepper(delta) : stepCaption(delta);
 }

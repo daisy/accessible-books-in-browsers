@@ -105,21 +105,24 @@ function audioContext() {
 }
 
 // Sounds for one phrase play one after another
-function play(names) {
+function play(names, sources) {
+    if (!names.length) return 0;
     const ctx = audioContext();
-    if (!ctx || !names.length) return false;
+    if (!ctx) return 0;
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
-    let when = ctx.currentTime;
+    const start = ctx.currentTime;
+    let when = start;
     for (const name of names) {
         const source = ctx.createBufferSource();
         const gain = ctx.createGain();
         gain.gain.value = VOLUME;
         source.buffer = buffer(ctx, name);
         source.connect(gain).connect(ctx.destination);
+        sources?.push(source);
         source.start(when);
         when += source.buffer.duration + .05;
     }
-    return true;
+    return when - start;
 }
 
 // A quiet clock tick during the note-choice wait, independent of the optional structure sounds.
@@ -213,11 +216,28 @@ function soundsFor(from, to) {
         if (before.some(structure => !now.includes(structure))) sounds.push('exit');
         if (now.some(structure => !before.includes(structure))) sounds.push('enter');
     }
-    const heading = to.closest(HEADING_SELECTOR);
-    const note = to.closest(NOTE_SELECTOR);
+    const heading = to?.closest(HEADING_SELECTOR);
+    const note = to?.closest(NOTE_SELECTOR);
     if (heading && heading !== from?.closest(HEADING_SELECTOR) && enabled(HEADINGS)) sounds.push(`heading-${Math.min(3, headingLevel(heading))}`);
     else if (note && note !== from?.closest(NOTE_SELECTOR) && enabled(NOTES)) sounds.push('note');
     return sounds;
+}
+
+export function playSpeechStructureSounds(from, to) {
+    const sources = [];
+    const stop = () => {
+        for (const source of sources.splice(0)) {
+            try { source.stop(); } catch { /* It may already have finished. */ }
+            source.disconnect();
+        }
+    };
+    try {
+        const duration = play(soundsFor(from, to), sources);
+        if (duration) return { delay: duration * 1000, stop };
+    } catch {
+        stop(); // Read-aloud can continue when Web Audio is unavailable.
+    }
+    return null;
 }
 
 // Plays the sounds for narration reaching a phrase, holding narration meanwhile and then going on

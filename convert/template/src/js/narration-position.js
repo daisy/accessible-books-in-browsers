@@ -13,14 +13,22 @@ export function lastNarratedElement() {
 }
 
 export function highlightElm(elm, placement = 'nearest') {
+    const range = document.createRange();
+    range.selectNodeContents(elm);
+    highlight(elm, [range], placement);
+}
+
+export function highlightRanges(ranges, elm) {
+    highlight(elm, ranges, 'nearest', true);
+}
+
+function highlight(elm, ranges, placement, useRangeBounds = false) {
     const changed = lastNarratedElm !== elm;
     lastNarratedElm = elm;
     if (changed) document.dispatchEvent(new CustomEvent('webbook:narrationpositionchange', { detail: { element: elm } }));
 
     const highlights = customHighlightRegistry();
     if (highlights) {
-        const range = document.createRange();
-        range.selectNodeContents(elm);
         // One registered highlight whose range is swapped, rather than a new highlight per phrase:
         // Safari doesn't fully repaint a removed highlight and leaves a sliver of it behind
         if (!currentNarrationHighlight || highlights.get(NARRATION_HIGHLIGHT_NAME) !== currentNarrationHighlight) {
@@ -29,17 +37,33 @@ export function highlightElm(elm, placement = 'nearest') {
         }
         const previous = currentNarrationHighlight.size ? lastHighlightedElm : null;
         currentNarrationHighlight.clear();
-        currentNarrationHighlight.add(range);
-        if (previous && previous !== elm) repaintAround(previous);
+        for (const range of ranges) currentNarrationHighlight.add(range);
+        if (previous && (previous !== elm || useRangeBounds)) repaintAround(previous);
         lastHighlightedElm = elm;
     }
-    const rect = elm.getBoundingClientRect();
+    highlightedRanges = useRangeBounds ? ranges : null;
+    if (useRangeBounds) lastHighlightedElm = elm;
+    const rect = highlightedRanges ? rangeBounds(highlightedRanges) : elm.getBoundingClientRect();
     const viewport = readingViewport();
     if (placement === 'reading-line') {
         scrollToReadingLine(elm);
-    } else if (placement !== 'none' && (readingStart(rect) < viewport.top || readingEnd(rect) > viewport.bottom)) {
-        scrollIntoReadingViewport(elm, viewport);
+    } else if (placement !== 'none' && rect && (readingStart(rect) < viewport.top || readingEnd(rect) > viewport.bottom)) {
+        scrollIntoReadingViewport(rect, viewport);
     }
+}
+
+export function rangeBounds(ranges) {
+    let bounds = null;
+    for (const range of ranges) {
+        const rect = range.getBoundingClientRect?.();
+        if (!rect || (!rect.width && !rect.height)) continue;
+        bounds = bounds ? {
+            top: Math.min(bounds.top, rect.top), bottom: Math.max(bounds.bottom, rect.bottom),
+            left: Math.min(bounds.left, rect.left), right: Math.max(bounds.right, rect.right)
+        } : { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right };
+    }
+    if (!bounds) return null;
+    return { ...bounds, width: bounds.right - bounds.left, height: bounds.bottom - bounds.top };
 }
 
 // Safari (macOS, 2026-11-10) still left a thin line, like an underline, under some phrases after the
@@ -47,6 +71,7 @@ export function highlightElm(elm, placement = 'nearest') {
 // below it. A transparent outline for one frame on the phrase's block makes it repaint the whole
 // block and a few pixels around it. Nothing moves: outlines don't affect layout.
 let lastHighlightedElm = null;
+let highlightedRanges = null;
 function repaintAround(elm) {
     if (!elm.isConnected) return;
     const block = elm.closest('p, li, dd, dt, td, th, figcaption, caption, blockquote, h1, h2, h3, h4, h5, h6, aside, section, main') ?? elm;
@@ -66,8 +91,9 @@ export function keepHighlightInView() {
         requestAnimationFrame(() => {
             const elm = highlightedElement();
             if (!elm) return;
-            const rect = elm.getBoundingClientRect(), viewport = readingViewport();
-            if (readingStart(rect) < viewport.top || readingEnd(rect) > viewport.bottom) scrollIntoReadingViewport(elm, viewport);
+            const rect = highlightedRanges ? rangeBounds(highlightedRanges) : elm.getBoundingClientRect();
+            const viewport = readingViewport();
+            if (rect && (readingStart(rect) < viewport.top || readingEnd(rect) > viewport.bottom)) scrollIntoReadingViewport(rect, viewport);
         });
     });
 }
@@ -80,6 +106,7 @@ export function highlightedElement() {
 export function clearNarrationHighlight() {
     if (lastHighlightedElm && currentNarrationHighlight?.size) repaintAround(lastHighlightedElm);
     lastHighlightedElm = null;
+    highlightedRanges = null;
     currentNarrationHighlight?.clear();
     const highlights = customHighlightRegistry();
     const registeredHighlight = highlights?.get?.(NARRATION_HIGHLIGHT_NAME);
@@ -130,8 +157,7 @@ function sideGutter() {
     return 16;
 }
 
-function scrollIntoReadingViewport(elm, viewport) {
-    const rect = elm.getBoundingClientRect();
+function scrollIntoReadingViewport(rect, viewport) {
     const elementCenter = readingScroll() + readingStart(rect) + (readingLength(rect) / 2);
     const viewportCenter = viewport.top + ((viewport.bottom - viewport.top) / 2);
     scrollToReading(elementCenter - viewportCenter);

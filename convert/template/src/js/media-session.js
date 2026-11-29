@@ -2,6 +2,7 @@ import { requestAutoplayForForwardSpineLink, clearAutoplayRequest } from './auto
 import { pageAudio } from './dom-utils.js';
 import { cancelSoundPause, pausedForSound } from './structure-sounds.js';
 import { cancelNotePause } from './notes-in-place.js';
+import { pauseSpeech, playSpeech, speechAvailable, speechPlaying } from './speech-player.js';
 
 export function initMediaSessionControls() {
     try {
@@ -14,31 +15,51 @@ export function initMediaSessionControls() {
 function initMediaSession() {
     if (!('mediaSession' in navigator)) return;
 
-    setMediaActionHandler('play', () => { playReaderAudio(); });
+    setMediaActionHandler('play', () => {
+        if (speechAvailable()) playSpeech();
+        else playReaderAudio();
+    });
     setMediaActionHandler('pause', () => {
+        if (speechAvailable()) {
+            pauseSpeech();
+            return;
+        }
         cancelSoundPause();
         cancelNotePause();
         getReaderAudio()?.pause();
     });
-    setMediaActionHandler('nexttrack', () => navigateSpine(1));
-    setMediaActionHandler('previoustrack', () => navigateSpine(-1));
-
-    const audio = getReaderAudio();
-    if (!audio) return;
-
+    let speechMode, trackedAudio;
     const syncPlaybackState = () => {
+        const speech = speechAvailable();
+        if (speech !== speechMode) {
+            speechMode = speech;
+            setMediaActionHandler('nexttrack', speech ? null : () => navigateSpine(1));
+            setMediaActionHandler('previoustrack', speech ? null : () => navigateSpine(-1));
+        }
         // Narration waiting a moment for a structure sound is still playing, to the lock screen
-        if (pausedForSound()) return;
+        if (!speech && pausedForSound()) return;
         try {
-            navigator.mediaSession.playbackState = audio.paused || audio.ended ? 'paused' : 'playing';
+            const audio = getReaderAudio();
+            navigator.mediaSession.playbackState = speech ? (speechPlaying() ? 'playing' : 'paused')
+                : (audio ? (audio.paused || audio.ended ? 'paused' : 'playing') : 'none');
         } catch {
             // Some implementations expose Media Session but reject playback state updates.
         }
     };
-    audio.addEventListener('play', syncPlaybackState);
-    audio.addEventListener('pause', syncPlaybackState);
-    audio.addEventListener('ended', syncPlaybackState);
-    syncPlaybackState();
+    const trackPageAudio = () => {
+        const audio = getReaderAudio();
+        if (trackedAudio !== audio) {
+            for (const event of ['play', 'pause', 'ended']) {
+                trackedAudio?.removeEventListener(event, syncPlaybackState);
+                audio?.addEventListener(event, syncPlaybackState);
+            }
+            trackedAudio = audio;
+        }
+        syncPlaybackState();
+    };
+    document.addEventListener('webbook:speechstatechange', syncPlaybackState);
+    document.addEventListener('webbook:pagechange', trackPageAudio);
+    trackPageAudio();
 }
 
 function setMediaActionHandler(action, handler) {

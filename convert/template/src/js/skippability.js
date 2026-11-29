@@ -188,6 +188,7 @@ export function initSkippability() {
         toggle.checked = skipping(SKIPPABLE_STRUCTURE_RULES.find(rule => rule.key === key));
         toggle.addEventListener('change', () => {
             localStorage.setItem(key, toggle.checked);
+            document.dispatchEvent(new document.defaultView.Event('webbook:skippabilitychange'));
             if (captionModeEnabled) showCaptionForCurrentState();
         });
     }

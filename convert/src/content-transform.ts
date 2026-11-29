@@ -19,6 +19,7 @@ import { applyWritingStyles, readPageStylesheets, type WritingStyles } from './b
 
 export type TransformedContent = {
     bodyAttributes: Array<{ name: string; value: string }>;
+    language?: string;
     bodyHtml: string;
     title: string;
     narrationSelectors: Map<string, NarrationSelector>;
@@ -144,6 +145,7 @@ async function transformContent(
 
     return {
         bodyAttributes: Array.from(doc.body.attributes, attribute => ({ name: attribute.name, value: attribute.value })),
+        language: doc.documentElement.getAttribute('lang')?.trim() || undefined,
         bodyHtml: doc.body.innerHTML,
         title: doc.querySelector('title')?.textContent?.trim() ?? '',
         narrationSelectors,

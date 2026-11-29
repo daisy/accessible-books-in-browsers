@@ -20,6 +20,7 @@ export type EpubParseOptions = {
 
 export type Epub = {
     spine: SpineItem[];
+    hasMediaOverlays: boolean;
     metadata: Metadata;
     nav: EpubNavMap;
     basedir: string;

@@ -20,6 +20,10 @@ The [feature tour](https://daisy.github.io/accessible-books-in-browsers/) shows 
 
 - Narration plays with the current phrase highlighted. It keeps going from page to page, even with
   the screen locked, and works with the lock screen and media keys.
+- In books without recorded narration, Play reads the text aloud when the device has a local voice
+  for the page’s language. Read-aloud highlights each sentence or part of a sentence as it plays.
+  On macOS, use Safari or Chrome for device read-aloud while Firefox has a
+  [speech playback bug](https://bugzilla.mozilla.org/show_bug.cgi?id=2081197).
 - A timeline for the whole book, with time left in the chapter and the book, and playback speed.
 - Caption mode shows just the phrase being read, large, on its own.
 - The book's table of contents, with Find a section and Show levels to narrow it.
@@ -85,7 +89,7 @@ All of these were made with the [converter](convert/). For who owns each book an
 | `Escape` | While narration is positioned in an escapable structure | Leave the current structure, or return from a note visit to the text. At a page boundary, continue onto the next page; at the end of the book, stop. While a message from another shortcut is showing, the first `Escape` dismisses the message |
 | `[` | Anywhere outside a text field or open popover | Previous phrase, continuing onto the previous page from the first phrase of a page |
 | `]` | Anywhere outside a text field or open popover | Next phrase, continuing onto the next page from the last phrase of a page |
-| `\` | Anywhere outside a text field or open popover | Play / pause |
+| `\` | Anywhere outside a text field or open popover | Play / pause. Text selected or a phrase clicked while paused is where Play starts |
 | `Alt`+`Shift`+`P` | Anywhere outside a text field or open popover | Go to narration position: moves focus, and a screen reader, to the phrase narration is on, e.g. to read on from there after pausing |
 | `Alt`+`Shift`+`R` | Anywhere outside a text field or open popover | Play from here: starts narration at the phrase that has focus (a screen reader's cursor brings focus with it) or at selected text |
 | `Alt`+`Shift`+`L` | Anywhere outside a text field or open popover | Show and announce the listening time left in the current chapter and book |
