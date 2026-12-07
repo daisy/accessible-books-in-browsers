@@ -27016,6 +27016,11 @@ async function realPath(file) {
 var overlaps = (a, b) => a === b || a.startsWith(b + import_path8.default.sep) || b.startsWith(a + import_path8.default.sep);
 async function checkOutputPath(output2, others) {
   const target = await realPath(output2);
+  if (import_path8.default.parse(target).root === target)
+    throw new Error(`The output folder ${output2} is the root of a drive. Choose a folder for the book.`);
+  const existing = await fs_default.stat(target).catch(() => null);
+  if (existing && !existing.isDirectory())
+    throw new Error(`The output ${output2} is a file, not a folder. Choose a folder for the book.`);
   for (const [name3, other] of Object.entries(others)) {
     if (overlaps(target, await realPath(other)))
       throw new Error(`The output folder ${output2} overlaps the ${name3 === "input" ? "EPUB" : "template"} (${other}). Choose a separate output folder.`);
@@ -29760,13 +29765,20 @@ async function wavDuration(filename) {
 async function runWithConcurrency(items, concurrency, task) {
   const workerCount = Math.min(concurrency, items.length);
   let nextIndex = 0;
+  let failure = null;
   await Promise.all(Array.from({ length: workerCount }, async () => {
-    while (nextIndex < items.length) {
+    while (!failure && nextIndex < items.length) {
       const currentIndex = nextIndex;
       nextIndex += 1;
-      await task(items[currentIndex], currentIndex);
+      try {
+        await task(items[currentIndex], currentIndex);
+      } catch (error) {
+        failure ?? (failure = { error });
+      }
     }
   }));
+  if (failure)
+    throw failure.error;
 }
 function resolveSmilReference(smilPath, reference, pageSourcePath) {
   if (reference.startsWith("#"))
