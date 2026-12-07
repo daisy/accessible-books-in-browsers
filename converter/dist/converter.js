@@ -29144,50 +29144,16 @@ function shapeBookPage(html, delivery) {
     makeNav("about.html", "About", [
       ...doc.querySelectorAll("#webbook-info #webbook-cover, #webbook-info .webbook-info-body > :not(h2):not(#webbook-progress)")
     ]);
-    if (delivery.metadataXml) {
-      const about = new JSDOM(navigation2["about.html"]).window.document;
-      const section = about.createElement("section");
-      section.id = "webbook-source-metadata";
-      const heading = about.createElement("h2");
-      heading.textContent = "Source EPUB";
-      section.append(heading);
-      const provenance = about.createElement("p");
-      provenance.textContent = `${delivery.source}; identifier: ${delivery.identifier}; converter ${delivery.converter}. Keep the source EPUB for future reconversion. The metadata below describes that EPUB.`;
-      section.append(provenance);
-      const metadata = new JSDOM(delivery.metadataXml, { contentType: "application/xml" }).window.document.documentElement;
-      const dl = about.createElement("dl");
-      for (const field of Array.from(metadata.children).filter((node) => node.localName !== "meta")) {
-        const term = about.createElement("dt"), value = about.createElement("dd");
-        const role = field.getAttribute("opf:role") || Array.from(metadata.children).find((node) => node.getAttribute("refines") === "#" + field.id && node.getAttribute("property") === "role")?.textContent;
-        term.textContent = field.localName + (role ? ` (${role})` : "");
-        value.textContent = field.textContent;
-        dl.append(term, value);
-      }
-      section.append(dl);
-      const details = about.createElement("details"), summary = about.createElement("summary"), pre = about.createElement("pre");
-      summary.textContent = "Original EPUB metadata";
-      pre.textContent = delivery.metadataXml;
-      details.append(summary, pre);
-      section.append(details);
-      about.querySelector("main").append(section);
-      navigation2["about.html"] = serializePage(about, { withMain: true });
-    }
     if (navigation2["about.html"]) {
       const about = new JSDOM(navigation2["about.html"]).window.document;
-      const section = about.createElement("section");
-      section.id = "webbook-font-credits";
-      const heading = about.createElement("h2");
-      heading.textContent = "Fonts";
-      const credit = about.createElement("p");
-      const site = about.createElement("a");
-      site.href = "https://www.luciole-vision.com/";
-      site.textContent = "Luciole";
-      const license = about.createElement("a");
-      license.href = "https://creativecommons.org/licenses/by/4.0/";
-      license.textContent = "CC BY 4.0";
-      credit.append(site, " \xA9 Laurent Bourcellier & Jonathan Perez, 2019, under ", license, ".");
-      section.append(heading, credit);
-      about.querySelector("main").append(section);
+      const details = about.createElement("details");
+      details.id = "webbook-source-metadata";
+      const summary = about.createElement("summary");
+      summary.textContent = "Source EPUB";
+      const provenance = about.createElement("p");
+      provenance.textContent = `Converted from ${delivery.source}${delivery.identifier ? ` (EPUB identifier ${delivery.identifier})` : ""} by converter ${delivery.converter}.`;
+      details.append(summary, provenance);
+      about.querySelector("main").append(details);
       navigation2["about.html"] = serializePage(about, { withMain: true });
     }
     if (hasPages) {
@@ -29939,18 +29905,28 @@ function conformance(m) {
       AA: "The publication contains a conformance statement that it meets the EPUB Accessibility and WCAG 2 Level AA standard",
       A: "The publication contains a conformance statement that it meets the EPUB Accessibility and WCAG 2 Level A standard"
     }[level] ?? "Conformance to accepted standards for accessibility of this publication cannot be determined" });
-    statements.push({ text: `This publication claims to meet EPUB Accessibility ${epub} Web Content Accessibility Guidelines (WCAG) ${wcag} Level ${level}` });
   }
   if (m.certifiedBy)
     statements.push({ text: `The publication was certified by ${m.certifiedBy}` });
   if (m.certifierCredential) {
     statements.push(/^https?:/.test(m.certifierCredential) ? { text: `The certifier's credential is ${m.certifierCredential}`, href: m.certifierCredential } : { text: `The certifier's credential is ${m.certifierCredential}` });
   }
+  if (epub)
+    statements.push({ text: `This publication claims to meet EPUB Accessibility ${epub} Web Content Accessibility Guidelines (WCAG) ${wcag} Level ${level}` });
   if (m.certificationDate)
-    statements.push({ text: `The publication was certified on ${m.certificationDate}` });
+    statements.push({ text: `The publication was certified on ${displayDate(m.certificationDate)}` });
   if (m.certifierReport)
     statements.push({ text: "For more information refer to the certifier's report", href: m.certifierReport });
   return { heading: "Conformance", statements };
+}
+function displayDate(value) {
+  const day = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
+  if (!day)
+    return value;
+  const date = new Date(Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3])));
+  if (Number.isNaN(date.getTime()) || date.getUTCDate() !== Number(day[3]))
+    return value;
+  return new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(date);
 }
 function navigation(m) {
   return [
@@ -29962,7 +29938,7 @@ function navigation(m) {
 }
 function richContent(m) {
   return [
-    ["longDescriptions", "Information-rich images are described by extended descriptions"],
+    ["longDescription", "Information-rich images are described by extended descriptions"],
     ["latex-chemistry", "Chemical formulas in accessible format (LaTeX)"],
     ["MathML-chemistry", "Chemical formulas in accessible format (MathML)"],
     ["describedMath", "Text descriptions of math are provided"],
@@ -29994,8 +29970,9 @@ function hazards(m) {
   ].filter(([hazard]) => has(hazard)).map(([, text2]) => text2);
 }
 function additionalInformation(m) {
+  const pageBreaks = m.features.has("pageBreakMarkers") || m.features.has("printPageNumbers");
   return [
-    ["pageBreakMarkers", "Page breaks included from the original print source"],
+    ...pageBreaks ? [["", "Page breaks included from the original print source"]] : [],
     ["aria", "Content is enhanced with ARIA roles to optimize organization and facilitate navigation"],
     ["audioDescription", "Audio descriptions"],
     ["braille", "Braille"],
@@ -30003,12 +29980,12 @@ function additionalInformation(m) {
     ["highContrastAudio", "High contrast between foreground and background audio"],
     ["highContrastDisplay", "High contrast between foreground text and background"],
     ["largePrint", "Large print"],
-    ["rubyAnnotations", "Some Ruby annotations"],
+    ["rubyAnnotations", "Some ruby annotations"],
     ["signLanguage", "Sign language"],
     ["tactileGraphic", "Tactile graphics have been integrated to facilitate access to visual elements for blind people"],
     ["tactileObject", "Tactile 3D objects"],
     ["ttsMarkup", "Text-to-speech hinting provided"]
-  ].filter(([feature]) => m.features.has(feature)).map(([, text2]) => text2);
+  ].filter(([feature]) => !feature || m.features.has(feature)).map(([, text2]) => text2);
 }
 
 // ../convert/build/content-transform.js
@@ -31788,7 +31765,6 @@ async function convert(input, output2, template, options = {}) {
     const audioCache = openAudioCache(options.audioCache, site.bookId);
     const cleanup = audioCleanupSettings(options.audioCleanup !== false, options.audioEnhance ?? []);
     const accessibility = await readAccessibilityInfo(epub.packageFilename);
-    const metadataXml = new JSDOM(await readToString(epub.packageFilename), { contentType: "application/xml" }).window.document.querySelector("metadata")?.outerHTML;
     const searchData = createSearchData(site);
     const referencedIdsByPage = await crossPageReferencedIds(site);
     const coverAsset = site.metadata.coverPath ? imageRegistry.register(site.metadata.coverPath) : null;
@@ -31866,7 +31842,7 @@ async function convert(input, output2, template, options = {}) {
         publisherHref,
         hasPublished
       });
-      const shaped = shapeBookPage(html, { channel, source: import_path18.default.basename(input), identifier: site.metadata.identifier || "", converter: converterVersion, page: page.outputFilename, metadataXml, navigation: page.index === 0 });
+      const shaped = shapeBookPage(html, { channel, source: import_path18.default.basename(input), identifier: site.metadata.identifier || "", converter: converterVersion, page: page.outputFilename, navigation: page.index === 0 });
       await fs_default.writeFile(outputPath(outputPaths, page.outputFilename), shaped.html);
       if (page.index === 0)
         for (const [filename, content] of Object.entries(shaped.navigation))
