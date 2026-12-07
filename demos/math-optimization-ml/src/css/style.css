@@ -164,10 +164,20 @@ body {
     padding: .5rem;
     min-height: 2.75rem;
 }
-#webbook-source-metadata pre {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font-size: .85em;
+#webbook-reader-updates summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+#webbook-reader-updates details p {
+    margin: .5rem 0 0;
+}
+#webbook-source-metadata summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+#webbook-source-metadata p {
+    margin: .5rem 0 0;
 }
 .sr-only {
     position: absolute;
@@ -585,6 +595,20 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
     height: 2.5rem;
     padding: 0;
 }
+/* Settings and About scroll as a whole; their heading and close button stay at the top (popovers.js) */
+.webbook[popover]:popover-open > .webbook-panel-header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--webbook-panel-surface, var(--theme-bg));
+    border-bottom: var(--webbook-panel-border);
+    h2 { margin: 0; }
+    & > .webbook-popover-close {
+        position: absolute;
+        top: .5rem;
+        right: .5rem;
+    }
+}
 .webbook-popover-close {
     width: 2.5rem;
     height: 2.5rem;
@@ -837,6 +861,38 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
         }
     }
 }
+/* Phones: the page arrows in the bottom toolbar, at its outer edges (phone-toolbars.js), in the
+   columns the table of contents and Settings buttons have on a wider screen; those buttons are in
+   the top toolbar. Two ids, so neither the vertical nor the right-to-left placement above applies. */
+#webbook-toolbar > #webbook-spine-nav {
+    position: static;
+    height: auto;
+    padding: 0;
+    gap: 0;
+    z-index: auto;
+    /* Spans the toolbar's rows and hands its links to the toolbar's own columns, as the narration
+       controls do; only the links take touches */
+    grid-row: 1 / 4;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    align-items: center;
+    pointer-events: none;
+
+    a {
+        pointer-events: auto;
+        color: var(--webbook-chrome-fg);
+        margin: 0;
+    }
+    #webbook-previous-document { grid-area: toc; }
+    #webbook-next-document { grid-area: settings; }
+}
+/* Next page on the left in a right-to-left book, as its pages turn */
+:root[data-webbook-page-progression="rtl"]:not([data-webbook-writing-mode^="vertical"]:not(.webbook-vertical)) #webbook-toolbar > #webbook-spine-nav {
+    #webbook-previous-document { grid-area: settings; }
+    #webbook-next-document { grid-area: toc; }
+}
 
 /* toc.css */
 /* webbook's TOC */
@@ -1019,13 +1075,13 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
     border-radius: 5px 0 0 5px;
     overflow-y: auto;
     overflow-x: hidden;
-    scroll-padding-block: 1rem;
+    /* Below the sticky heading */
+    scroll-padding-block: 5rem 1rem;
     overflow-wrap: anywhere;
 
-    h2 {
+    & > .webbook-panel-header {
         margin: 0 -1.5rem;
         padding: 1.25rem 3.75rem 1rem 1.5rem;
-        border-bottom: var(--webbook-panel-border);
     }
     .webbook-settings-scope {
         margin: 1rem 0;
@@ -1141,6 +1197,9 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
         button { grid-column: 3; grid-row: 1; }
     }
     #webbook-colors-custom p { grid-column: 1 / -1; }
+    /* Luciole's CC BY 4.0 credit, with the setting that uses it, not in the book's About */
+    #webbook-font-credit { grid-column: 1 / -1; margin: 0; font-size: .9rem; color: var(--webbook-muted-fg); }
+    #webbook-font-credit a { color: inherit; }
     label, select, button, p { font-size: 1rem; line-height: 1.5; }
     label { cursor: pointer; }
     select, button, input[type=color] {
@@ -1182,7 +1241,7 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
     /* Preserve the HTML hidden attribute even on flex/grid containers. */
     [hidden] { display: none; }
 }
-#webbook-settings:popover-open > .webbook-popover-close { background: var(--theme-bg); }
+#webbook-settings:popover-open .webbook-popover-close { background: var(--theme-bg); }
 
 @media(max-width: 45rem) {
     #webbook-settings:popover-open {
@@ -1199,7 +1258,7 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
 @media(max-width: 30rem) {
     #webbook-settings:popover-open {
         padding-inline: 1rem;
-        h2 { margin-inline: -1rem; padding-inline-start: 1rem; }
+        & > .webbook-panel-header { margin-inline: -1rem; padding-inline-start: 1rem; }
         .webbook-settings-rows > div:has(> select), fieldset > div:has(> select) {
             grid-template-columns: minmax(0, 1fr);
         }
@@ -1348,17 +1407,23 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
     width: min(30rem, 92vw);
     height: 100dvh;
     padding: 0;
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    overflow: hidden;
+    /* One scrolling area, the panel: the heading and close button stay at the top (popovers.js),
+       then the cover, then the details. A body that also scrolled would be a scroll region keyboard
+       users can't reach. */
+    display: block;
+    overflow-y: auto;
+    scroll-padding-top: 4.5rem;
     border-radius: 5px 0 0 5px;
 
+    & > .webbook-panel-header {
+        padding: 1rem 3.75rem 1rem 1.5rem;
+    }
     #webbook-cover {
-        width: 100%;
-        height: 100%;
-        min-height: 0;
-        object-fit: contain;
         display: block;
+        width: 100%;
+        height: auto;
+        max-height: 45vh;
+        object-fit: contain;
         border-bottom: var(--webbook-panel-border);
     }
     .webbook-info-body {
@@ -1367,20 +1432,13 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
-        min-height: 0;
-        max-height: 100dvh;
-        overflow-y: auto;
     }
-    #webbook-cover[hidden] + .webbook-info-body {
-        grid-row: 1 / -1;
-    }
-    h2 {
-        margin: 0;
-    }
+    /* Each label on the same line as its value */
     dl {
         display: grid;
         grid-template-columns: auto 1fr;
-        gap: .25rem 1.5rem;
+        align-items: baseline;
+        gap: 1rem 1.5rem;
         margin: 0;
     }
     dt {
@@ -1389,7 +1447,6 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--webbook-muted-fg);
-        padding-top: .15em;
     }
     dd {
         margin: 0;
@@ -1405,9 +1462,6 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
         font-size: var(--size-step-0);
         font-weight: 600;
         text-decoration: none;
-    }
-    dt:not(:first-child) {
-        margin-top: .75rem;
     }
     #webbook-progress {
         h3 {
@@ -1455,23 +1509,6 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
     #webbook-info:popover-open {
         width: 100vw;
         border-radius: 0;
-    }
-}
-/* The publication's accessibility information can be long: with it, the panel scrolls as a whole
-   and the cover takes less of the height */
-#webbook-info:popover-open:has(#webbook-accessibility) {
-    display: block;
-    overflow-y: auto;
-
-    #webbook-cover {
-        height: auto;
-        max-height: 45vh;
-    }
-    /* One scrolling area, the panel, which has focusable controls; a body that also scrolled would
-       be a scroll region keyboard users can't reach */
-    .webbook-info-body {
-        max-height: none;
-        overflow: visible;
     }
 }
 #webbook-accessibility {
@@ -1764,6 +1801,60 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
     font-weight: 700;
     box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
     cursor: pointer;
+}
+/* Phones: the table of contents button at the top toolbar's start, About and Settings with the
+   other buttons at its end (phone-toolbars.js) */
+#webbook-top-toolbar > .webbook-phone-toc {
+    margin-inline-end: auto;
+}
+/* Phones: About, Where am I and Go to page under More (phone-toolbars.js), a short list under the
+   More button with each one's name; no dimmed page behind it, as it's a list, not a panel */
+#webbook-more:popover-open {
+    position: fixed;
+    inset: calc(var(--webbook-top-toolbar-height, 4rem) + .25rem) max(.5rem, env(safe-area-inset-right)) auto auto;
+    margin: 0;
+    width: max-content;
+    max-width: calc(100vw - 1rem);
+    padding: .5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    overflow: visible;
+
+    &::backdrop {
+        background: transparent;
+        backdrop-filter: none;
+    }
+    button {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        width: 100%;
+        min-height: 3rem;
+        padding: .5rem .75rem;
+        border: none;
+        border-radius: 5px;
+        background: none;
+        color: var(--theme-fg);
+        font: inherit;
+        font-size: 1rem;
+        text-align: start;
+        cursor: pointer;
+    }
+    button[hidden] {
+        display: none;
+    }
+    button:hover {
+        background: var(--webbook-panel-raised);
+    }
+    button svg {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+}
+body.webbook-dialog-backdrop-blur #webbook-more:popover-open::backdrop {
+    backdrop-filter: none;
 }
 
 /* motion.css */
@@ -2408,18 +2499,12 @@ main :is(img, svg, video):not(.webbook-copy-button *, a.webbook *) {
     border-radius: .75rem 0 0 .75rem;
 }
 #webbook-toc-nav:popover-open { border-radius: 0 .75rem .75rem 0; }
-:is(#webbook-settings, #webbook-keyboard-shortcuts):popover-open h2,
+:is(#webbook-settings, #webbook-info):popover-open > .webbook-panel-header,
+#webbook-keyboard-shortcuts:popover-open h2,
 #webbook-toc-nav:popover-open #webbook-toc-header {
     background: var(--webbook-panel-surface);
     border-bottom-color: var(--webbook-panel-edge);
     box-shadow: 0 2px 5px rgb(0 0 0 / 5%);
-}
-#webbook-info:popover-open h2 {
-    padding: .75rem 2.75rem .75rem 1rem;
-    margin: -.25rem -.5rem 0;
-    border-radius: .5rem;
-    background: var(--webbook-panel-surface);
-    border-bottom: var(--webbook-panel-border);
 }
 #webbook-settings:popover-open .webbook-settings-section {
     margin-block: 1rem;

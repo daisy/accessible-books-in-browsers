@@ -51,7 +51,7 @@ import {
   syncPositionUrl,
   viewportLength,
   writeSetting
-} from "./chunk-WDAI2MUP.js";
+} from "./chunk-NCLS23TX.js";
 import {
   cacheCueElements,
   cueForElement,
@@ -410,9 +410,9 @@ function restoreAfterReload(report) {
 // template/src/js/reader-updates.js
 function runningReader() {
   const status2 = window.webbookUIStatus;
-  if (status2?.version) return `Reader updates are on. This page uses reader release ${status2.version}.`;
-  if (status2?.reason) return `Reader updates are on, but this page uses the book's own reader, because ${status2.reason}.`;
-  return "Reader updates are on.";
+  if (status2?.version) return `This page uses reader release ${status2.version}, from the update service.`;
+  if (status2?.reason) return `This page uses the book's own reader, because ${status2.reason}.`;
+  return "";
 }
 function initReaderUpdates() {
   const panel = document.querySelector("#webbook-info .webbook-info-body");
@@ -432,8 +432,18 @@ function initReaderUpdates() {
   const heading = document.createElement("h3");
   heading.textContent = "Reader updates";
   const status2 = document.createElement("p");
+  status2.id = "webbook-reader-updates-state";
   const channel = document.querySelector('meta[name="webbook-ui-channel"]')?.content;
-  status2.textContent = !channel ? "This book keeps the reader it was converted with; it doesn't get updates." : override === "local" ? "Updates are paused for this book: you chose the bundled reader." : override?.startsWith("release:") ? `This tab is pinned to reader release ${override.slice(8)}.` : override === "remote" ? "This tab checks the reader channel on every page load." : runningReader();
+  const [state, detail] = !channel ? ["Off", "This book keeps the reader it was converted with; it doesn't get updates."] : override === "local" ? ["Off for this book", "You chose the book's own reader, so this page uses it."] : override?.startsWith("release:") ? ["On, pinned for this tab", `This tab is pinned to reader release ${override.slice(8)}.`] : override === "remote" ? ["On", `This tab checks for a new reader on every page load. ${runningReader()}`.trim()] : ["On", runningReader()];
+  status2.textContent = state;
+  const more = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = "Which reader this page uses";
+  const explanation = document.createElement("p");
+  explanation.id = "webbook-reader-updates-detail";
+  explanation.textContent = detail;
+  more.append(summary, explanation);
+  more.hidden = !detail;
   const restore = document.createElement("button");
   restore.type = "button";
   restore.id = "webbook-reader-updates-auto";
@@ -454,7 +464,7 @@ function initReaderUpdates() {
   heading.id = "webbook-reader-updates-heading";
   heading.tabIndex = -1;
   section.setAttribute("aria-labelledby", heading.id);
-  section.append(heading, status2, restore);
+  section.append(heading, status2, more, restore);
   const offline = panel.querySelector("#webbook-offline");
   if (offline) offline.after(section);
   else panel.append(section);
@@ -972,7 +982,7 @@ function initOfflineReading() {
   section.id = "webbook-offline";
   const library = document.createElement("a");
   library.href = new URL("src/offline-books.html", root);
-  library.textContent = "Offline books";
+  library.textContent = "View books saved for offline reading on this website";
   const heading = document.createElement("h3");
   heading.id = "webbook-offline-heading";
   heading.tabIndex = -1;
@@ -1012,8 +1022,8 @@ function initOfflineReading() {
   indicator.addEventListener("click", open);
   document.getElementById("webbook-top-toolbar")?.prepend(indicator);
   section.append(heading, library, status2, storage, progressLabel, progress, count, controls, confirmation);
-  const title = panel.querySelector("h2");
-  if (title) title.after(section);
+  const readingProgress = panel.querySelector("#webbook-progress");
+  if (readingProgress) readingProgress.after(section);
   else panel.prepend(section);
   let registration, snapshot2 = null, savedRecord = false, pending = false, busy = false, remoteBusy = false, controller2, prepared = null, persistent = null, operationVersion = 0;
   let serverReachable = null, probing = false;
@@ -1155,7 +1165,7 @@ function initOfflineReading() {
   async function estimate() {
     try {
       const result2 = await navigator.storage?.estimate?.();
-      storage.textContent = result2 && Number.isFinite(result2.quota) && Number.isFinite(result2.usage) ? `This website uses about ${bytesText(result2.usage || 0)}; up to ${bytesText(Math.max(0, result2.quota - result2.usage))} may be available.` : "";
+      storage.textContent = result2 && Number.isFinite(result2.quota) && Number.isFinite(result2.usage) ? `Storage this website uses on this device now: about ${bytesText(result2.usage || 0)}. About ${bytesText(Math.max(0, result2.quota - result2.usage))} more may be available.` : "";
       if (persistent === false) storage.textContent += " Your browser may remove saved books to free storage.";
     } catch {
       storage.textContent = "Available storage is unknown.";
@@ -1626,6 +1636,17 @@ function initPopoverCloseButtons() {
     closeButton.innerHTML = CLOSE_SVG;
     closeButton.addEventListener("click", () => popover.hidePopover?.());
     popover.prepend(closeButton);
+    const heading = document.getElementById(`${id}-hd`);
+    if (["webbook-settings", "webbook-info"].includes(id) && heading) {
+      const header = document.createElement("div");
+      header.className = "webbook-panel-header";
+      header.append(closeButton, heading);
+      popover.prepend(header);
+      heading.addEventListener("click", () => {
+        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        popover.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      });
+    }
   });
 }
 function focusInitialPopoverControl(popover, id) {
@@ -1823,6 +1844,81 @@ function buildAutoHideSetting() {
   row.append(label, toggle);
   appendSetting("text", row);
   return toggle;
+}
+
+// template/src/js/phone-toolbars.js
+var PHONE = "(max-width: 45rem)";
+var CHEVRON = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+function initPhoneToolbars() {
+  const toolbar = document.querySelector("#webbook-toolbar");
+  const topToolbar = document.querySelector("#webbook-top-toolbar");
+  const spineNav = document.querySelector("#webbook-spine-nav");
+  const audioControls = toolbar?.querySelector("#webbook-audio-controls");
+  if (!toolbar || !topToolbar || !spineNav || !window.matchMedia) return;
+  const panelButton = (bar, id) => bar.querySelector(`:scope > button[popovertarget="${id}"]`);
+  const toc2 = panelButton(toolbar, "webbook-toc-nav");
+  const about = panelButton(toolbar, "webbook-info");
+  const settings = panelButton(toolbar, "webbook-settings");
+  const whereAmI2 = topToolbar.querySelector(":scope > #webbook-where-am-i");
+  const goToPage = panelButton(topToolbar, "webbook-menu");
+  const inMore = [about, whereAmI2, goToPage].filter(Boolean);
+  const homes = [spineNav, toc2, about, settings, whereAmI2, goToPage].filter(Boolean).map((node) => ({ node, parent: node.parentNode, next: node.nextSibling }));
+  const more = document.createElement("div");
+  more.id = "webbook-more";
+  more.className = "webbook";
+  more.setAttribute("popover", "");
+  more.setAttribute("aria-label", "More");
+  const moreButton = document.createElement("button");
+  moreButton.type = "button";
+  moreButton.id = "webbook-more-button";
+  moreButton.title = "More";
+  moreButton.setAttribute("aria-label", "More");
+  moreButton.setAttribute("popovertarget", more.id);
+  moreButton.innerHTML = CHEVRON;
+  whereAmI2?.addEventListener("click", () => {
+    if (!more.matches(":popover-open")) return;
+    setTimeout(() => {
+      more.hidePopover();
+      moreButton.focus({ preventScroll: true });
+    }, 0);
+  });
+  for (const button2 of inMore) {
+    const panel = document.getElementById(button2.getAttribute("popovertarget") ?? "");
+    panel?.addEventListener("toggle", (event) => {
+      if (event.newState !== "closed" || !more.matches(":popover-open")) return;
+      more.hidePopover();
+      moreButton.focus({ preventScroll: true });
+    });
+  }
+  const phone = window.matchMedia(PHONE);
+  const arrange = () => {
+    if (phone.matches) {
+      topToolbar.prepend(...[toc2].filter(Boolean));
+      toc2?.classList.add("webbook-phone-toc");
+      topToolbar.append(...[settings, moreButton].filter(Boolean));
+      for (const button2 of inMore) {
+        const name = document.createElement("span");
+        name.className = "webbook-more-name";
+        name.textContent = button2.title || button2.getAttribute("aria-label") || "";
+        name.setAttribute("aria-hidden", "true");
+        button2.append(name);
+        more.append(button2);
+      }
+      document.body.append(more);
+      toolbar.insertBefore(spineNav, audioControls ?? toolbar.firstChild);
+    } else {
+      if (more.matches(":popover-open")) more.hidePopover();
+      toc2?.classList.remove("webbook-phone-toc");
+      more.querySelectorAll(".webbook-more-name").forEach((name) => name.remove());
+      for (const { node, parent, next } of [...homes].reverse()) {
+        parent.insertBefore(node, next?.parentNode === parent ? next : null);
+      }
+      moreButton.remove();
+      more.remove();
+    }
+  };
+  arrange();
+  phone.addEventListener?.("change", arrange);
 }
 
 // template/src/js/current-print-page.js
@@ -3517,6 +3613,7 @@ async function init() {
   initOfflineReading();
   initReaderUpdates();
   initWhereAmI();
+  initPhoneToolbars();
   initKeyboardShortcuts();
   initKeyboardShortcutEditorButton();
   initSearchOnDemand();
@@ -3527,7 +3624,7 @@ async function init() {
   initSkipLink();
   initReaderActionNotice();
   initInPlaceNavigation();
-  import("./chunk-4WOJ57JY.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
+  import("./chunk-J6AEULJT.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
 }
 function initSearchOnDemand() {
   const panel = document.getElementById("webbook-search");
