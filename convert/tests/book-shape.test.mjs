@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { shapeBookPage } from '../build/book-shape.js';
+import { addContentsNarration, shapeBookPage } from '../build/book-shape.js';
 const source = `<!doctype html><html lang="en" data-webbook-contract="0"><head><title>Book</title><link rel="stylesheet" href="src/css/style.css"></head><body>
 <a id="webbook-skip-link" href="#webbook-main">Skip to text</a><nav id="webbook-basic-nav"></nav><main id="webbook-main"><h1>Chapter</h1><p>Words</p></main>
 <nav id="webbook-spine-nav"><a rel="next" href="next.html">Next</a></nav><section id="webbook-toolbar"><audio src="audio.mp3"></audio></section>
@@ -27,7 +27,7 @@ test('plain book pages retain content, links, native audio and live regions; nav
     assert.equal(doc.querySelector('meta[name="webbook-page-file"]').content, 'chapter.html');
     assert.equal(doc.querySelector('#webbook-escape-status').getAttribute('role'), 'status');
     assert.deepEqual(Object.keys(result.navigation).sort(), ['about.html', 'pages.html', 'toc.html']);
-    for (const html of Object.values(result.navigation)) {
+    for (const html of [result.navigation['about.html'], result.navigation['pages.html']]) {
         const nav = new JSDOM(html).window.document;
         assert.equal(nav.querySelector('script'), null);
         assert.equal(nav.querySelector('button'), null);
@@ -102,4 +102,29 @@ test('print page links are named by the page label, which the template keeps in 
     const link = new JSDOM(result.navigation['pages.html']).window.document.querySelector('#webbook-page-list a');
     assert.equal(link.textContent, 'xii');
     assert.equal(link.getAttribute('href'), 'chapter.html#p12');
+});
+
+test('the Contents page is a reader page outside the reading order, narrated once the TOC audio exists', () => {
+    const result = shapeBookPage(source, { source: 'book.epub', identifier: 'book-id', converter: '1', page: 'chapter.html', bootstrap: '' });
+    const doc = new JSDOM(result.navigation['toc.html']).window.document;
+    assert.equal(doc.documentElement.getAttribute('data-webbook-shell'), '1');
+    assert(doc.documentElement.hasAttribute('data-webbook-navigation'));
+    assert(doc.querySelector('script[data-webbook-bootstrap]'));
+    assert.equal(doc.title, 'Contents — Book');
+    assert.equal(doc.querySelector('meta[name="webbook-page-file"]').content, 'toc.html');
+    assert.equal(doc.querySelector('meta[name="webbook-page-number"]'), null);
+    assert.equal(doc.querySelector('#webbook-spine-nav a'), null);
+    assert.deepEqual(Array.from(doc.querySelectorAll('#webbook-basic-nav a'), a => a.getAttribute('href')), ['pages.html', 'about.html']);
+    assert.equal(doc.querySelector('main h1').textContent, 'Contents');
+    assert.equal(doc.querySelector('main #webbook-contents-cover').getAttribute('href'), 'index.html');
+    assert.equal(doc.querySelector('#webbook-cover-link'), null);
+    assert.equal(doc.querySelector('main > ol > li').id, 'toc-chapter');
+    assert.equal(doc.querySelector('main [aria-current]'), null);
+    assert.equal(doc.querySelector('#webbook-toolbar').children.length, 0);
+
+    const narrated = new JSDOM(addContentsNarration(result.navigation['toc.html'], 'audio/toc.mp3', 'vtt/toc.vtt')).window.document;
+    const audio = narrated.querySelector('#webbook-toolbar audio');
+    assert.equal(audio.getAttribute('src'), 'audio/toc.mp3');
+    assert(audio.hasAttribute('controls'));
+    assert.equal(audio.querySelector('track[kind="metadata"][default]').getAttribute('src'), 'vtt/toc.vtt');
 });

@@ -277,14 +277,22 @@ page (plan 11). Each page gets:
 
 With the first page, the navigation pages are written too. These are `toc.html`, `about.html` (all
 the EPUB's metadata, credited to its source) and, if the book has a page list, `pages.html`.
-They're regular pages that work on their own, even from the file system. Their names are reserved,
+`about.html` and `pages.html` are regular pages that work on their own, even from the file system.
+`toc.html` is a reader page like the book's other pages (a reader can land on it by mistake), with
+the TOC's narration once that's made (section 9), but outside the reading order: no Previous or
+Next, no page number, never saved as the reading position. Their names are reserved,
 so a source chapter called `about.xhtml` becomes `about-content.html`, and its links are updated.
 
 ### 9. Book-wide files
 
-- **The audio map** ([`generateAudioMap`](../convert/src/audio-map.ts#L177)) has every narrated
+- **The audio map** ([`generateAudioMap`](../convert/src/audio-map.ts#L182)) has every narrated
   page's duration and cue starts, and where each chapter's narration begins. The reader uses it for
   the whole-book timeline, time left and resuming.
+- **The TOC's narration** ([`createTocNarration`](../convert/src/convert.ts#L252)) is one audio file,
+  `audio/toc`, with `vtt/toc.vtt`: each TOC item's spoken heading, cut from the book's narration, in
+  TOC order, with cues that point at the TOC's items. An item whose heading isn't narrated has no
+  cue. The audio map names both files. The report lists the narrated entries that are silent, and
+  those whose spoken heading differs from the TOC's wording.
 - **The search data** ([`generateSearchIndex`](../convert/src/create-search-index.ts#L146)) has
   every passage, with its page, heading and selector. Search runs in the browser, and splits words
   by language.

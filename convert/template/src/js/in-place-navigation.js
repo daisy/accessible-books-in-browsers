@@ -10,6 +10,7 @@ import { recordPageVisit } from './resume-position.js';
 import { resetPageEntry } from './page-entry.js';
 import { requestAutoplayForLink } from './autoplay.js';
 import { SPEECH_PAGE_MARKER, stopSpeechForNavigation } from './speech-player.js';
+import { isContentsPage } from './dom-utils.js';
 
 // Moving to another page of the book swaps that page's content into this one instead of loading
 // it: its text, title, spine links and narration go in, and the address bar shows its URL. The
@@ -193,6 +194,9 @@ function prefetchNextPage() {
 // Only a page of the same book, made for the same UI, with the same stylesheets: anything else is
 // loaded the usual way
 function canSwapIn(doc) {
+    // The Contents page is outside the reading order, with no book timeline: going to or from it
+    // loads the page, and it's never in the middle of narration that carries on to the next page
+    if (isContentsPage(doc) || isContentsPage()) return false;
     const root = doc.documentElement;
     if (root.dataset.webbookContract !== document.documentElement.dataset.webbookContract) return false;
     const bookId = d => d.querySelector('meta[name="webbook-book-id"]')?.content?.trim() || '';

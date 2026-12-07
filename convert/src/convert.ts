@@ -7,17 +7,18 @@ import * as logger from './logger/index.js';
 import { ImageAssetRegistry, copyImageAssets, copyUiAssets, writeServiceWorkerStub } from './assets.js';
 import { TemplateRenderer } from './template.js';
 import { createBookFavicon } from './favicon.js';
-import { shapeBookPage } from './book-shape.js';
+import { shapeBookPage, addContentsNarration } from './book-shape.js';
 import { buildSiteModel } from './model.js';
-import { createAudioForPage, getMediaSegments, runWithConcurrency, type MediaSegment } from './audio.js';
+import { createAudioForPage, createTocAudio, getMediaSegments, runWithConcurrency, type MediaSegment } from './audio.js';
 import os from 'os';
 import { openAudioCache } from './audio-cache.js';
 import { readAccessibilityInfo } from './accessibility-info.js';
-import { checkOutputPath, createOutputStaging, discardOutputStaging, finalizeOutput, outputPath } from './output.js';
+import { checkOutputPath, createOutputStaging, discardOutputStaging, finalizeOutput, outputPath, type OutputPaths } from './output.js';
 import { transformContent, type TransformedContent } from './content-transform.js';
 import { createSearchData, generateSearchIndex } from './create-search-index.js';
 import * as utils from './utils.js';
-import { generateAudioMap, type PageAudioMapSource } from './audio-map.js';
+import { generateAudioMap, tocHeadingClips, type PageAudioMapSource } from './audio-map.js';
+import { tocItems } from './template.js';
 import * as fileio from './file-io.js';
 import { ConversionReport, writeConversionReport, type ConversionReportData } from './conversion-report.js';
 import { rewriteRenamedFragment } from './markup-cleanup.js';
@@ -219,7 +220,14 @@ async function convert(input: string, output: string, template: string, options:
             if (page.index === 0) for (const [filename, content] of Object.entries(shaped.navigation)) await fs.writeFile(outputPath(outputPaths, filename), content);
         }
 
-        await generateAudioMap(site, pageAudioSources, outputPaths);
+        const tocAudio = await createTocNarration(site, pageAudioSources, mediaSegmentsByPage, outputPaths, report,
+            audioCache, options.smallAudio === true, cleanup);
+        await generateAudioMap(site, pageAudioSources, outputPaths,
+            tocAudio ? { audio: tocAudio.audioHref, vtt: tocAudio.vttHref } : null);
+        const contentsFile = outputPath(outputPaths, 'toc.html');
+        if (tocAudio && await fs.pathExists(contentsFile)) {
+            await fs.writeFile(contentsFile, addContentsNarration(await fs.readFile(contentsFile, 'utf8'), tocAudio.audioHref, tocAudio.vttHref));
+        }
         await generateSearchIndex(searchData, outputPaths);
         await copyImageAssets(imageRegistry, outputPaths);
         await addAudioReport(report, mediaSegmentsByPage, transformed, outputPaths, options.smallAudio === true, cleanup);
@@ -241,6 +249,50 @@ async function convert(input: string, output: string, template: string, options:
         await discardOutputStaging(outputPaths);
         throw err;
     }
+}
+
+// One audio file for the TOC: each item's spoken heading, cut from the book's own narration, so the
+// TOC can be heard without fetching every chapter's audio. Its cues point at the TOC's items.
+async function createTocNarration(
+    site: Awaited<ReturnType<typeof buildSiteModel>>,
+    sources: Map<string, PageAudioMapSource>,
+    segmentsByPage: Map<string, MediaSegment[]>,
+    outputPaths: OutputPaths,
+    report: ConversionReport,
+    cache: ReturnType<typeof openAudioCache>,
+    smallAudio: boolean,
+    cleanup: AudioCleanupSettings
+): Promise<Awaited<ReturnType<typeof createTocAudio>>> {
+    const clips = tocHeadingClips(site, sources);
+    const segments = clips.flatMap(clip => clip.cues.map(index => {
+        const { src, clipBegin, clipEnd } = segmentsByPage.get(clip.page)![index];
+        return { src, clipBegin, clipEnd, textSrc: `toc.html#${clip.itemId}` };
+    }));
+    const audio = await createTocAudio(segments, outputPaths, cache, smallAudio, cleanup);
+    if (!audio) return null;
+
+    const narratedPages = new Set(Array.from(sources).filter(([, source]) => source.audio).map(([page]) => page));
+    const withClip = new Set(clips.map(clip => clip.itemId));
+    const silent = tocItems(site.toc, site.coverHref)
+        .filter(({ entry, id }) => entry.href && narratedPages.has(utils.getWithoutFrag(entry.href)) && !withClip.has(id))
+        .map(({ entry }) => entry.title);
+    if (silent.length) {
+        report.warning('Contents narration', `${silent.length} narrated ${silent.length === 1 ? 'entry has' : 'entries have'} no spoken heading, so ${silent.length === 1 ? 'it is' : 'they are'} silent in the contents' narration: ${examples(silent)}.`);
+    }
+    const differing = clips.filter(clip => normalizedTitle(clip.title) !== normalizedTitle(clip.headingText))
+        .map(clip => `"${clip.title}" is heard as "${clip.headingText}"`);
+    if (differing.length) {
+        report.warning('Contents narration', `${differing.length} ${differing.length === 1 ? 'entry is' : 'entries are'} heard as ${differing.length === 1 ? 'its' : 'their'} spoken heading, which differs from the contents' wording: ${examples(differing)}.`);
+    }
+    return audio;
+}
+
+function normalizedTitle(text: string): string {
+    return text.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+}
+
+function examples(items: string[]): string {
+    return items.slice(0, 5).join('; ') + (items.length > 5 ? `; and ${items.length - 5} more` : '');
 }
 
 async function addAudioReport(

@@ -1,6 +1,6 @@
 import { requestAutoplayForLink, clearAutoplayRequest } from './autoplay.js';
 import { registerAction } from './reader-actions.js';
-import { pageAudio } from './dom-utils.js';
+import { isContentsPage, pageAudio } from './dom-utils.js';
 
 // Stepping past the first or last phrase of a page continues on the neighboring page, entering it
 // at its last or first phrase. The storage key predates phrase stepping and is kept so a page from
@@ -37,6 +37,13 @@ export function initPageActions() {
         registerAction({ id, label, group: 'Navigation', defaultKeys: [{ code, shift: true }],
             run: () => adjacentPageLink(delta)?.click(), isAvailable: () => Boolean(adjacentPageLink(delta)) });
     }
+    // The Contents page (toc.html), where the table of contents can be read and its narration heard.
+    // Alt+Shift+H: free in screen readers and browsers, like the panels' keys. A plain load, since
+    // that page never loads in place.
+    registerAction({ id: 'contents-page', label: 'Contents page', group: 'Navigation',
+        defaultKeys: [{ code: 'KeyH', alt: true, shift: true }],
+        run: () => { window.location.href = new URL('toc.html', window.location.href).href; },
+        isAvailable: () => !isContentsPage() });
 }
 
 export function stepAcrossPageBoundary(delta) {

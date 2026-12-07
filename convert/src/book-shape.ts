@@ -142,11 +142,14 @@ export function shapeBookPage(
         navdoc.querySelector('title')!.textContent = title + ' — ' + doc.querySelector('title')!.textContent;
         navigation[filename] = serializePage(navdoc, { withMain: true });
     };
+    // The Contents page is made from this page once it's shaped (below): a reader page, not a plain one
+    const contents = delivery.navigation === false ? null : {
+        title: doc.querySelector('title')!.textContent ?? '',
+        nodes: [doc.querySelector('#webbook-cover-link'), doc.querySelector('#webbook-toc-nav ol')]
+            .filter((node): node is Element => Boolean(node))
+            .map((node) => node.cloneNode(true) as Element),
+    };
     if (delivery.navigation !== false) {
-    makeNav('toc.html', 'Contents', [
-        doc.querySelector('#webbook-cover-link')!,
-        ...[...doc.querySelectorAll('#webbook-toc-nav ol:first-of-type')].slice(0, 1),
-    ]);
     makeNav('about.html', 'About', [
         ...doc.querySelectorAll(
             '#webbook-info #webbook-cover, #webbook-info .webbook-info-body > :not(h2):not(#webbook-progress)',
@@ -264,5 +267,51 @@ export function shapeBookPage(
     externalBootstrap.defer = true;
     externalBootstrap.setAttribute('data-webbook-bootstrap', '');
     doc.head.append(externalBootstrap);
+    if (contents) navigation['toc.html'] = contentsPage(doc, contents.title, contents.nodes);
     return { html: serializePage(doc), navigation };
+}
+
+// The Contents page is a reader page like the book's other pages, since a reader can land there by
+// mistake: the same controls, and narration where the book has it (addContentsNarration). But it
+// isn't in the reading order. It has no previous or next page, no page number or progress, and the
+// reader never saves it as the reading position (data-webbook-navigation).
+function contentsPage(shaped: Document, bookTitle: string, nodes: Element[]): string {
+    const page = shaped.cloneNode(true) as Document;
+    page.documentElement.setAttribute('data-webbook-navigation', '');
+    page.querySelectorAll(
+        'link[data-webbook-publisher-style], meta[name="webbook-page-number"], meta[name="webbook-page-count"], meta[name="webbook-page-label"]',
+    ).forEach((node) => node.remove());
+    page.querySelector('meta[name="webbook-page-file"]')!.setAttribute('content', 'toc.html');
+    page.querySelectorAll('#webbook-basic-nav a[rel], #webbook-basic-nav a[href^="toc.html"], #webbook-spine-nav a')
+        .forEach((node) => node.remove());
+    page.querySelector('#webbook-toolbar')!.replaceChildren();
+    const main = page.createElement('main');
+    main.id = 'webbook-main';
+    const heading = page.createElement('h1');
+    heading.textContent = 'Contents';
+    main.append(heading, ...nodes.map((node) => page.importNode(node, true)));
+    // The reader's Contents panel has the cover link under this id; on this page, the panel's copy keeps it
+    main.querySelector('#webbook-cover-link')?.setAttribute('id', 'webbook-contents-cover');
+    main.querySelectorAll('[aria-current]').forEach((node) => node.removeAttribute('aria-current'));
+    main.querySelectorAll('button, script, [popover]').forEach((node) => node.remove());
+    page.querySelector('main')!.replaceWith(main);
+    page.querySelector('title')!.textContent = 'Contents — ' + bookTitle;
+    return serializePage(page, { withMain: true });
+}
+
+// The TOC's narration (audio/toc and vtt/toc.vtt), once the converter has made it, in the Contents
+// page's toolbar as in any narrated page
+export function addContentsNarration(html: string, audioHref: string, vttHref: string): string {
+    const doc = new JSDOM(html).window.document;
+    const audio = doc.createElement('audio');
+    audio.setAttribute('preload', 'metadata');
+    audio.setAttribute('src', audioHref);
+    audio.setAttribute('controls', '');
+    const track = doc.createElement('track');
+    track.setAttribute('default', '');
+    track.setAttribute('kind', 'metadata');
+    track.setAttribute('src', vttHref);
+    audio.append(track);
+    doc.querySelector('#webbook-toolbar')!.replaceChildren(audio);
+    return serializePage(doc, { withMain: true });
 }

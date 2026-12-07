@@ -3,7 +3,7 @@ import { registerAction, announceReaderAction } from './reader-actions.js';
 import { highlightElm, clearNarrationHighlight } from './narration-position.js';
 import { showCaptionForCue, clearCaption } from './caption-mode.js';
 import { cancelSkipPreroll, canPlay } from './skippability.js';
-import { pageAudio } from './dom-utils.js';
+import { isContentsPage, pageAudio } from './dom-utils.js';
 import { keepSoundsForSeek } from './structure-sounds.js';
 import { showShortcutHint } from './keyboard-shortcuts.js';
 import { canReturnFromNote } from './notes-in-place.js';
@@ -126,7 +126,7 @@ function activateEscape() {
         hideEscape();
         clearNarrationHighlight();
         clearCaption();
-        announceReaderAction('End of book.');
+        announceReaderAction(isContentsPage() ? 'End of contents.' : 'End of book.');
         return;
     }
     // Following the next-page link keeps narration playing there if it's playing here (player.js)

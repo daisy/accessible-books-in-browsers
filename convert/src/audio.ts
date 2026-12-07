@@ -81,11 +81,41 @@ async function createAudioForPage(
         winston.warn(`No media segments found for ${page.sourcePath}`);
         return null;
     }
+    return createNarrationAudio(page.audioBaseName, mediaSegments, outputPaths, cache, selectors, smallAudio, cleanup);
+}
 
+// The TOC's narration: each item's spoken heading, cut from the book's narration, with cues that
+// point at the TOC's items. A page can't be named toc.html (the converter's navigation page is), so
+// audio/toc and vtt/toc are free.
+async function createTocAudio(
+    mediaSegments: MediaSegment[],
+    outputPaths: OutputPaths,
+    cache: AudioCache | null,
+    smallAudio: boolean,
+    cleanup: AudioCleanupSettings
+): Promise<PageAudioAssets | null> {
+    if (mediaSegments.length === 0) return null;
+    // Each cue is the item's own link, not its li, which holds the items below it as well
+    const selectors = new Map<string, NarrationSelector>(mediaSegments.map(segment => {
+        const id = utils.getFrag(segment.textSrc);
+        return [id, { type: 'FragmentSelector', value: id, refinedBy: { type: 'CssSelector', value: ':scope > a' } }];
+    }));
+    return createNarrationAudio('toc', mediaSegments, outputPaths, cache, selectors, smallAudio, cleanup);
+}
+
+async function createNarrationAudio(
+    baseName: string,
+    mediaSegments: MediaSegment[],
+    outputPaths: OutputPaths,
+    cache: AudioCache | null | undefined,
+    selectors: Map<string, NarrationSelector>,
+    smallAudio: boolean,
+    cleanup: AudioCleanupSettings
+): Promise<PageAudioAssets> {
     const sourceExt = path.extname(utils.getWithoutFrag(mediaSegments[0].src)) || '.mp3';
     const audioExt = smallAudio ? SMALL_AUDIO_ENCODING.extension : sourceExt;
-    const audioFilename = `${page.audioBaseName}${audioExt}`;
-    const vttFilename = `${page.audioBaseName}.vtt`;
+    const audioFilename = `${baseName}${audioExt}`;
+    const vttFilename = `${baseName}.vtt`;
     const audioOutPath = path.join(outputPaths.audioDir, audioFilename);
     const vttOutPath = path.join(outputPaths.vttDir, vttFilename);
     const encoding = smallAudio
@@ -428,6 +458,7 @@ function resolveSmilReference(smilPath: string, reference: string, pageSourcePat
 
 export {
     createAudioForPage,
+    createTocAudio,
     getMediaSegments,
     mergeAudioSegments,
     runWithConcurrency

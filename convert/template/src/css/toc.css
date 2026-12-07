@@ -18,9 +18,11 @@
     }
     & > ol {
         /* the panel's own padding is enough; more here plus each level's indent left long titles a
-           narrow column */
-        padding-inline: 0 .25rem;
-        margin: 0;
+           narrow column. A scrolling list clips what's outside it, the focus outline (3px, 2px out)
+           too, so it has room for that on both sides, taken back from the panel's padding so the
+           text stays where it was. */
+        padding-inline: .4rem .65rem;
+        margin: 0 -.4rem;
         overflow-y: auto;
         flex: 1;
     }

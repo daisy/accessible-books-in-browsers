@@ -24,3 +24,9 @@ export function isAnyPopoverOpen() {
 export function pageAudio() {
     return document.querySelector('#webbook-toolbar audio');
 }
+
+// The Contents page (toc.html): a reader page, but not in the book's reading order, so it's never
+// saved as the reading position, has no place on the book's timeline and never loads in place
+export function isContentsPage(doc = document) {
+    return doc.documentElement.hasAttribute('data-webbook-navigation');
+}

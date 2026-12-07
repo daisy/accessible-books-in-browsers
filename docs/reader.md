@@ -36,7 +36,8 @@ name.
 A converted page is plain HTML. It has the book's content in `#webbook-main`, a bar of real links
 (Contents, Go to page, About, Previous and Next), the browser's own audio player with the cue track,
 and the live regions the reader uses for announcements. The table of contents, page list and About
-are separate pages (`toc.html`, `pages.html` and `about.html`). Without script, that's the whole
+are separate pages (`toc.html`, `pages.html` and `about.html`); `toc.html` gets the reader like the
+book's other pages, outside the reading order. Without script, that's the whole
 book, and you can read and move around in it. See [How a book is converted](conversion.md#8-render-and-shape-each-page).
 
 [`index.html`](../convert/template/index.html) is still the template. The converter fills in the

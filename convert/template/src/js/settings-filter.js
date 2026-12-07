@@ -24,6 +24,8 @@ const KEYWORDS = {
     '#webbook-caption-mode-toggle': 'captions subtitles phrase large',
     '#webbook-skip-settings': 'skip exclude narration page numbers notes sidebars',
     '#webbook-structure-sounds': 'sounds earcons tones audio cues',
+    '#webbook-contents-autoplay-toggle': 'table of contents toc chapter autoplay start play automatically',
+    '#webbook-contents-speech-toggle': 'table of contents toc headings chapters narration speak hear',
     '#webbook-toolbar-auto-hide': 'toolbar hide show',
     '#webbook-resume-toggle': 'resume bookmark position remember',
     '#webbook-keyboard-shortcuts-toggle': 'keys keyboard shortcuts hotkeys',

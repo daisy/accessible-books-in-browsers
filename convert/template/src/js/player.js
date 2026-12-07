@@ -11,6 +11,7 @@ import { registerAction, announceReaderAction } from './reader-actions.js';
 import { handleNarratedPhrase, hidePhraseNotes } from './notes-in-place.js';
 import { initBookTimeline, hasBookTimeline, resetBookTimeline, updateBookTimeline, enhanceBookTimeline, showTimelineValue, stepFromAssistiveTechnology, seekBookTime, handleBookTimelineKeydown, announceTimeLeft, canAnnounceTimeLeft, formatTime } from './book-timeline.js';
 import { pageAudio } from './dom-utils.js';
+import { startsReadingFrom } from './contents-autoplay.js';
 import { watchNarrationLoading, watchTimingLoading, playAfterFailure } from './narration-loading.js';
 import { SPEECH_PAGE_MARKER, canStepSpeech, highlightCurrentSpeechPiece, initSpeechPlayer, isMacFirefox, isSpeechPiece, pauseSpeech, playSpeech, playSpeechAt, playSpeechFromHere, resetSpeechPage, setSpeechHash, speechAvailable, speechPlaying, startSpeechPage, stepSpeech } from './speech-player.js';
 
@@ -243,16 +244,26 @@ function initDocumentListeners() {
         let url;
         try { url = new URL(link.href, window.location.href); } catch { return; }
         if (url.origin !== window.location.origin) return;
+        const samePage = normalizeAutoplayUrl(url.href) === normalizeAutoplayUrl(window.location.href);
+        // A contents entry, when the reader asked for going to one to start reading
+        // (contents-autoplay.js): on this page, at once, while the click still counts as the
+        // reader's for the browser; on another, when it arrives
+        const startReading = startsReadingFrom(link);
         if (speechControls) {
-            if (url.hash && normalizeAutoplayUrl(url.href) === normalizeAutoplayUrl(window.location.href)) setSpeechHash(url.hash);
+            if (url.hash && samePage) setSpeechHash(url.hash);
+            if (startReading && samePage) playSpeech();
+            else if (startReading) requestAutoplayForLink(link);
             return;
         }
         if (!audio) return;
         const playing = !audio.paused && !audio.ended;
 
-        if (normalizeAutoplayUrl(url.href) === normalizeAutoplayUrl(window.location.href)) {
+        if (samePage) {
             // A link to the hash the URL already has fires no hashchange, so seek here as well
             if (url.hash) seekToHash(url.hash);
+            if (startReading && !playing) audio.play().catch(() => {});
+        } else if (startReading) {
+            requestAutoplayForLink(link);
         } else if (link.matches('#webbook-spine-nav a[rel=next]')) {
             if (playing) {
                 requestAutoplayForForwardSpineLink(link);

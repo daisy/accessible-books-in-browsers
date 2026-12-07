@@ -85,10 +85,31 @@ export function enhanceDocument(doc, data = shellData) {
     if (escape) doc.querySelector('#webbook-escape-container')?.prepend(escape);
     if (resume) doc.body.append(resume);
     if (data.toc) {
+        // The panel's copy has no item ids, which toc.html's own list has: they're kept as data, for
+        // the entries' spoken headings (contents-speech.js)
         const ol = data.toc.querySelector('main > ol');
-        if (ol) doc.querySelector('#webbook-toc-nav ol')?.replaceWith(doc.importNode(ol, true));
-        const cover = data.toc.querySelector('#webbook-cover-link');
-        if (cover) doc.querySelector('#webbook-cover-link')?.replaceWith(doc.importNode(cover, true));
+        if (ol) {
+            const list = doc.importNode(ol, true);
+            for (const item of list.querySelectorAll('li[id]')) {
+                item.dataset.webbookTocItem = item.id;
+                item.removeAttribute('id');
+            }
+            doc.querySelector('#webbook-toc-nav ol')?.replaceWith(list);
+        }
+        // The TOC's narration, when the book has it: toc.html's own audio and timing track
+        const tocAudio = data.toc.querySelector('#webbook-toolbar audio[src]');
+        const tocTrack = tocAudio?.querySelector('track[src]');
+        const nav = doc.querySelector('#webbook-toc-nav');
+        if (nav && tocAudio && tocTrack) {
+            nav.dataset.webbookContentsAudio = tocAudio.getAttribute('src');
+            nav.dataset.webbookContentsTrack = tocTrack.getAttribute('src');
+        }
+        const cover = data.toc.querySelector('main > #webbook-contents-cover');
+        if (cover) {
+            const link = doc.importNode(cover, true);
+            link.id = 'webbook-cover-link';
+            doc.querySelector('#webbook-toc-nav #webbook-cover-link')?.replaceWith(link);
+        }
         for (const a of doc.querySelectorAll('#webbook-toc-nav a[href]')) {
             a.removeAttribute('aria-current');
             if (
@@ -145,6 +166,8 @@ export function enhanceDocument(doc, data = shellData) {
     if (progress) {
         const number = Number(doc.querySelector('meta[name="webbook-page-number"]')?.content),
             count = Number(doc.querySelector('meta[name="webbook-page-count"]')?.content);
+        // The Contents page has no place in the book's order
+        progress.hidden = !(number > 0 && count > 0);
         progress.dataset.webbookPageNumber = number;
         progress.dataset.webbookPageCount = count;
         progress.querySelector('#webbook-current-page-label').textContent =

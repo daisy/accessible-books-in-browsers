@@ -200,6 +200,24 @@ function markNarratedEntries(doc: Document, nav: Element, narratedPages: Set<str
     nav.querySelector('ol')?.before(key);
 }
 
+function tocItemId(position: number[]): string {
+    return `toc-${position.join('-')}`;
+}
+
+// Every TOC entry the TOC shows, in order, with its item's id: the cover entry is left out and its
+// entries take its place, as renderTocEntries does
+export function tocItems(
+    entries: SiteModel['toc'],
+    coverHref: string | undefined,
+    position: number[] = []
+): Array<{ entry: SiteModel['toc'][number]; id: string }> {
+    return entries.flatMap((entry, index) => {
+        const itemPosition = [...position, index + 1];
+        const below = tocItems(entry.children, coverHref, itemPosition);
+        return entry.href === coverHref ? below : [{ entry, id: tocItemId(itemPosition) }, ...below];
+    });
+}
+
 function renderTocEntries(
     doc: Document,
     list: Element,
@@ -216,7 +234,7 @@ function renderTocEntries(
         }
 
         const li = doc.createElement('li');
-        li.id = `toc-${itemPosition.join('-')}`;
+        li.id = tocItemId(itemPosition);
 
         if (entry.href) {
             const link = doc.createElement('a');

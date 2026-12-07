@@ -1,5 +1,6 @@
 // Saved preferences must also be listed in settings-file.js (export, import and reset).
 import { positionAnchor } from './narration-position.js';
+import { isContentsPage } from './dom-utils.js';
 
 const RESUME_ENABLED_KEY = 'webbook-resume-enabled';
 const RESUME_BANNER_PENDING_KEY = 'webbook-resume-banner-pending';
@@ -22,7 +23,7 @@ function currentPageFilename() {
 // sibling; the hand-authored template fixture instead leaves it in the DOM without an
 // href. Checking for a present href covers both.
 function isEntryPage() {
-    return !document.querySelector('#webbook-previous-document[href]');
+    return !isContentsPage() && !document.querySelector('#webbook-previous-document[href]');
 }
 
 function readResumePosition(bookId) {
@@ -99,6 +100,7 @@ export function initResumePosition() {
 
 // The position saved for an earlier page doesn't apply to this one
 export function recordPageVisit() {
+    if (isContentsPage()) return;
     writeResumePosition(getBookId(), {
         page: currentPageFilename(),
         anchorId: undefined,
@@ -113,7 +115,7 @@ export function recordPageVisit() {
 export function recordResumePosition(elm, audio) {
     const bookId = getBookId();
     const anchor = positionAnchor(elm);
-    if (!bookId || !anchor?.id) return;
+    if (!bookId || !anchor?.id || isContentsPage()) return;
     writeResumePosition(bookId, {
         page: currentPageFilename(),
         anchorId: anchor.id,

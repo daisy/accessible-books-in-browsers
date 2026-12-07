@@ -48,6 +48,8 @@ export const SETTINGS_DEFINITIONS = Object.freeze({
     'webbook-note-references': oneOf('button', 'pause', 'follow'),
     'webbook-note-auto-return': boolean,
     'webbook-note-wait-sound': boolean,
+    'webbook-contents-speech': boolean,
+    'webbook-contents-autoplay': boolean,
     'webbook-resume-enabled': boolean,
     'webbook-keyboard-shortcuts': boolean,
     'webbook-keyboard-shortcut-map': shortcutMap,

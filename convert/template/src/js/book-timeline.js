@@ -1,6 +1,7 @@
 // Saved preferences must also be listed in settings-file.js (export, import and reset).
 import { cancelSkipPreroll } from './skippability.js';
 import { announceReaderAction } from './reader-actions.js';
+import { isContentsPage } from './dom-utils.js';
 
 // The narration slider as a timeline for the whole book, when the converter wrote audio-map.json:
 // book time, chapters in its label and spoken value, seeking across pages, and the time display
@@ -30,7 +31,7 @@ let audioMapRequested = false;
 function requestBookAudioMap() {
     const audio = document.querySelector('#webbook-toolbar audio');
     const narrated = Boolean(audio && (audio.getAttribute('src') || audio.querySelector('source[src]')));
-    if (audioMapRequested || !narrated) return;
+    if (audioMapRequested || !narrated || isContentsPage()) return;
     audioMapRequested = true;
     loadBookAudioMap();
 }

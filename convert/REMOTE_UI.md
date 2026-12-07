@@ -36,8 +36,8 @@ the book URL. Manifest/SRI hashes detect corruption, not compromise of the chann
 ## Book files and source records
 
 Content pages contain main text, real navigation links, previous/next links, native narration
-with cues, the permanent live regions, provenance, styles and bootstrap. `toc.html`, `about.html`
-and optional `pages.html` are ordinary standalone pages. They remain useful without JavaScript,
+with cues, the permanent live regions, provenance, styles and bootstrap. `toc.html` is one too,
+outside the reading order; `about.html` and optional `pages.html` are ordinary standalone pages. They remain useful without JavaScript,
 without popovers and from `file://`. The reader builds its chrome from its own UI shell and those
 navigation documents before initializing features. Failed navigation fetches keep ordinary
 links; books with no print-page list have no Go to page control. Navigation filenames are

@@ -3,7 +3,8 @@ import { JSDOM } from 'jsdom';
 import type { PageAudioAssets } from './audio.js';
 import type { OutputPaths } from './output.js';
 import { outputPath } from './output.js';
-import type { SiteModel } from './model.js';
+import { collapseWhitespace, type SiteModel } from './model.js';
+import { tocItems } from './template.js';
 import * as utils from './utils.js';
 import { resolveNarrationSelector } from './structure-ids.js';
 
@@ -22,11 +23,11 @@ export type AudioMapChapter = {
     time: number;
 };
 
-// Where a TOC entry's heading is spoken, in book time, so the TOC can play just the heading
-export type AudioMapTocEntry = {
-    href: string;
-    time: number;
-    end: number;
+// Where the TOC's narration is: one file of each entry's spoken heading, in TOC order, whose cues
+// point at the TOC's items (toc-1-2 and so on)
+export type AudioMapTocNarration = {
+    audio: string;
+    vtt: string;
 };
 
 export type AudioMap = {
@@ -34,7 +35,7 @@ export type AudioMap = {
     duration: number;
     pages: AudioMapPage[];
     chapters: AudioMapChapter[];
-    toc: AudioMapTocEntry[];
+    tocNarration?: AudioMapTocNarration;
 };
 
 type MapCue = { id: string; selector?: import('./structure-ids.js').NarrationSelector; start: number };
@@ -44,7 +45,11 @@ export type PageAudioMapSource = {
     bodyHtml: string;
 };
 
-function createAudioMap(site: SiteModel, sources: Map<string, PageAudioMapSource>): AudioMap | null {
+function createAudioMap(
+    site: SiteModel,
+    sources: Map<string, PageAudioMapSource>,
+    tocNarration?: AudioMapTocNarration | null
+): AudioMap | null {
     let elapsed = 0;
     const pages = site.pages.map(page => {
         const audio = sources.get(page.outputFilename)?.audio;
@@ -78,64 +83,64 @@ function createAudioMap(site: SiteModel, sources: Map<string, PageAudioMapSource
         lastTime = time;
     }
 
-    return { version: 1, duration: elapsed, pages, chapters, toc: tocNarration(site.toc, pageByHref, sources) };
+    return { version: 1, duration: elapsed, pages, chapters, ...(tocNarration ? { tocNarration } : {}) };
 }
 
-// Every TOC entry, at every level, whose heading has narration
-function tocNarration(
-    toc: SiteModel['toc'],
-    pageByHref: Map<string, AudioMapPage>,
+// A TOC item's spoken heading: which of its page's cues speak it, and the heading's text
+export type TocHeadingClip = {
+    itemId: string;
+    title: string;
+    page: string;
+    cues: number[];
+    headingText: string;
+};
+
+// Every TOC item, at every level, whose heading is spoken. An item whose heading has no narration
+// of its own gets none: its first phrase after the heading would be the chapter's text, not its title.
+function tocHeadingClips(
+    site: Pick<SiteModel, 'toc' | 'coverHref'>,
     sources: Map<string, PageAudioMapSource>
-): AudioMapTocEntry[] {
+): TocHeadingClip[] {
     const parsed = new Map<string, { doc: Document; cueElements: Array<Element | null> }>();
-    const entries: AudioMapTocEntry[] = [];
-    const visit = (entry: SiteModel['toc'][number]) => {
-        const pageHref = entry.href ? utils.getWithoutFrag(entry.href) : '';
-        const page = pageByHref.get(pageHref);
-        const audio = sources.get(pageHref)?.audio;
-        if (entry.href && page && page.duration > 0 && audio?.cues.length) {
-            let pageDoc = parsed.get(pageHref);
-            if (!pageDoc) {
-                const doc = new JSDOM(`<body>${sources.get(pageHref)!.bodyHtml}</body>`).window.document;
-                pageDoc = { doc, cueElements: audio.cues.map(cue => cueElement(doc, cue)) };
-                parsed.set(pageHref, pageDoc);
-            }
-            const span = headingNarration(pageDoc.doc, utils.getFrag(entry.href), audio.cues, pageDoc.cueElements, page.duration);
-            if (span) entries.push({ href: entry.href, time: page.start + span.start, end: page.start + span.end });
+    const clips: TocHeadingClip[] = [];
+    for (const { entry, id } of tocItems(site.toc, site.coverHref)) {
+        if (!entry.href) continue;
+        const pageHref = utils.getWithoutFrag(entry.href);
+        const source = sources.get(pageHref);
+        if (!source?.audio?.cues.length) continue;
+        let pageDoc = parsed.get(pageHref);
+        if (!pageDoc) {
+            const doc = new JSDOM(`<body>${source.bodyHtml}</body>`).window.document;
+            pageDoc = { doc, cueElements: source.audio.cues.map(cue => cueElement(doc, cue)) };
+            parsed.set(pageHref, pageDoc);
         }
-        entry.children.forEach(visit);
-    };
-    toc.forEach(visit);
-    return entries;
+        const spoken = spokenHeading(pageDoc.doc, utils.getFrag(entry.href), pageDoc.cueElements);
+        if (spoken) clips.push({ itemId: id, title: entry.title, page: pageHref, ...spoken });
+    }
+    return clips;
 }
 
 function cueElement(doc: Document, cue: MapCue): Element | null {
     return cue.selector ? resolveNarrationSelector(doc, cue.selector) : doc.getElementById(cue.id);
 }
 
-// The cues that speak the heading at a TOC target (the target itself, or the first heading in it),
-// as page times from the first one's start to the next cue's. Without narration in a heading, the
-// first phrase at or after the target.
-function headingNarration(
+// The heading at a TOC target (the target, the heading it's in, or the first heading in it) and the cues that speak
+// it: phrases inside it, or one phrase that is the heading and nothing more (a header element holding
+// just the heading, say). A phrase that holds the heading and more of the text isn't the heading.
+function spokenHeading(
     doc: Document,
     fragment: string,
-    cues: MapCue[],
-    cueElements: Array<Element | null>,
-    pageDuration: number
-): { start: number; end: number } | null {
+    cueElements: Array<Element | null>
+): { cues: number[]; headingText: string } | null {
     const target = fragment ? doc.getElementById(fragment) : doc.body;
     if (!target) return null;
     const headings = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
-    const heading = target.matches(headings) ? target : target.querySelector(headings);
-    const endOf = (index: number) => cues[index + 1]?.start ?? pageDuration;
-    if (heading) {
-        const inHeading = cueElements.flatMap((elm, index) =>
-            elm && (heading.contains(elm) || elm.contains(heading)) ? [index] : []);
-        if (inHeading.length) return { start: cues[inHeading[0]].start, end: endOf(inHeading[inHeading.length - 1]) };
-    }
-    const first = cueElements.findIndex(elm => elm && (elm === target || target.contains(elm)
-        || Boolean(target.compareDocumentPosition(elm) & target.DOCUMENT_POSITION_FOLLOWING)));
-    return first >= 0 ? { start: cues[first].start, end: endOf(first) } : null;
+    const heading = target.closest(headings) ?? target.querySelector(headings);
+    if (!heading) return null;
+    const headingText = collapseWhitespace(heading.textContent ?? '');
+    const cues = cueElements.flatMap((elm, index) => elm && (heading.contains(elm)
+        || elm.contains(heading) && collapseWhitespace(elm.textContent ?? '') === headingText) ? [index] : []);
+    return cues.length ? { cues, headingText } : null;
 }
 
 // The chapters are the TOC's top level, unless it holds fewer than two narrated entries (a book whose
@@ -177,10 +182,11 @@ function cueOffsetForFragment(
 async function generateAudioMap(
     site: SiteModel,
     sources: Map<string, PageAudioMapSource>,
-    outputPaths: OutputPaths
+    outputPaths: OutputPaths,
+    tocNarration?: AudioMapTocNarration | null
 ): Promise<void> {
-    const audioMap = createAudioMap(site, sources);
+    const audioMap = createAudioMap(site, sources, tocNarration);
     if (audioMap) await fs.writeJson(outputPath(outputPaths, 'audio-map.json'), audioMap, { spaces: 2 });
 }
 
-export { createAudioMap, cueOffsetForFragment, generateAudioMap };
+export { createAudioMap, cueOffsetForFragment, generateAudioMap, tocHeadingClips };

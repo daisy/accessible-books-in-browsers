@@ -5,6 +5,7 @@ import { announceReaderAction } from './reader-actions.js';
 import { canPlay } from './skippability.js';
 import { collectSpeechPieces, speechPageLanguage } from './speech-text.js';
 import { playSpeechStructureSounds } from './structure-sounds.js';
+import { isContentsPage } from './dom-utils.js';
 
 export const SPEECH_PAGE_MARKER = 'meta[name="webbook-narration"][content="none"]';
 
@@ -407,6 +408,6 @@ function finishPage() {
         requestAutoplayForForwardSpineLink(next);
         next.click();
     } else {
-        announceReaderAction('End of book.');
+        announceReaderAction(isContentsPage() ? 'End of contents.' : 'End of book.');
     }
 }

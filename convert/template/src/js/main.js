@@ -20,6 +20,8 @@ import { initPageActions } from './page-entry.js';
 import { initKeyboardShortcuts, initKeyboardShortcutEditorButton } from './keyboard-shortcuts.js';
 import { initTocActions, initTocTree } from './toc-tree.js';
 import { initCurrentPrintPage } from './current-print-page.js';
+import { initContentsSpeech } from './contents-speech.js';
+import { initContentsAutoplay } from './contents-autoplay.js';
 import { initNotesInPlace } from './notes-in-place.js';
 import { initAgentTools } from './agent-tools.js';
 import { initBrowserBookmarks } from './browser-bookmarks.js';
@@ -56,6 +58,8 @@ export async function init() {
     initPopoverActions();
     initTocActions();
     initCurrentPrintPage();
+    initContentsSpeech();
+    initContentsAutoplay();
     initNotesInPlace();
     initCopyContent();
     initImageViewer();
