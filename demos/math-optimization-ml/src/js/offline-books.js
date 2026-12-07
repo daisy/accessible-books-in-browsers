@@ -112,6 +112,7 @@ var init_resume_position = __esm({
   "template/src/js/resume-position.js"() {
     "use strict";
     init_narration_position();
+    init_dom_utils();
   }
 });
 
@@ -222,6 +223,16 @@ var init_book_timeline = __esm({
     "use strict";
     init_skippability();
     init_reader_actions();
+    init_dom_utils();
+  }
+});
+
+// template/src/js/contents-autoplay.js
+var init_contents_autoplay = __esm({
+  "template/src/js/contents-autoplay.js"() {
+    "use strict";
+    init_settings_sections();
+    init_dom_utils();
   }
 });
 
@@ -251,6 +262,7 @@ var init_speech_player = __esm({
     init_skippability();
     init_speech_text();
     init_structure_sounds();
+    init_dom_utils();
   }
 });
 
@@ -271,6 +283,7 @@ var init_player = __esm({
     init_notes_in_place();
     init_book_timeline();
     init_dom_utils();
+    init_contents_autoplay();
     init_narration_loading();
     init_speech_player();
   }
@@ -292,6 +305,7 @@ var init_in_place_navigation = __esm({
     init_page_entry();
     init_autoplay();
     init_speech_player();
+    init_dom_utils();
   }
 });
 
@@ -873,6 +887,8 @@ var SETTINGS_DEFINITIONS = Object.freeze({
   "webbook-note-references": oneOf("button", "pause", "follow"),
   "webbook-note-auto-return": boolean,
   "webbook-note-wait-sound": boolean,
+  "webbook-contents-speech": boolean,
+  "webbook-contents-autoplay": boolean,
   "webbook-resume-enabled": boolean,
   "webbook-keyboard-shortcuts": boolean,
   "webbook-keyboard-shortcut-map": shortcutMap,

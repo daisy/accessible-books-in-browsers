@@ -4,7 +4,7 @@ READER UPDATES: this book will receive reader updates from the beta channel at h
 
 Source: CurrentSituationEPUB; identifier: 8472da2e-c54d-4809-9627-5d24869f988b; converter: 1.0.0. Keep the source EPUB for future reconversion.
 
-Changes: 104. Warnings for review: 41. Optional checks: Ace not requested, axe not requested.
+Changes: 104. Warnings for review: 42. Optional checks: Ace not requested, axe not requested.
 
 ## Options used
 
@@ -324,7 +324,7 @@ Loudness range before cleanup: 0.8 LU.
 - package-3-18.html: 2
 - package-3-19.html: 3
 
-## Warnings (41)
+## Warnings (42)
 
 ### Data tables without headers (11)
 
@@ -357,6 +357,10 @@ Loudness range before cleanup: 0.8 LU.
 ### Link text (5)
 
 - package-3-23.html: 5 findings — “https://Sdg.IIsd.Org/Sdgs/” does not describe its destination.; “https://sdg.IIsd.org/sdgs/” does not describe its destination.; “https://www.globaldisabilityrightsnow.org/infographics/link-between-sustainab…” does not describe its destination.; and 2 more
+
+### Contents narration (1)
+
+- 1 finding — 13 entries are heard as their spoken heading, which differs from the contents' wording: "3." is heard as "3. Good Health And Well-Being: Ensure Healthy Lives And Promote Well-Being For All At All Ages"; "4." is heard as "4. Quality Education: Ensure Inclusive And Equitable Quality Education And Promote Lifelong Learning Opportunities For All"; "5." is heard as "5. Gender Equality: Achieve Gender Equality And Empower All Women And Girls"; "3." is heard as "3. Good Health And Well-Being: Current situation of SRHR Persons with Disabilities in Bangladesh"; "3." is heard as "3. Good Health And Well-Being: Current Situation Of SRHR Persons With Disabilities In Bangladesh"; and 8 more.
 
 ## Optional checks
 

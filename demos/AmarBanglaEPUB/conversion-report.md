@@ -4,7 +4,7 @@ READER UPDATES: this book will receive reader updates from the beta channel at h
 
 Source: AmarBanglaEPUB; identifier: 7239a599-3299-4bb1-a727-47464bdaf383; converter: 1.0.0. Keep the source EPUB for future reconversion.
 
-Changes: 6193. Warnings for review: 98. Optional checks: Ace not requested, axe not requested.
+Changes: 6193. Warnings for review: 100. Optional checks: Ace not requested, axe not requested.
 
 ## Options used
 
@@ -438,7 +438,7 @@ Loudness range before cleanup: 4.0 LU.
 - package-37.html: 6
 - package-38.html: 5
 
-## Warnings (98)
+## Warnings (100)
 
 ### Element language (2)
 
@@ -489,6 +489,10 @@ Loudness range before cleanup: 4.0 LU.
 - package-34.html: 1 finding — Table has no headers and appears to be used for layout.
 - package-36.html: 2 findings — Table has no headers and appears to be used for layout.; Table has no headers and appears to be used for layout.
 - package-37.html: 1 finding — Table has no headers and appears to be used for layout.
+
+### Contents narration (2)
+
+- 2 findings — 1 narrated entry has no spoken heading, so it is silent in the contents' narration: অনুশীলনী.; 1 entry is heard as its spoken heading, which differs from the contents' wording: "সোনার বাংলা, আমি তোমায় ভালোবাসি।।" is heard as "সোনার বাংলা, আমি তোমায় ভালোবাসি। ।".
 
 ### Decorative images (1)
 

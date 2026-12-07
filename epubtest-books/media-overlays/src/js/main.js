@@ -11,6 +11,7 @@ import {
   getActions,
   initAppearance,
   initCaptionMode,
+  initContentsAutoplay,
   initEscapability,
   initInPlaceNavigation,
   initKeyboardShortcutEditorButton,
@@ -50,7 +51,7 @@ import {
   syncPositionUrl,
   viewportLength,
   writeSetting
-} from "./chunk-LPILGM6U.js";
+} from "./chunk-WDAI2MUP.js";
 import {
   cacheCueElements,
   cueForElement,
@@ -143,6 +144,8 @@ var SETTINGS_DEFINITIONS = Object.freeze({
   "webbook-note-references": oneOf("button", "pause", "follow"),
   "webbook-note-auto-return": boolean,
   "webbook-note-wait-sound": boolean,
+  "webbook-contents-speech": boolean,
+  "webbook-contents-autoplay": boolean,
   "webbook-resume-enabled": boolean,
   "webbook-keyboard-shortcuts": boolean,
   "webbook-keyboard-shortcut-map": shortcutMap,
@@ -1782,10 +1785,10 @@ function initToolbarAutoHide() {
     observer3.observe(topToolbar);
   }
   const toggle = buildAutoHideSetting();
-  const setAutoHide = (enabled2) => {
-    autoHide = enabled2;
-    writeSetting(AUTO_HIDE_KEY, enabled2 ? "" : "false");
-    if (toggle) toggle.checked = enabled2;
+  const setAutoHide = (enabled3) => {
+    autoHide = enabled3;
+    writeSetting(AUTO_HIDE_KEY, enabled3 ? "" : "false");
+    if (toggle) toggle.checked = enabled3;
     showToolbar();
   };
   toggle?.addEventListener("change", () => setAutoHide(toggle.checked));
@@ -1917,8 +1920,166 @@ function currentPrintPageLabel() {
   return currentLabel;
 }
 
+// template/src/js/contents-speech.js
+var STORAGE_KEY = "webbook-contents-speech";
+var TOGGLE_ID = "webbook-contents-speech-toggle";
+var source = null;
+var clips = null;
+var loadingClips = null;
+var clipAudio = null;
+var clipEnd = 0;
+var frame = 0;
+function enabled() {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== "false";
+  } catch {
+    return true;
+  }
+}
+function initContentsSpeech() {
+  const nav = document.querySelector("#webbook-toc-nav");
+  const audio = nav?.dataset.webbookContentsAudio;
+  const track = nav?.dataset.webbookContentsTrack;
+  addSetting(Boolean(audio && track));
+  if (!audio || !track) return;
+  source = { audio: new URL(audio, window.location.href).href, track: new URL(track, window.location.href).href };
+  nav.addEventListener("toggle", (event) => {
+    if (event.newState === "open") prepare();
+    else stopClip();
+  });
+  if (document.querySelector('main li[id^="toc-"]')) prepare();
+  document.addEventListener("focusin", (event) => {
+    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    const item = link?.parentElement?.matches("li") ? link.parentElement : null;
+    const id = item && (item.closest("#webbook-toc-nav") ? item.dataset.webbookTocItem : item.closest("main") ? item.id : "");
+    if (!id) {
+      stopClip();
+      return;
+    }
+    if (!link.matches(":focus-visible")) return;
+    playClip(id);
+  });
+  document.addEventListener("play", (event) => {
+    if (event.target !== clipAudio) stopClip();
+  }, true);
+  document.addEventListener("webbook:pagechange", stopClip);
+  window.addEventListener("pagehide", stopClip);
+}
+function addSetting(available) {
+  const row = document.createElement("div");
+  const label = document.createElement("label");
+  label.htmlFor = TOGGLE_ID;
+  label.textContent = "Speak contents entries";
+  const toggle = document.createElement("input");
+  toggle.type = "checkbox";
+  toggle.id = TOGGLE_ID;
+  toggle.checked = enabled();
+  toggle.addEventListener("change", () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, String(toggle.checked));
+    } catch {
+    }
+    if (!toggle.checked) stopClip();
+  });
+  row.append(label, toggle);
+  row.hidden = !available;
+  appendSetting("narration", row);
+  registerAction({
+    id: "toggle-contents-speech",
+    label: "Speak contents entries on or off",
+    group: "Narration",
+    defaultKeys: [{ code: "KeyK", alt: true, shift: true }],
+    isAvailable: () => available,
+    run: () => {
+      toggle.click();
+      announceReaderAction(`Speak contents entries ${toggle.checked ? "on" : "off"}.`);
+    }
+  });
+}
+function prepare() {
+  if (!source) return;
+  if (!clipAudio) {
+    clipAudio = new Audio();
+    clipAudio.preload = "auto";
+    clipAudio.src = source.audio;
+  }
+  loadClips().catch(() => {
+  });
+}
+function loadClips() {
+  loadingClips ??= fetch(source.track, { credentials: "same-origin" }).then((response) => {
+    if (!response.ok) throw new Error(`${response.status} ${source.track}`);
+    return response.text();
+  }).then((text) => {
+    clips = parseClips(text);
+    return clips;
+  });
+  loadingClips.catch(() => {
+    loadingClips = null;
+  });
+  return loadingClips;
+}
+function parseClips(vtt) {
+  const time = (value) => value.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+  const spans = /* @__PURE__ */ new Map();
+  const lines = vtt.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const times = lines[i].match(/^\s*([\d:.]+)\s+-->\s+([\d:.]+)/);
+    if (!times) continue;
+    let id = "";
+    try {
+      id = JSON.parse(lines[i + 1] ?? "")?.selector?.value ?? "";
+    } catch {
+      continue;
+    }
+    if (!id) continue;
+    const start = time(times[1]), end = time(times[2]);
+    const span = spans.get(id);
+    if (span) span.end = Math.max(span.end, end);
+    else spans.set(id, { start, end });
+  }
+  return spans;
+}
+function narrationPlaying() {
+  const audio = pageAudio();
+  return Boolean(audio && !audio.paused && !audio.ended) || speechPlaying();
+}
+function playClip(id) {
+  stopClip();
+  if (!enabled() || !source || narrationPlaying()) return;
+  prepare();
+  const clip = clips?.get(id);
+  if (!clip) return;
+  let rate = 100;
+  try {
+    rate = Number(localStorage.getItem("webbook-rate")) || 100;
+  } catch {
+  }
+  clipAudio.playbackRate = Math.max(50, Math.min(200, rate)) / 100;
+  clipAudio.currentTime = clip.start;
+  clipEnd = clip.end;
+  clipAudio.play().then(watchEnd).catch(() => {
+  });
+}
+function watchEnd() {
+  cancelAnimationFrame(frame);
+  const check = () => {
+    if (!clipAudio || clipAudio.paused) return;
+    if (clipAudio.currentTime >= clipEnd) {
+      clipAudio.pause();
+      return;
+    }
+    frame = requestAnimationFrame(check);
+  };
+  frame = requestAnimationFrame(check);
+}
+function stopClip() {
+  cancelAnimationFrame(frame);
+  if (clipAudio && !clipAudio.paused) clipAudio.pause();
+}
+
 // template/src/js/agent-tools.js
-var STORAGE_KEY = "webbook-agent-tools";
+var STORAGE_KEY2 = "webbook-agent-tools";
 var controller = null;
 var settingToggle = null;
 var objectSchema = (properties) => ({ type: "object", properties, additionalProperties: false });
@@ -1928,9 +2089,9 @@ var error = (message) => ({ error: true, message });
 function modelContext() {
   return document.modelContext || navigator.modelContext || null;
 }
-function enabled() {
+function enabled2() {
   try {
-    return localStorage.getItem(STORAGE_KEY) !== "false";
+    return localStorage.getItem(STORAGE_KEY2) !== "false";
   } catch {
     return true;
   }
@@ -2177,7 +2338,7 @@ function definitions() {
 }
 async function registerTools() {
   const context = modelContext();
-  if (!context?.registerTool || !enabled() || controller) return;
+  if (!context?.registerTool || !enabled2() || controller) return;
   controller = new AbortController();
   try {
     await Promise.all(definitions().map((tool) => context.registerTool(tool, { signal: controller.signal })));
@@ -2202,10 +2363,10 @@ function createSetting() {
   settingToggle = document.createElement("input");
   settingToggle.type = "checkbox";
   settingToggle.id = "webbook-agent-tools-toggle";
-  settingToggle.checked = enabled();
+  settingToggle.checked = enabled2();
   settingToggle.addEventListener("change", () => {
     try {
-      localStorage.setItem(STORAGE_KEY, String(settingToggle.checked));
+      localStorage.setItem(STORAGE_KEY2, String(settingToggle.checked));
     } catch {
     }
     if (settingToggle.checked) registerTools();
@@ -2460,8 +2621,8 @@ function mathMLForConversion(math) {
   return mathMLSource(clone);
 }
 function readyMathText(math, format = copyMathFormat(), convert = converter) {
-  const source = () => ({ text: mathMLSource(math), format: "MathML" });
-  if (format === "mathml") return source();
+  const source2 = () => ({ text: mathMLSource(math), format: "MathML" });
+  if (format === "mathml") return source2();
   const annotation = Array.from(math.querySelectorAll("annotation")).find((element) => element.getAttribute("encoding")?.toLowerCase() === "application/x-tex" && element.textContent.trim());
   const supplied = annotation?.textContent.trim() || math.getAttribute("alttext")?.trim();
   if (supplied) return { text: supplied, format: "LaTeX" };
@@ -2471,7 +2632,7 @@ function readyMathText(math, format = copyMathFormat(), convert = converter) {
     if (typeof text === "string" && text.trim()) return { text: text.trim(), format: "LaTeX" };
   } catch {
   }
-  return source();
+  return source2();
 }
 async function mathPlainText(math, format = copyMathFormat(), convert) {
   const ready = readyMathText(math, format, convert);
@@ -2678,17 +2839,17 @@ function copyButton(label, run) {
   return button2;
 }
 function updateCopyScroll() {
-  for (const source of document.querySelectorAll("main .webbook-copy-source, main .webbook-copy-code pre")) {
-    if (!source.clientWidth) continue;
-    const scrolls = source.scrollWidth > source.clientWidth + 1;
-    if (scrolls && source.tabIndex < 0) {
-      source.dataset.webbookCopyScroll = source.getAttribute("tabindex") ?? "";
-      source.tabIndex = 0;
-    } else if (!scrolls && source.hasAttribute("data-webbook-copy-scroll")) {
-      const previous = source.dataset.webbookCopyScroll;
-      if (previous) source.setAttribute("tabindex", previous);
-      else source.removeAttribute("tabindex");
-      delete source.dataset.webbookCopyScroll;
+  for (const source2 of document.querySelectorAll("main .webbook-copy-source, main .webbook-copy-code pre")) {
+    if (!source2.clientWidth) continue;
+    const scrolls = source2.scrollWidth > source2.clientWidth + 1;
+    if (scrolls && source2.tabIndex < 0) {
+      source2.dataset.webbookCopyScroll = source2.getAttribute("tabindex") ?? "";
+      source2.tabIndex = 0;
+    } else if (!scrolls && source2.hasAttribute("data-webbook-copy-scroll")) {
+      const previous = source2.dataset.webbookCopyScroll;
+      if (previous) source2.setAttribute("tabindex", previous);
+      else source2.removeAttribute("tabindex");
+      delete source2.dataset.webbookCopyScroll;
     }
   }
 }
@@ -2711,12 +2872,12 @@ function enhanceCopyContent() {
     unit.className = "webbook-copy-unit";
     unit.setAttribute("data-webbook-reader", "");
     unit.dataset.webbookCopyUnit = "";
-    const source = document.createElement("span");
-    source.className = "webbook-copy-source";
-    source.setAttribute("data-webbook-reader", "");
+    const source2 = document.createElement("span");
+    source2.className = "webbook-copy-source";
+    source2.setAttribute("data-webbook-reader", "");
     math.before(unit);
-    source.append(math);
-    unit.append(source, copyButton(label, () => copyEquation({ math, count: 1 })));
+    source2.append(math);
+    unit.append(source2, copyButton(label, () => copyEquation({ math, count: 1 })));
   }
   for (const pre of main.querySelectorAll("pre")) {
     if (pre.closest("[data-webbook-copy-unit]")) continue;
@@ -2744,7 +2905,7 @@ function initCopyContent() {
   const refresh3 = () => {
     enhanceCopyContent();
     observer3?.disconnect();
-    document.querySelectorAll("main .webbook-copy-source, main .webbook-copy-code pre").forEach((source) => observer3?.observe(source));
+    document.querySelectorAll("main .webbook-copy-source, main .webbook-copy-code pre").forEach((source2) => observer3?.observe(source2));
   };
   refresh3();
   document.addEventListener("webbook:pagechange", refresh3);
@@ -2759,7 +2920,7 @@ var MIN_SIZE = 48;
 var LEVELS = [1, 1.5, 2, 3, 4];
 var BUTTON_CLASS = "webbook-image-enlarge";
 var dialog = null;
-var frame = null;
+var frame2 = null;
 var viewImage = null;
 var status = null;
 var zoomOutButton = null;
@@ -2823,12 +2984,12 @@ function buildViewer() {
   dialog.id = "webbook-image-viewer";
   dialog.className = "webbook";
   dialog.dataset.webbookReader = "";
-  frame = document.createElement("div");
-  frame.className = "webbook-image-viewer-frame";
-  frame.tabIndex = 0;
-  frame.setAttribute("role", "region");
+  frame2 = document.createElement("div");
+  frame2.className = "webbook-image-viewer-frame";
+  frame2.tabIndex = 0;
+  frame2.setAttribute("role", "region");
   viewImage = document.createElement("img");
-  frame.append(viewImage);
+  frame2.append(viewImage);
   const controls = document.createElement("div");
   controls.className = "webbook-image-viewer-controls";
   const button2 = (label, text, run) => {
@@ -2850,7 +3011,7 @@ function buildViewer() {
   close.removeAttribute("aria-label");
   close.removeAttribute("title");
   controls.append(zoomOutButton, fitButton, zoomInButton, status, close);
-  dialog.append(frame, controls);
+  dialog.append(frame2, controls);
   document.body.append(dialog);
   dialog.addEventListener("close", () => {
     viewImage.removeAttribute("src");
@@ -2863,25 +3024,25 @@ function buildViewer() {
 function fit() {
   const natural = { width: viewImage.naturalWidth, height: viewImage.naturalHeight };
   const ratio = natural.width && natural.height ? natural.width / natural.height : viewImage.dataset.ratio ? Number(viewImage.dataset.ratio) : 1;
-  const box = { width: frame.clientWidth, height: frame.clientHeight };
+  const box = { width: frame2.clientWidth, height: frame2.clientHeight };
   fitSize = box.width / box.height > ratio ? { width: box.height * ratio, height: box.height } : { width: box.width, height: box.width / ratio };
   applyLevel(false);
 }
 function applyLevel(announce = true) {
   const zoom = LEVELS[level];
-  const centerX = (frame.scrollLeft + frame.clientWidth / 2) / Math.max(1, frame.scrollWidth);
-  const centerY = (frame.scrollTop + frame.clientHeight / 2) / Math.max(1, frame.scrollHeight);
+  const centerX = (frame2.scrollLeft + frame2.clientWidth / 2) / Math.max(1, frame2.scrollWidth);
+  const centerY = (frame2.scrollTop + frame2.clientHeight / 2) / Math.max(1, frame2.scrollHeight);
   viewImage.style.width = `${Math.floor(fitSize.width * zoom)}px`;
   viewImage.style.height = `${Math.floor(fitSize.height * zoom)}px`;
-  frame.scrollLeft = centerX * frame.scrollWidth - frame.clientWidth / 2;
-  frame.scrollTop = centerY * frame.scrollHeight - frame.clientHeight / 2;
+  frame2.scrollLeft = centerX * frame2.scrollWidth - frame2.clientWidth / 2;
+  frame2.scrollTop = centerY * frame2.scrollHeight - frame2.clientHeight / 2;
   const focused = document.activeElement;
   zoomOutButton.disabled = level === 0;
   zoomInButton.disabled = level === LEVELS.length - 1;
-  if (focused?.disabled) frame.focus();
+  if (focused?.disabled) frame2.focus();
   const text = level === 0 ? "Fitted to screen" : `${Math.round(zoom * 100)}%`;
   if (announce) status.textContent = text;
-  frame.setAttribute("aria-label", `${viewImage.alt || "Image"}, ${text.toLowerCase()}`);
+  frame2.setAttribute("aria-label", `${viewImage.alt || "Image"}, ${text.toLowerCase()}`);
 }
 function setLevel(next) {
   if (!dialog?.open) return;
@@ -2903,29 +3064,29 @@ function openViewer(img) {
   dialog.showModal();
   const ready = () => {
     fit();
-    frame.focus();
+    frame2.focus();
   };
   if (viewImage.complete) ready();
   else viewImage.addEventListener("load", ready, { once: true });
 }
 function initDragging() {
   let drag = null;
-  frame.addEventListener("pointerdown", (e) => {
+  frame2.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse" || e.button !== 0) return;
-    drag = { x: e.clientX, y: e.clientY, left: frame.scrollLeft, top: frame.scrollTop };
-    frame.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY, left: frame2.scrollLeft, top: frame2.scrollTop };
+    frame2.setPointerCapture(e.pointerId);
     e.preventDefault();
   });
-  frame.addEventListener("pointermove", (e) => {
+  frame2.addEventListener("pointermove", (e) => {
     if (!drag) return;
-    frame.scrollLeft = drag.left - (e.clientX - drag.x);
-    frame.scrollTop = drag.top - (e.clientY - drag.y);
+    frame2.scrollLeft = drag.left - (e.clientX - drag.x);
+    frame2.scrollTop = drag.top - (e.clientY - drag.y);
   });
   const end = () => {
     drag = null;
   };
-  frame.addEventListener("pointerup", end);
-  frame.addEventListener("pointercancel", end);
+  frame2.addEventListener("pointerup", end);
+  frame2.addEventListener("pointercancel", end);
 }
 function imageViewerOpen() {
   return Boolean(dialog?.open);
@@ -3346,6 +3507,8 @@ async function init() {
   initPopoverActions();
   initTocActions();
   initCurrentPrintPage();
+  initContentsSpeech();
+  initContentsAutoplay();
   initNotesInPlace();
   initCopyContent();
   initImageViewer();
@@ -3364,7 +3527,7 @@ async function init() {
   initSkipLink();
   initReaderActionNotice();
   initInPlaceNavigation();
-  import("./chunk-NY3DFEE6.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
+  import("./chunk-4WOJ57JY.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
 }
 function initSearchOnDemand() {
   const panel = document.getElementById("webbook-search");

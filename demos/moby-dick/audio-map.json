@@ -869,16 +869,8 @@
       "time": 860.5
     }
   ],
-  "toc": [
-    {
-      "href": "chapter_001.html",
-      "time": 0,
-      "end": 4.768
-    },
-    {
-      "href": "chapter_002.html",
-      "time": 860.5,
-      "end": 864
-    }
-  ]
+  "tocNarration": {
+    "audio": "audio/toc.mp3",
+    "vtt": "vtt/toc.vtt"
+  }
 }

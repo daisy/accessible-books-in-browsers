@@ -4,7 +4,7 @@ READER UPDATES: this book will receive reader updates from the beta channel at h
 
 Source: media-overlays.epub; identifier: com.github.epub-testsuite.epub30-test-0320; converter: 1.0.0. Keep the source EPUB for future reconversion.
 
-Changes: 20. Warnings for review: 1. Optional checks: Ace not requested, axe not requested.
+Changes: 20. Warnings for review: 2. Optional checks: Ace not requested, axe not requested.
 
 ## Options used
 
@@ -89,11 +89,15 @@ Loudness range before cleanup: 0.2 LU.
 - navigation_tests.html: 1
 - more_navigation_tests.html: 1
 
-## Warnings (1)
+## Warnings (2)
 
 ### Link text (1)
 
 - index.html: 1 finding — “www.epubtest.org” does not describe its destination.
+
+### Contents narration (1)
+
+- 1 finding — 13 entries are heard as their spoken heading, which differs from the contents' wording: "Media Overlays Playback" is heard as "[FUNDAMENTAL] MOA-BASIC-010 Media Overlays Playback"; "Pause and resume from the same position, without closing the book" is heard as "[FUNDAMENTAL] MOA-BASIC-020 Pause and resume from the same position, without closing the book"; "Resume playback from last position on opening a book" is heard as "[FUNDAMENTAL] MOA-BASIC-030 Resume playback from last position on opening a book"; "Section Navigation - Previous/Next Phrase" is heard as "[FUNDAMENTAL] MOA-NAV-010 Previous/Next Phrase"; "Navigate to previous section" is heard as "[FUNDAMENTAL] MOA-NAV-020 Navigate to previous section"; and 8 more.
 
 ## Optional checks
 
