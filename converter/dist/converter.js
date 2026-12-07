@@ -28667,6 +28667,16 @@ function markNarratedEntries(doc, nav, narratedPages) {
   key.innerHTML = `${NARRATED_ICON} Narrated`;
   nav.querySelector("ol")?.before(key);
 }
+function tocItemId(position) {
+  return `toc-${position.join("-")}`;
+}
+function tocItems(entries, coverHref, position = []) {
+  return entries.flatMap((entry, index) => {
+    const itemPosition = [...position, index + 1];
+    const below = tocItems(entry.children, coverHref, itemPosition);
+    return entry.href === coverHref ? below : [{ entry, id: tocItemId(itemPosition) }, ...below];
+  });
+}
 function renderTocEntries(doc, list, entries, currentPage, coverHref, position) {
   entries.forEach((entry, index) => {
     const itemPosition = [...position, index + 1];
@@ -28675,7 +28685,7 @@ function renderTocEntries(doc, list, entries, currentPage, coverHref, position) 
       return;
     }
     const li = doc.createElement("li");
-    li.id = `toc-${itemPosition.join("-")}`;
+    li.id = tocItemId(itemPosition);
     if (entry.href) {
       const link = doc.createElement("a");
       link.href = entry.href;
@@ -29126,11 +29136,11 @@ function shapeBookPage(html, delivery) {
     navdoc.querySelector("title").textContent = title + " \u2014 " + doc.querySelector("title").textContent;
     navigation2[filename] = serializePage(navdoc, { withMain: true });
   };
+  const contents = delivery.navigation === false ? null : {
+    title: doc.querySelector("title").textContent ?? "",
+    nodes: [doc.querySelector("#webbook-cover-link"), doc.querySelector("#webbook-toc-nav ol")].filter((node) => Boolean(node)).map((node) => node.cloneNode(true))
+  };
   if (delivery.navigation !== false) {
-    makeNav("toc.html", "Contents", [
-      doc.querySelector("#webbook-cover-link"),
-      ...[...doc.querySelectorAll("#webbook-toc-nav ol:first-of-type")].slice(0, 1)
-    ]);
     makeNav("about.html", "About", [
       ...doc.querySelectorAll("#webbook-info #webbook-cover, #webbook-info .webbook-info-body > :not(h2):not(#webbook-progress)")
     ]);
@@ -29227,7 +29237,42 @@ function shapeBookPage(html, delivery) {
   externalBootstrap.defer = true;
   externalBootstrap.setAttribute("data-webbook-bootstrap", "");
   doc.head.append(externalBootstrap);
+  if (contents)
+    navigation2["toc.html"] = contentsPage(doc, contents.title, contents.nodes);
   return { html: serializePage(doc), navigation: navigation2 };
+}
+function contentsPage(shaped, bookTitle, nodes) {
+  const page = shaped.cloneNode(true);
+  page.documentElement.setAttribute("data-webbook-navigation", "");
+  page.querySelectorAll('link[data-webbook-publisher-style], meta[name="webbook-page-number"], meta[name="webbook-page-count"], meta[name="webbook-page-label"]').forEach((node) => node.remove());
+  page.querySelector('meta[name="webbook-page-file"]').setAttribute("content", "toc.html");
+  page.querySelectorAll('#webbook-basic-nav a[rel], #webbook-basic-nav a[href^="toc.html"], #webbook-spine-nav a').forEach((node) => node.remove());
+  page.querySelector("#webbook-toolbar").replaceChildren();
+  const main = page.createElement("main");
+  main.id = "webbook-main";
+  const heading = page.createElement("h1");
+  heading.textContent = "Contents";
+  main.append(heading, ...nodes.map((node) => page.importNode(node, true)));
+  main.querySelector("#webbook-cover-link")?.setAttribute("id", "webbook-contents-cover");
+  main.querySelectorAll("[aria-current]").forEach((node) => node.removeAttribute("aria-current"));
+  main.querySelectorAll("button, script, [popover]").forEach((node) => node.remove());
+  page.querySelector("main").replaceWith(main);
+  page.querySelector("title").textContent = "Contents \u2014 " + bookTitle;
+  return serializePage(page, { withMain: true });
+}
+function addContentsNarration(html, audioHref, vttHref) {
+  const doc = new JSDOM(html).window.document;
+  const audio = doc.createElement("audio");
+  audio.setAttribute("preload", "metadata");
+  audio.setAttribute("src", audioHref);
+  audio.setAttribute("controls", "");
+  const track = doc.createElement("track");
+  track.setAttribute("default", "");
+  track.setAttribute("kind", "metadata");
+  track.setAttribute("src", vttHref);
+  audio.append(track);
+  doc.querySelector("#webbook-toolbar").replaceChildren(audio);
+  return serializePage(doc, { withMain: true });
 }
 
 // ../convert/build/audio.js
@@ -29481,10 +29526,22 @@ async function createAudioForPage(page, outputPaths, suppliedMediaSegments, cach
     winston_default.warn(`No media segments found for ${page.sourcePath}`);
     return null;
   }
+  return createNarrationAudio(page.audioBaseName, mediaSegments, outputPaths, cache, selectors, smallAudio, cleanup);
+}
+async function createTocAudio(mediaSegments, outputPaths, cache, smallAudio, cleanup) {
+  if (mediaSegments.length === 0)
+    return null;
+  const selectors = new Map(mediaSegments.map((segment) => {
+    const id = getFrag(segment.textSrc);
+    return [id, { type: "FragmentSelector", value: id, refinedBy: { type: "CssSelector", value: ":scope > a" } }];
+  }));
+  return createNarrationAudio("toc", mediaSegments, outputPaths, cache, selectors, smallAudio, cleanup);
+}
+async function createNarrationAudio(baseName, mediaSegments, outputPaths, cache, selectors, smallAudio, cleanup) {
   const sourceExt = import_path14.default.extname(getWithoutFrag(mediaSegments[0].src)) || ".mp3";
   const audioExt = smallAudio ? SMALL_AUDIO_ENCODING.extension : sourceExt;
-  const audioFilename = `${page.audioBaseName}${audioExt}`;
-  const vttFilename = `${page.audioBaseName}.vtt`;
+  const audioFilename = `${baseName}${audioExt}`;
+  const vttFilename = `${baseName}.vtt`;
   const audioOutPath = import_path14.default.join(outputPaths.audioDir, audioFilename);
   const vttOutPath = import_path14.default.join(outputPaths.vttDir, vttFilename);
   const encoding = smallAudio ? SMALL_AUDIO_ENCODING : await encodingSettingsForSegments(mediaSegments, audioExt);
@@ -31248,7 +31305,7 @@ function resolveContentHref(sourcePath, href) {
 // ../convert/build/audio-map.js
 init_globals();
 init_fs();
-function createAudioMap(site, sources) {
+function createAudioMap(site, sources, tocNarration) {
   let elapsed = 0;
   const pages = site.pages.map((page) => {
     const audio = sources.get(page.outputFilename)?.audio;
@@ -31282,48 +31339,44 @@ function createAudioMap(site, sources) {
     chapters.push({ title: entry.title, href: entry.href, time });
     lastTime = time;
   }
-  return { version: 1, duration: elapsed, pages, chapters, toc: tocNarration(site.toc, pageByHref, sources) };
+  return { version: 1, duration: elapsed, pages, chapters, ...tocNarration ? { tocNarration } : {} };
 }
-function tocNarration(toc, pageByHref, sources) {
+function tocHeadingClips(site, sources) {
   const parsed = /* @__PURE__ */ new Map();
-  const entries = [];
-  const visit = (entry) => {
-    const pageHref = entry.href ? getWithoutFrag(entry.href) : "";
-    const page = pageByHref.get(pageHref);
-    const audio = sources.get(pageHref)?.audio;
-    if (entry.href && page && page.duration > 0 && audio?.cues.length) {
-      let pageDoc = parsed.get(pageHref);
-      if (!pageDoc) {
-        const doc = new JSDOM(`<body>${sources.get(pageHref).bodyHtml}</body>`).window.document;
-        pageDoc = { doc, cueElements: audio.cues.map((cue) => cueElement(doc, cue)) };
-        parsed.set(pageHref, pageDoc);
-      }
-      const span = headingNarration(pageDoc.doc, getFrag(entry.href), audio.cues, pageDoc.cueElements, page.duration);
-      if (span)
-        entries.push({ href: entry.href, time: page.start + span.start, end: page.start + span.end });
+  const clips = [];
+  for (const { entry, id } of tocItems(site.toc, site.coverHref)) {
+    if (!entry.href)
+      continue;
+    const pageHref = getWithoutFrag(entry.href);
+    const source = sources.get(pageHref);
+    if (!source?.audio?.cues.length)
+      continue;
+    let pageDoc = parsed.get(pageHref);
+    if (!pageDoc) {
+      const doc = new JSDOM(`<body>${source.bodyHtml}</body>`).window.document;
+      pageDoc = { doc, cueElements: source.audio.cues.map((cue) => cueElement(doc, cue)) };
+      parsed.set(pageHref, pageDoc);
     }
-    entry.children.forEach(visit);
-  };
-  toc.forEach(visit);
-  return entries;
+    const spoken = spokenHeading(pageDoc.doc, getFrag(entry.href), pageDoc.cueElements);
+    if (spoken)
+      clips.push({ itemId: id, title: entry.title, page: pageHref, ...spoken });
+  }
+  return clips;
 }
 function cueElement(doc, cue) {
   return cue.selector ? resolveNarrationSelector(doc, cue.selector) : doc.getElementById(cue.id);
 }
-function headingNarration(doc, fragment, cues, cueElements, pageDuration) {
+function spokenHeading(doc, fragment, cueElements) {
   const target = fragment ? doc.getElementById(fragment) : doc.body;
   if (!target)
     return null;
   const headings = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
-  const heading = target.matches(headings) ? target : target.querySelector(headings);
-  const endOf = (index) => cues[index + 1]?.start ?? pageDuration;
-  if (heading) {
-    const inHeading = cueElements.flatMap((elm, index) => elm && (heading.contains(elm) || elm.contains(heading)) ? [index] : []);
-    if (inHeading.length)
-      return { start: cues[inHeading[0]].start, end: endOf(inHeading[inHeading.length - 1]) };
-  }
-  const first = cueElements.findIndex((elm) => elm && (elm === target || target.contains(elm) || Boolean(target.compareDocumentPosition(elm) & target.DOCUMENT_POSITION_FOLLOWING)));
-  return first >= 0 ? { start: cues[first].start, end: endOf(first) } : null;
+  const heading = target.closest(headings) ?? target.querySelector(headings);
+  if (!heading)
+    return null;
+  const headingText = collapseWhitespace(heading.textContent ?? "");
+  const cues = cueElements.flatMap((elm, index) => elm && (heading.contains(elm) || elm.contains(heading) && collapseWhitespace(elm.textContent ?? "") === headingText) ? [index] : []);
+  return cues.length ? { cues, headingText } : null;
 }
 function chapterLevel(toc, pageByHref) {
   const narrated = (entry) => Boolean(entry.href && (pageByHref.get(getWithoutFrag(entry.href))?.duration ?? 0) > 0);
@@ -31349,8 +31402,8 @@ function cueOffsetForFragment(bodyHtml, fragment, cues) {
   }
   return 0;
 }
-async function generateAudioMap(site, sources, outputPaths) {
-  const audioMap = createAudioMap(site, sources);
+async function generateAudioMap(site, sources, outputPaths, tocNarration) {
+  const audioMap = createAudioMap(site, sources, tocNarration);
   if (audioMap)
     await fs_default.writeJson(outputPath(outputPaths, "audio-map.json"), audioMap, { spaces: 2 });
 }
@@ -31524,9 +31577,9 @@ function reportMarkdown(data) {
       byPage.set(page, [...byPage.get(page) ?? [], warning]);
     }
     for (const [page, pageWarnings] of byPage) {
-      const examples = pageWarnings.slice(0, 3).map((warning) => warning.message);
-      const more = pageWarnings.length > examples.length ? `; and ${pageWarnings.length - examples.length} more` : "";
-      lines.push(`- ${page ? `${page}: ` : ""}${pageWarnings.length} finding${pageWarnings.length === 1 ? "" : "s"} \u2014 ${examples.join("; ")}${more}`);
+      const examples2 = pageWarnings.slice(0, 3).map((warning) => warning.message);
+      const more = pageWarnings.length > examples2.length ? `; and ${pageWarnings.length - examples2.length} more` : "";
+      lines.push(`- ${page ? `${page}: ` : ""}${pageWarnings.length} finding${pageWarnings.length === 1 ? "" : "s"} \u2014 ${examples2.join("; ")}${more}`);
     }
     lines.push("");
   }
@@ -31819,7 +31872,12 @@ async function convert(input, output2, template, options = {}) {
         for (const [filename, content] of Object.entries(shaped.navigation))
           await fs_default.writeFile(outputPath(outputPaths, filename), content);
     }
-    await generateAudioMap(site, pageAudioSources, outputPaths);
+    const tocAudio = await createTocNarration(site, pageAudioSources, mediaSegmentsByPage, outputPaths, report, audioCache, options.smallAudio === true, cleanup);
+    await generateAudioMap(site, pageAudioSources, outputPaths, tocAudio ? { audio: tocAudio.audioHref, vtt: tocAudio.vttHref } : null);
+    const contentsFile = outputPath(outputPaths, "toc.html");
+    if (tocAudio && await fs_default.pathExists(contentsFile)) {
+      await fs_default.writeFile(contentsFile, addContentsNarration(await fs_default.readFile(contentsFile, "utf8"), tocAudio.audioHref, tocAudio.vttHref));
+    }
     await generateSearchIndex(searchData, outputPaths);
     await copyImageAssets(imageRegistry, outputPaths);
     await addAudioReport(report, mediaSegmentsByPage, transformed, outputPaths, options.smallAudio === true, cleanup);
@@ -31838,6 +31896,33 @@ async function convert(input, output2, template, options = {}) {
     await discardOutputStaging(outputPaths);
     throw err2;
   }
+}
+async function createTocNarration(site, sources, segmentsByPage, outputPaths, report, cache, smallAudio, cleanup) {
+  const clips = tocHeadingClips(site, sources);
+  const segments = clips.flatMap((clip) => clip.cues.map((index) => {
+    const { src, clipBegin, clipEnd } = segmentsByPage.get(clip.page)[index];
+    return { src, clipBegin, clipEnd, textSrc: `toc.html#${clip.itemId}` };
+  }));
+  const audio = await createTocAudio(segments, outputPaths, cache, smallAudio, cleanup);
+  if (!audio)
+    return null;
+  const narratedPages = new Set(Array.from(sources).filter(([, source]) => source.audio).map(([page]) => page));
+  const withClip = new Set(clips.map((clip) => clip.itemId));
+  const silent = tocItems(site.toc, site.coverHref).filter(({ entry, id }) => entry.href && narratedPages.has(getWithoutFrag(entry.href)) && !withClip.has(id)).map(({ entry }) => entry.title);
+  if (silent.length) {
+    report.warning("Contents narration", `${silent.length} narrated ${silent.length === 1 ? "entry has" : "entries have"} no spoken heading, so ${silent.length === 1 ? "it is" : "they are"} silent in the contents' narration: ${examples(silent)}.`);
+  }
+  const differing = clips.filter((clip) => normalizedTitle(clip.title) !== normalizedTitle(clip.headingText)).map((clip) => `"${clip.title}" is heard as "${clip.headingText}"`);
+  if (differing.length) {
+    report.warning("Contents narration", `${differing.length} ${differing.length === 1 ? "entry is" : "entries are"} heard as ${differing.length === 1 ? "its" : "their"} spoken heading, which differs from the contents' wording: ${examples(differing)}.`);
+  }
+  return audio;
+}
+function normalizedTitle(text2) {
+  return text2.replace(/\s+/g, " ").trim().toLocaleLowerCase();
+}
+function examples(items) {
+  return items.slice(0, 5).join("; ") + (items.length > 5 ? `; and ${items.length - 5} more` : "");
 }
 async function addAudioReport(report, segmentsByPage, transformed, paths, smallAudio, cleanup) {
   const sources = /* @__PURE__ */ new Set();
