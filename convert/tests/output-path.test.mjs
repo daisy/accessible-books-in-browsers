@@ -44,3 +44,14 @@ test('a finished book replaces the earlier one, and nothing is left beside it',a
   assert.deepEqual((await fs.readdir(dir)).sort(),['book','web']);
  }finally{await fs.rm(dir,{recursive:true,force:true});}
 });
+
+test('the output may not be an existing file or the root of a drive, which stay untouched',async()=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'webbook-output-file-'));
+ try{
+  const source=await book(dir),file=path.join(dir,'notes.txt');
+  await fs.writeFile(file,'keep me');
+  assert.throws(()=>convert(source,file),error=>/is a file, not a folder/.test(error.stderr+error.stdout));
+  assert.equal(await fs.readFile(file,'utf8'),'keep me');
+  assert.throws(()=>convert(source,path.parse(dir).root),error=>/root of a drive/.test(error.stderr+error.stdout));
+ }finally{await fs.rm(dir,{recursive:true,force:true});}
+});

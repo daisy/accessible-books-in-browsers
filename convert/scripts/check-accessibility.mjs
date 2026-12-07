@@ -115,7 +115,7 @@ async function checkWithoutJavaScript(chrome, url, where) {
     await chrome.send('Network.enable');
     await chrome.send('Network.setBlockedURLs', { urls: ['*/src/js/*'] });
     try {
-        await chrome.navigate(url);
+        await chrome.navigate(url, { reader: false });
         await chrome.evaluate(`document.documentElement.classList.remove('webbook-dark', 'webbook-light', 'webbook-js', 'webbook-caption-mode')`);
         const out = [{ where: `${where} (no JavaScript)`, violations: await runAxe(chrome, 'document') }];
         if (await chrome.evaluate(`(() => { const toc = document.getElementById('webbook-toc-nav'); if (!toc?.showPopover) return false; toc.showPopover(); return true; })()`)) {
@@ -191,12 +191,27 @@ async function launchChrome(width) {
             if (r.exceptionDetails) throw new Error(`${r.exceptionDetails.text} ${r.exceptionDetails.exception?.description ?? ''}`);
             return r.result?.value;
         },
-        async navigate(url) {
+        // With the reader, the book's own (?webbook-ui=local: this repository's, not whatever
+        // release the update service has, and no network), until it has built its controls and
+        // panels: a slow update service left About missing after a set wait, and its check was
+        // skipped. Without it (the plain layout's check blocks the reader), only the load.
+        async navigate(url, { reader = true } = {}) {
+            const target = new URL(url);
+            if (reader) target.searchParams.set('webbook-ui', 'local');
             const loaded = browser.once('Page.loadEventFired', sessionId);
-            await send('Page.navigate', { url });
+            await send('Page.navigate', { url: target.href });
             await loaded;
-            // Let the reader's modules finish setting up the page
-            await new Promise(r => setTimeout(r, 700));
+            if (!reader) return;
+            // A page without the reader (about.html, pages.html) is ready once loaded
+            const state = `!document.documentElement.hasAttribute('data-webbook-shell') || document.documentElement.hasAttribute('data-webbook-ready') ? 'ready' : document.documentElement.dataset.webbookUi === 'baseline' ? 'baseline' : ''`;
+            const deadline = Date.now() + 20000;
+            for (let now = await this.evaluate(state); now !== 'ready'; now = await this.evaluate(state)) {
+                if (now === 'baseline') throw new Error(`The reader didn't start on ${url}: the page fell back to the plain layout.`);
+                if (Date.now() > deadline) throw new Error(`The reader didn't finish starting on ${url} within 20 s.`);
+                await new Promise(r => setTimeout(r, 100));
+            }
+            // Its last asynchronous touches (search on demand, media session) after init
+            await new Promise(r => setTimeout(r, 200));
         },
         close() {
             browser.close();

@@ -83,6 +83,8 @@ export async function init() {
     initReaderActionNotice();
     // Last, so its click handler runs after the others have seen the click
     initInPlaceNavigation();
+    // The reader has built its controls and panels: checks wait for this, not for a set time
+    document.documentElement.setAttribute('data-webbook-ready', '');
 
     import('./media-session.js')
         .then(({ initMediaSessionControls }) => initMediaSessionControls())

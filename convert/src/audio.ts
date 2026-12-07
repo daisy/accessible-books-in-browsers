@@ -436,14 +436,22 @@ async function runWithConcurrency<T>(
 ): Promise<void> {
     const workerCount = Math.min(concurrency, items.length);
     let nextIndex = 0;
+    // After the first failure no new job starts, and the failure is reported only once the jobs
+    // already running have ended: the caller then cleans up files they may still be using
+    let failure: { error: unknown } | null = null;
 
     await Promise.all(Array.from({ length: workerCount }, async() => {
-        while (nextIndex < items.length) {
+        while (!failure && nextIndex < items.length) {
             const currentIndex = nextIndex;
             nextIndex += 1;
-            await task(items[currentIndex], currentIndex);
+            try {
+                await task(items[currentIndex], currentIndex);
+            } catch (error) {
+                failure ??= { error };
+            }
         }
     }));
+    if (failure) throw (failure as { error: unknown }).error;
 }
 
 function resolveSmilReference(smilPath: string, reference: string, pageSourcePath: string): string {

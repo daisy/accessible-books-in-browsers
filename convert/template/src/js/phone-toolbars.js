@@ -22,6 +22,9 @@ export function initPhoneToolbars() {
     const whereAmI = topToolbar.querySelector(':scope > #webbook-where-am-i');
     const goToPage = panelButton(topToolbar, 'webbook-menu');
     const inMore = [about, whereAmI, goToPage].filter(Boolean);
+    // Fixed names on screen: Go to page's own label changes to the current print page
+    // (current-print-page.js), which the list shows after the name
+    const names = new Map([[about, 'About this publication'], [whereAmI, 'Where am I?'], [goToPage, 'Go to page']]);
     // Where each one is on a wide screen, put back in reverse order so every next sibling is there
     const homes = [spineNav, toc, about, settings, whereAmI, goToPage].filter(Boolean)
         .map(node => ({ node, parent: node.parentNode, next: node.nextSibling }));
@@ -68,7 +71,7 @@ export function initPhoneToolbars() {
                 // Named on screen as well as for screen readers, which already have its label
                 const name = document.createElement('span');
                 name.className = 'webbook-more-name';
-                name.textContent = button.title || button.getAttribute('aria-label') || '';
+                name.textContent = names.get(button) ?? '';
                 name.setAttribute('aria-hidden', 'true');
                 button.append(name);
                 more.append(button);
@@ -87,5 +90,18 @@ export function initPhoneToolbars() {
         }
     };
     arrange();
-    phone.addEventListener?.('change', arrange);
+    // Moving an element takes focus off it: crossing the width the toolbars change at keeps it on
+    // the same control, or the visible one standing for it: About for More, which a wide screen
+    // doesn't have; More for a button now in its closed list
+    phone.addEventListener?.('change', () => {
+        const focused = document.activeElement;
+        arrange();
+        if (!(focused instanceof HTMLElement) || focused === document.activeElement || focused === document.body) return;
+        const shown = element => element?.isConnected && element.getClientRects().length > 0;
+        const target = shown(focused) ? focused
+            : focused === moreButton ? about
+            : more.contains(focused) && shown(moreButton) ? moreButton
+            : null;
+        target?.focus({ preventScroll: true });
+    });
 }

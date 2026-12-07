@@ -53,6 +53,12 @@ const overlaps = (a: string, b: string) => a === b || a.startsWith(b + path.sep)
 // that would delete them. Checked before converting.
 async function checkOutputPath(output: string, others: { input: string; template: string }): Promise<void> {
     const target = await realPath(output);
+    // A file there would be replaced by the book's folder, and a whole drive with it
+    if (path.parse(target).root === target)
+        throw new Error(`The output folder ${output} is the root of a drive. Choose a folder for the book.`);
+    const existing = await fs.stat(target).catch(() => null);
+    if (existing && !existing.isDirectory())
+        throw new Error(`The output ${output} is a file, not a folder. Choose a folder for the book.`);
     for (const [name, other] of Object.entries(others)) {
         if (overlaps(target, await realPath(other)))
             throw new Error(`The output folder ${output} overlaps the ${name === 'input' ? 'EPUB' : 'template'} (${other}). Choose a separate output folder.`);
