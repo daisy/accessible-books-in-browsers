@@ -7,7 +7,6 @@ export type BookDelivery = {
     identifier: string;
     converter: string;
     page: string;
-    metadataXml?: string;
     navigation?: boolean;
 };
 // Indented for the head it goes in, so the page's source reads cleanly
@@ -155,61 +154,19 @@ export function shapeBookPage(
             '#webbook-info #webbook-cover, #webbook-info .webbook-info-body > :not(h2):not(#webbook-progress)',
         ),
     ]);
-    if (delivery.metadataXml) {
-        const about = new JSDOM(navigation['about.html']).window.document;
-        const section = about.createElement('section');
-        section.id = 'webbook-source-metadata';
-        const heading = about.createElement('h2');
-        heading.textContent = 'Source EPUB';
-        section.append(heading);
-        const provenance = about.createElement('p');
-        provenance.textContent = `${delivery.source}; identifier: ${delivery.identifier}; converter ${delivery.converter}. Keep the source EPUB for future reconversion. The metadata below describes that EPUB.`;
-        section.append(provenance);
-        const metadata = new JSDOM(delivery.metadataXml, { contentType: 'application/xml' }).window.document
-            .documentElement;
-        const dl = about.createElement('dl');
-        for (const field of Array.from(metadata.children).filter((node) => node.localName !== 'meta')) {
-            const term = about.createElement('dt'),
-                value = about.createElement('dd');
-            const role =
-                field.getAttribute('opf:role') ||
-                Array.from(metadata.children).find(
-                    (node) =>
-                        node.getAttribute('refines') === '#' + field.id &&
-                        node.getAttribute('property') === 'role',
-                )?.textContent;
-            term.textContent = field.localName + (role ? ` (${role})` : '');
-            value.textContent = field.textContent;
-            dl.append(term, value);
-        }
-        section.append(dl);
-        const details = about.createElement('details'),
-            summary = about.createElement('summary'),
-            pre = about.createElement('pre');
-        summary.textContent = 'Original EPUB metadata';
-        pre.textContent = delivery.metadataXml;
-        details.append(summary, pre);
-        section.append(details);
-        about.querySelector('main')!.append(section);
-        navigation['about.html'] = serializePage(about, { withMain: true });
-    }
     if (navigation['about.html']) {
-        // The reader's Luciole font is CC BY 4.0: its credit goes with every book's About page
+        // Where the book came from, collapsed: the source EPUB, its identifier (the EPUB's, not the
+        // web book's) and the converter. The font credit is with the Font setting, not here, where it
+        // read as part of the book (user, 2026-12-07).
         const about = new JSDOM(navigation['about.html']).window.document;
-        const section = about.createElement('section');
-        section.id = 'webbook-font-credits';
-        const heading = about.createElement('h2');
-        heading.textContent = 'Fonts';
-        const credit = about.createElement('p');
-        const site = about.createElement('a');
-        site.href = 'https://www.luciole-vision.com/';
-        site.textContent = 'Luciole';
-        const license = about.createElement('a');
-        license.href = 'https://creativecommons.org/licenses/by/4.0/';
-        license.textContent = 'CC BY 4.0';
-        credit.append(site, ' © Laurent Bourcellier & Jonathan Perez, 2019, under ', license, '.');
-        section.append(heading, credit);
-        about.querySelector('main')!.append(section);
+        const details = about.createElement('details');
+        details.id = 'webbook-source-metadata';
+        const summary = about.createElement('summary');
+        summary.textContent = 'Source EPUB';
+        const provenance = about.createElement('p');
+        provenance.textContent = `Converted from ${delivery.source}${delivery.identifier ? ` (EPUB identifier ${delivery.identifier})` : ''} by converter ${delivery.converter}.`;
+        details.append(summary, provenance);
+        about.querySelector('main')!.append(details);
         navigation['about.html'] = serializePage(about, { withMain: true });
     }
     if (hasPages) {

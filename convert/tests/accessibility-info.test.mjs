@@ -38,9 +38,9 @@ test('reads a fully described narrated book in the guide order', () => {
     assert.equal(info['Ways of reading'][2], 'All the content is available as prerecorded audio synchronized with text');
     assert.deepEqual(info.Conformance, [
         'The publication contains a conformance statement that it meets the EPUB Accessibility and WCAG 2 Level AA standard',
-        'This publication claims to meet EPUB Accessibility 1.1 Web Content Accessibility Guidelines (WCAG) 2.1 Level AA',
         'The publication was certified by DAISY Ace',
-        'The publication was certified on 2026-01-02'
+        'This publication claims to meet EPUB Accessibility 1.1 Web Content Accessibility Guidelines (WCAG) 2.1 Level AA',
+        'The publication was certified on January 2, 2026'
     ]);
     assert.deepEqual(info.Navigation, [
         'Page list to go to pages from the print source version',
@@ -53,4 +53,23 @@ test('reads EPUB Accessibility 1.0 conformance links', () => {
     const info = byHeading(accessibilityInfoFromXml(opf(
         '<link rel="dcterms:conformsTo" href="http://www.idpf.org/epub/a11y/accessibility-20170105.html#wcag-a"/>')));
     assert.equal(info.Conformance[1], 'This publication claims to meet EPUB Accessibility 1.0 Web Content Accessibility Guidelines (WCAG) 2.0 Level A');
+});
+
+test('shows extended descriptions, page breaks from print page numbers, and ruby in the 2.1 wording', () => {
+    const info = byHeading(accessibilityInfoFromXml(opf(`
+        <meta property="schema:accessibilityFeature">longDescription</meta>
+        <meta property="schema:accessibilityFeature">printPageNumbers</meta>
+        <meta property="schema:accessibilityFeature">rubyAnnotations</meta>`)));
+    assert.deepEqual(info['Rich content'], ['Information-rich images are described by extended descriptions']);
+    assert.deepEqual(info['Additional accessibility information'], [
+        'Page breaks included from the original print source',
+        'Some ruby annotations'
+    ]);
+});
+
+test('shows a certification date it cannot read as written', () => {
+    const info = byHeading(accessibilityInfoFromXml(opf(`
+        <meta property="a11y:certifiedBy" id="cert">Someone</meta>
+        <meta property="dcterms:date" refines="#cert">Spring 2026</meta>`)));
+    assert.equal(info.Conformance.at(-1), 'The publication was certified on Spring 2026');
 });

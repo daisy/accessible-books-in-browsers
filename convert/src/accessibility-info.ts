@@ -3,10 +3,13 @@ import { DOMParser } from '@xmldom/xmldom';
 import * as fileio from './file-io.js';
 
 // The publication's own accessibility claims, as the W3C Accessibility Metadata Display Guide for
-// Digital Publications 2.0 says to present them (Final Community Group Report, 22 April 2025:
-// https://w3c.github.io/cg-reports/publishingcg/CG-FINAL-a11y-display-guidelines-20250422/ and
-// its EPUB techniques). Statements use the guide's descriptive wording and its section order.
-// They describe the source EPUB, so the About panel says they're the publisher's.
+// Digital Publications 2.1 says to present them (Final Community Group Report, 22 December 2025:
+// https://www.w3.org/community/reports/publishingcg/CG-FINAL-a11y-display-guidelines-20251222/),
+// following its Display Techniques for EPUB Accessibility Metadata 2.1
+// (https://www.w3.org/community/reports/publishingcg/CG-FINAL-epub-techniques-20251222/).
+// Statements use the guide's descriptive wording (the canonical en-US strings, version 2.1.a:
+// https://github.com/w3c-cg/publ-a11y-display-guide-localizations) and its section order. They
+// describe the source EPUB, so the About panel says they're the publisher's.
 
 export type AccessibilitySection = {
     heading: string;
@@ -153,6 +156,8 @@ function conformance(m: A11yMetadata): AccessibilitySection {
             break;
         }
     }
+    // The techniques' order: the level, the certifier and credential, then the detailed claim, the
+    // certification date and the report
     const statements: AccessibilitySection['statements'] = [];
     if (!epub) {
         statements.push({ text: 'No information is available' });
@@ -162,7 +167,6 @@ function conformance(m: A11yMetadata): AccessibilitySection {
             AA: 'The publication contains a conformance statement that it meets the EPUB Accessibility and WCAG 2 Level AA standard',
             A: 'The publication contains a conformance statement that it meets the EPUB Accessibility and WCAG 2 Level A standard'
         }[level] ?? 'Conformance to accepted standards for accessibility of this publication cannot be determined' });
-        statements.push({ text: `This publication claims to meet EPUB Accessibility ${epub} Web Content Accessibility Guidelines (WCAG) ${wcag} Level ${level}` });
     }
     if (m.certifiedBy) statements.push({ text: `The publication was certified by ${m.certifiedBy}` });
     if (m.certifierCredential) {
@@ -170,9 +174,21 @@ function conformance(m: A11yMetadata): AccessibilitySection {
             ? { text: `The certifier's credential is ${m.certifierCredential}`, href: m.certifierCredential }
             : { text: `The certifier's credential is ${m.certifierCredential}` });
     }
-    if (m.certificationDate) statements.push({ text: `The publication was certified on ${m.certificationDate}` });
+    if (epub) statements.push({ text: `This publication claims to meet EPUB Accessibility ${epub} Web Content Accessibility Guidelines (WCAG) ${wcag} Level ${level}` });
+    if (m.certificationDate) statements.push({ text: `The publication was certified on ${displayDate(m.certificationDate)}` });
     if (m.certifierReport) statements.push({ text: "For more information refer to the certifier's report", href: m.certifierReport });
     return { heading: 'Conformance', statements };
+}
+
+// The certification date as a reader would write it ("January 2, 2026"), in the reader's language,
+// English: an ISO date (2026-01-02, or with a time) read as a calendar day, whatever the time zone.
+// Anything else is shown as written.
+function displayDate(value: string): string {
+    const day = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
+    if (!day) return value;
+    const date = new Date(Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3])));
+    if (Number.isNaN(date.getTime()) || date.getUTCDate() !== Number(day[3])) return value;
+    return new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(date);
 }
 
 function navigation(m: A11yMetadata): string[] {
@@ -186,7 +202,7 @@ function navigation(m: A11yMetadata): string[] {
 
 function richContent(m: A11yMetadata): string[] {
     return [
-        ['longDescriptions', 'Information-rich images are described by extended descriptions'],
+        ['longDescription', 'Information-rich images are described by extended descriptions'],
         ['latex-chemistry', 'Chemical formulas in accessible format (LaTeX)'],
         ['MathML-chemistry', 'Chemical formulas in accessible format (MathML)'],
         ['describedMath', 'Text descriptions of math are provided'],
@@ -220,8 +236,9 @@ function hazards(m: A11yMetadata): string[] {
 }
 
 function additionalInformation(m: A11yMetadata): string[] {
+    const pageBreaks = m.features.has('pageBreakMarkers') || m.features.has('printPageNumbers');
     return [
-        ['pageBreakMarkers', 'Page breaks included from the original print source'],
+        ...(pageBreaks ? [['', 'Page breaks included from the original print source']] : []),
         ['aria', 'Content is enhanced with ARIA roles to optimize organization and facilitate navigation'],
         ['audioDescription', 'Audio descriptions'],
         ['braille', 'Braille'],
@@ -229,12 +246,12 @@ function additionalInformation(m: A11yMetadata): string[] {
         ['highContrastAudio', 'High contrast between foreground and background audio'],
         ['highContrastDisplay', 'High contrast between foreground text and background'],
         ['largePrint', 'Large print'],
-        ['rubyAnnotations', 'Some Ruby annotations'],
+        ['rubyAnnotations', 'Some ruby annotations'],
         ['signLanguage', 'Sign language'],
         ['tactileGraphic', 'Tactile graphics have been integrated to facilitate access to visual elements for blind people'],
         ['tactileObject', 'Tactile 3D objects'],
         ['ttsMarkup', 'Text-to-speech hinting provided']
-    ].filter(([feature]) => m.features.has(feature)).map(([, text]) => text);
+    ].filter(([feature]) => !feature || m.features.has(feature)).map(([, text]) => text);
 }
 
 export { accessibilityInfoFromXml, readAccessibilityInfo };

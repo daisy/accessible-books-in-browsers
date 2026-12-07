@@ -261,3 +261,57 @@
     box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
     cursor: pointer;
 }
+/* Phones: the table of contents button at the top toolbar's start, About and Settings with the
+   other buttons at its end (phone-toolbars.js) */
+#webbook-top-toolbar > .webbook-phone-toc {
+    margin-inline-end: auto;
+}
+/* Phones: About, Where am I and Go to page under More (phone-toolbars.js), a short list under the
+   More button with each one's name; no dimmed page behind it, as it's a list, not a panel */
+#webbook-more:popover-open {
+    position: fixed;
+    inset: calc(var(--webbook-top-toolbar-height, 4rem) + .25rem) max(.5rem, env(safe-area-inset-right)) auto auto;
+    margin: 0;
+    width: max-content;
+    max-width: calc(100vw - 1rem);
+    padding: .5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    overflow: visible;
+
+    &::backdrop {
+        background: transparent;
+        backdrop-filter: none;
+    }
+    button {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        width: 100%;
+        min-height: 3rem;
+        padding: .5rem .75rem;
+        border: none;
+        border-radius: 5px;
+        background: none;
+        color: var(--theme-fg);
+        font: inherit;
+        font-size: 1rem;
+        text-align: start;
+        cursor: pointer;
+    }
+    button[hidden] {
+        display: none;
+    }
+    button:hover {
+        background: var(--webbook-panel-raised);
+    }
+    button svg {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+}
+body.webbook-dialog-backdrop-blur #webbook-more:popover-open::backdrop {
+    backdrop-filter: none;
+}

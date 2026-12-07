@@ -47,10 +47,20 @@ body {
     padding: .5rem;
     min-height: 2.75rem;
 }
-#webbook-source-metadata pre {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font-size: .85em;
+#webbook-reader-updates summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+#webbook-reader-updates details p {
+    margin: .5rem 0 0;
+}
+#webbook-source-metadata summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+#webbook-source-metadata p {
+    margin: .5rem 0 0;
 }
 .sr-only {
     position: absolute;

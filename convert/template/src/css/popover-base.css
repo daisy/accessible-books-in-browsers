@@ -23,6 +23,20 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
     height: 2.5rem;
     padding: 0;
 }
+/* Settings and About scroll as a whole; their heading and close button stay at the top (popovers.js) */
+.webbook[popover]:popover-open > .webbook-panel-header {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--webbook-panel-surface, var(--theme-bg));
+    border-bottom: var(--webbook-panel-border);
+    h2 { margin: 0; }
+    & > .webbook-popover-close {
+        position: absolute;
+        top: .5rem;
+        right: .5rem;
+    }
+}
 .webbook-popover-close {
     width: 2.5rem;
     height: 2.5rem;

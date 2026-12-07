@@ -18,18 +18,12 @@
     border-radius: .75rem 0 0 .75rem;
 }
 #webbook-toc-nav:popover-open { border-radius: 0 .75rem .75rem 0; }
-:is(#webbook-settings, #webbook-keyboard-shortcuts):popover-open h2,
+:is(#webbook-settings, #webbook-info):popover-open > .webbook-panel-header,
+#webbook-keyboard-shortcuts:popover-open h2,
 #webbook-toc-nav:popover-open #webbook-toc-header {
     background: var(--webbook-panel-surface);
     border-bottom-color: var(--webbook-panel-edge);
     box-shadow: 0 2px 5px rgb(0 0 0 / 5%);
-}
-#webbook-info:popover-open h2 {
-    padding: .75rem 2.75rem .75rem 1rem;
-    margin: -.25rem -.5rem 0;
-    border-radius: .5rem;
-    background: var(--webbook-panel-surface);
-    border-bottom: var(--webbook-panel-border);
 }
 #webbook-settings:popover-open .webbook-settings-section {
     margin-block: 1rem;

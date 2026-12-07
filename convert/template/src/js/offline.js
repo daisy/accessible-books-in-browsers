@@ -70,7 +70,7 @@ export function initOfflineReading() {
     if (!panel || document.getElementById('webbook-offline')) return;
     try { const url = new URL(location.href); if (url.searchParams.has('webbook-offline-recover')) { url.searchParams.delete('webbook-offline-recover'); history.replaceState(history.state, '', url); } } catch { /* Reading does not depend on history being writable. */ }
     const root = bookRoot(), section = document.createElement('section'); section.id = 'webbook-offline';
-    const library = document.createElement('a'); library.href = new URL('src/offline-books.html', root); library.textContent = 'Offline books';
+    const library = document.createElement('a'); library.href = new URL('src/offline-books.html', root); library.textContent = 'View books saved for offline reading on this website';
     const heading = document.createElement('h3'); heading.id = 'webbook-offline-heading'; heading.tabIndex = -1; heading.textContent = 'Offline reading';
     section.setAttribute('aria-labelledby', heading.id);
     const status = document.createElement('p'); status.id = 'webbook-offline-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-atomic', 'true');
@@ -84,7 +84,7 @@ export function initOfflineReading() {
     const indicator = document.createElement('button'); indicator.type = 'button'; indicator.id = 'webbook-offline-indicator'; indicator.textContent = 'Offline'; indicator.hidden = true;
     indicator.addEventListener('click', open);
     document.getElementById('webbook-top-toolbar')?.prepend(indicator);
-    section.append(heading, library, status, storage, progressLabel, progress, count, controls, confirmation); const title = panel.querySelector('h2'); if (title) title.after(section); else panel.prepend(section);
+    section.append(heading, library, status, storage, progressLabel, progress, count, controls, confirmation); const readingProgress = panel.querySelector('#webbook-progress'); if (readingProgress) readingProgress.after(section); else panel.prepend(section); // after Progress (user, 2026-12-07)
     let registration, snapshot = null, savedRecord = false, pending = false, busy = false, remoteBusy = false, controller, prepared = null, persistent = null, operationVersion = 0;
     let serverReachable = null, probing = false;
     // Checked before the book's own worker is ever registered (ensure), which would replace another
@@ -158,7 +158,7 @@ export function initOfflineReading() {
     async function estimate() {
         try {
             const result = await navigator.storage?.estimate?.();
-            storage.textContent = result && Number.isFinite(result.quota) && Number.isFinite(result.usage) ? `This website uses about ${bytesText(result.usage || 0)}; up to ${bytesText(Math.max(0, result.quota - result.usage))} may be available.` : '';
+            storage.textContent = result && Number.isFinite(result.quota) && Number.isFinite(result.usage) ? `Storage this website uses on this device now: about ${bytesText(result.usage || 0)}. About ${bytesText(Math.max(0, result.quota - result.usage))} more may be available.` : '';
             if (persistent === false) storage.textContent += ' Your browser may remove saved books to free storage.';
         } catch { storage.textContent = 'Available storage is unknown.'; }
     }

@@ -119,7 +119,6 @@ async function convert(input: string, output: string, template: string, options:
         const audioCache = openAudioCache(options.audioCache, site.bookId);
         const cleanup = audioCleanupSettings(options.audioCleanup !== false, options.audioEnhance ?? []);
         const accessibility = await readAccessibilityInfo(epub.packageFilename);
-        const metadataXml = new JSDOM(await fileio.readToString(epub.packageFilename), { contentType: 'application/xml' }).window.document.querySelector('metadata')?.outerHTML;
         const searchData = createSearchData(site);
         const referencedIdsByPage = await crossPageReferencedIds(site);
         const coverAsset = site.metadata.coverPath
@@ -215,7 +214,7 @@ async function convert(input: string, output: string, template: string, options:
                 publisherHref,
                 hasPublished
             });
-            const shaped = shapeBookPage(html, { channel, source: path.basename(input), identifier: site.metadata.identifier || '', converter: converterVersion, page: page.outputFilename, metadataXml, navigation: page.index === 0 });
+            const shaped = shapeBookPage(html, { channel, source: path.basename(input), identifier: site.metadata.identifier || '', converter: converterVersion, page: page.outputFilename, navigation: page.index === 0 });
             await fs.writeFile(outputPath(outputPaths, page.outputFilename), shaped.html);
             if (page.index === 0) for (const [filename, content] of Object.entries(shaped.navigation)) await fs.writeFile(outputPath(outputPaths, filename), content);
         }

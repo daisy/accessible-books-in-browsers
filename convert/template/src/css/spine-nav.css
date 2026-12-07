@@ -56,3 +56,35 @@
         }
     }
 }
+/* Phones: the page arrows in the bottom toolbar, at its outer edges (phone-toolbars.js), in the
+   columns the table of contents and Settings buttons have on a wider screen; those buttons are in
+   the top toolbar. Two ids, so neither the vertical nor the right-to-left placement above applies. */
+#webbook-toolbar > #webbook-spine-nav {
+    position: static;
+    height: auto;
+    padding: 0;
+    gap: 0;
+    z-index: auto;
+    /* Spans the toolbar's rows and hands its links to the toolbar's own columns, as the narration
+       controls do; only the links take touches */
+    grid-row: 1 / 4;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    align-items: center;
+    pointer-events: none;
+
+    a {
+        pointer-events: auto;
+        color: var(--webbook-chrome-fg);
+        margin: 0;
+    }
+    #webbook-previous-document { grid-area: toc; }
+    #webbook-next-document { grid-area: settings; }
+}
+/* Next page on the left in a right-to-left book, as its pages turn */
+:root[data-webbook-page-progression="rtl"]:not([data-webbook-writing-mode^="vertical"]:not(.webbook-vertical)) #webbook-toolbar > #webbook-spine-nav {
+    #webbook-previous-document { grid-area: settings; }
+    #webbook-next-document { grid-area: toc; }
+}

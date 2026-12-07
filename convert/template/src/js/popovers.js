@@ -58,6 +58,22 @@ export function initPopoverCloseButtons() {
         closeButton.innerHTML = CLOSE_SVG;
         closeButton.addEventListener('click', () => popover.hidePopover?.());
         popover.prepend(closeButton);
+        // Settings and About scroll as a whole: their heading and close button stay at the top
+        // together, as the table of contents' do (user, 2026-12-07). About's heading comes before
+        // the cover.
+        const heading = document.getElementById(`${id}-hd`);
+        if (['webbook-settings', 'webbook-info'].includes(id) && heading) {
+            const header = document.createElement('div');
+            header.className = 'webbook-panel-header';
+            header.append(closeButton, heading);
+            popover.prepend(header);
+            // A tap on the heading goes back to the top, like the status bar on a phone (user,
+            // 2026-12-07). Keyboard users have Home and the sections' Back to top links.
+            heading.addEventListener('click', () => {
+                const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                popover.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+            });
+        }
     });
 }
 

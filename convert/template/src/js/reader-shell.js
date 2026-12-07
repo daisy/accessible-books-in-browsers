@@ -104,12 +104,15 @@ export function enhanceDocument(doc, data = shellData) {
             nav.dataset.webbookContentsAudio = tocAudio.getAttribute('src');
             nav.dataset.webbookContentsTrack = tocTrack.getAttribute('src');
         }
+        // The book's cover page, or none: the template's placeholder link would lead to the first
+        // page, which About offered as "Go to cover" in a book without one
         const cover = data.toc.querySelector('main > #webbook-contents-cover');
+        const placeholder = doc.querySelector('#webbook-toc-nav #webbook-cover-link');
         if (cover) {
             const link = doc.importNode(cover, true);
             link.id = 'webbook-cover-link';
-            doc.querySelector('#webbook-toc-nav #webbook-cover-link')?.replaceWith(link);
-        }
+            placeholder?.replaceWith(link);
+        } else placeholder?.remove();
         for (const a of doc.querySelectorAll('#webbook-toc-nav a[href]')) {
             a.removeAttribute('aria-current');
             if (

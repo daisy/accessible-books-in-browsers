@@ -17,13 +17,13 @@
     border-radius: 5px 0 0 5px;
     overflow-y: auto;
     overflow-x: hidden;
-    scroll-padding-block: 1rem;
+    /* Below the sticky heading */
+    scroll-padding-block: 5rem 1rem;
     overflow-wrap: anywhere;
 
-    h2 {
+    & > .webbook-panel-header {
         margin: 0 -1.5rem;
         padding: 1.25rem 3.75rem 1rem 1.5rem;
-        border-bottom: var(--webbook-panel-border);
     }
     .webbook-settings-scope {
         margin: 1rem 0;
@@ -139,6 +139,9 @@
         button { grid-column: 3; grid-row: 1; }
     }
     #webbook-colors-custom p { grid-column: 1 / -1; }
+    /* Luciole's CC BY 4.0 credit, with the setting that uses it, not in the book's About */
+    #webbook-font-credit { grid-column: 1 / -1; margin: 0; font-size: .9rem; color: var(--webbook-muted-fg); }
+    #webbook-font-credit a { color: inherit; }
     label, select, button, p { font-size: 1rem; line-height: 1.5; }
     label { cursor: pointer; }
     select, button, input[type=color] {
@@ -180,7 +183,7 @@
     /* Preserve the HTML hidden attribute even on flex/grid containers. */
     [hidden] { display: none; }
 }
-#webbook-settings:popover-open > .webbook-popover-close { background: var(--theme-bg); }
+#webbook-settings:popover-open .webbook-popover-close { background: var(--theme-bg); }
 
 @media(max-width: 45rem) {
     #webbook-settings:popover-open {
@@ -197,7 +200,7 @@
 @media(max-width: 30rem) {
     #webbook-settings:popover-open {
         padding-inline: 1rem;
-        h2 { margin-inline: -1rem; padding-inline-start: 1rem; }
+        & > .webbook-panel-header { margin-inline: -1rem; padding-inline-start: 1rem; }
         .webbook-settings-rows > div:has(> select), fieldset > div:has(> select) {
             grid-template-columns: minmax(0, 1fr);
         }

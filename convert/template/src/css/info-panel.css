@@ -7,17 +7,23 @@
     width: min(30rem, 92vw);
     height: 100dvh;
     padding: 0;
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    overflow: hidden;
+    /* One scrolling area, the panel: the heading and close button stay at the top (popovers.js),
+       then the cover, then the details. A body that also scrolled would be a scroll region keyboard
+       users can't reach. */
+    display: block;
+    overflow-y: auto;
+    scroll-padding-top: 4.5rem;
     border-radius: 5px 0 0 5px;
 
+    & > .webbook-panel-header {
+        padding: 1rem 3.75rem 1rem 1.5rem;
+    }
     #webbook-cover {
-        width: 100%;
-        height: 100%;
-        min-height: 0;
-        object-fit: contain;
         display: block;
+        width: 100%;
+        height: auto;
+        max-height: 45vh;
+        object-fit: contain;
         border-bottom: var(--webbook-panel-border);
     }
     .webbook-info-body {
@@ -26,20 +32,13 @@
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
-        min-height: 0;
-        max-height: 100dvh;
-        overflow-y: auto;
     }
-    #webbook-cover[hidden] + .webbook-info-body {
-        grid-row: 1 / -1;
-    }
-    h2 {
-        margin: 0;
-    }
+    /* Each label on the same line as its value */
     dl {
         display: grid;
         grid-template-columns: auto 1fr;
-        gap: .25rem 1.5rem;
+        align-items: baseline;
+        gap: 1rem 1.5rem;
         margin: 0;
     }
     dt {
@@ -48,7 +47,6 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--webbook-muted-fg);
-        padding-top: .15em;
     }
     dd {
         margin: 0;
@@ -64,9 +62,6 @@
         font-size: var(--size-step-0);
         font-weight: 600;
         text-decoration: none;
-    }
-    dt:not(:first-child) {
-        margin-top: .75rem;
     }
     #webbook-progress {
         h3 {
@@ -114,23 +109,6 @@
     #webbook-info:popover-open {
         width: 100vw;
         border-radius: 0;
-    }
-}
-/* The publication's accessibility information can be long: with it, the panel scrolls as a whole
-   and the cover takes less of the height */
-#webbook-info:popover-open:has(#webbook-accessibility) {
-    display: block;
-    overflow-y: auto;
-
-    #webbook-cover {
-        height: auto;
-        max-height: 45vh;
-    }
-    /* One scrolling area, the panel, which has focusable controls; a body that also scrolled would
-       be a scroll region keyboard users can't reach */
-    .webbook-info-body {
-        max-height: none;
-        overflow: visible;
     }
 }
 #webbook-accessibility {

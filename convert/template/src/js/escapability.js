@@ -25,6 +25,8 @@ const ESCAPABLE_STRUCTURE_RULES = [
 const NOTES_SECTION_SELECTOR = '.epubtype_endnotes, [role="doc-endnotes"]';
 
 export function findEscapableStructure(elm) {
+    // The Contents page is a list and nothing else: leaving it is just its end (user, 2026-12-07)
+    if (isContentsPage()) return null;
     const main = document.querySelector('main');
     let node = elm;
     while (node && node !== main) {
@@ -126,7 +128,7 @@ function activateEscape() {
         hideEscape();
         clearNarrationHighlight();
         clearCaption();
-        announceReaderAction(isContentsPage() ? 'End of contents.' : 'End of book.');
+        announceReaderAction('End of book.');
         return;
     }
     // Following the next-page link keeps narration playing there if it's playing here (player.js)

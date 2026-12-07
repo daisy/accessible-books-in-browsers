@@ -15,6 +15,7 @@ import { initSkippability } from './skippability.js';
 import { initCaptionMode } from './caption-mode.js';
 import { initPlayer } from './player.js';
 import { initToolbarAutoHide } from './toolbar.js';
+import { initPhoneToolbars } from './phone-toolbars.js';
 import { initInPlaceNavigation } from './in-place-navigation.js';
 import { initPageActions } from './page-entry.js';
 import { initKeyboardShortcuts, initKeyboardShortcutEditorButton } from './keyboard-shortcuts.js';
@@ -69,6 +70,8 @@ export async function init() {
     initReaderUpdates();
     // Before the shortcuts start: they read saved keys only for actions already registered
     initWhereAmI();
+    // After Where am I has added its button, which a phone keeps under More
+    initPhoneToolbars();
     initKeyboardShortcuts();
     initKeyboardShortcutEditorButton();
     initSearchOnDemand();

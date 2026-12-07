@@ -16,8 +16,6 @@ test('plain book pages retain content, links, native audio and live regions; nav
         page: 'chapter.html',
         bootstrap: '/* boot */',
         channel: 'https://example.org/v0/',
-        metadataXml:
-            '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator id="c">Author</dc:creator><meta refines="#c" property="role">aut</meta><dc:description>Source description</dc:description></metadata>',
     });
     const doc = new JSDOM(result.html).window.document;
     assert.equal(doc.querySelector('main').textContent, 'ChapterWords');
@@ -35,8 +33,12 @@ test('plain book pages retain content, links, native audio and live regions; nav
         assert(nav.querySelector('main h1'));
     }
     const about = new JSDOM(result.navigation['about.html']).window.document;
-    assert.match(about.querySelector('#webbook-source-metadata').textContent, /creator \(aut\).*Author/s);
-    assert.match(about.querySelector('pre').textContent, /refines="#c"/);
+    const provenance = about.querySelector('details#webbook-source-metadata');
+    assert.equal(provenance.open, false);
+    assert.equal(provenance.querySelector('summary').textContent, 'Source EPUB');
+    assert.equal(provenance.querySelector('p').textContent, 'Converted from book.epub (EPUB identifier book-id) by converter 1.');
+    assert.equal(about.querySelector('pre'), null);
+    assert.equal(about.querySelector('#webbook-font-credits'), null);
 });
 test('books without print pages omit pages.html', () => {
     const result = shapeBookPage(source.replace(/<datalist[\s\S]*?<\/datalist>/, ''), {

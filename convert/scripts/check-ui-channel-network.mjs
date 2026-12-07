@@ -233,7 +233,7 @@ async function session({ profile } = {}) {
 // What the reader told a tester: the console line, and About's Reader updates section
 async function told(page, logs) {
     await openAbout(page);
-    const about = (await page.locator('#webbook-reader-updates p').first().textContent()).trim();
+    const about = (await page.locator('#webbook-reader-updates-detail').textContent()).trim();
     await page.keyboard.press('Escape');
     return { about, console: logs.map(l => `${l.type}: ${l.text}`) };
 }
@@ -307,7 +307,7 @@ try {
             const first = await open(page, 'chapter1.html');
             assert.equal(first.ui, remote);
             const said = await told(page, logs);
-            assert.equal(said.about, `Reader updates are on. This page uses reader release ${remote}.`);
+            assert.equal(said.about, `This page uses reader release ${remote}, from the update service.`);
             assert.deepEqual(said.console, [`info: Reader updates: using reader release ${remote}.`]);
             const second = await open(page, 'chapter2.html');
             assert.equal(second.ui, remote);
@@ -360,7 +360,7 @@ try {
             assert.equal(first.ui, 'local');
             assert(first.ms < ms, `took ${first.ms} ms (limit ${ms})`);
             const said = await told(page, logs);
-            assert.match(said.about, /^Reader updates are on, but this page uses the book's own reader, because .+\.$/);
+            assert.match(said.about, /^This page uses the book's own reader, because .+\.$/);
             assert(said.console.some(line => line.startsWith("warning: Reader updates: using this book's own reader, because ")), said.console.join('\n'));
             reasons.push(`${name}: "${said.about.replace(/^.*because /, '')}"`);
             const second = await open(page, 'chapter2.html');

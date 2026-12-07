@@ -112,7 +112,7 @@ Back in [`convert()`](../convert/src/convert.ts), a few things are set up for th
   ([`readFontEncryption`](../convert/src/font-obfuscation.ts#L23)).
 - **The accessibility metadata** is turned into plain-language sections for the About panel
   ([`readAccessibilityInfo`](../convert/src/accessibility-info.ts#L34)). It uses the wording and
-  order of the W3C Accessibility Metadata Display Guide 2.0, and presents them as the publisher's
+  order of the W3C Accessibility Metadata Display Guide 2.1 and its EPUB display techniques, and presents them as the publisher's
   claims.
 - **The reader's files** are copied from the template, from a fixed list, and its stylesheets are
   combined into one ([`copyUiAssets`](../convert/src/assets.ts#L114),
@@ -275,8 +275,9 @@ page (plan 11). Each page gets:
   ([`bootstrap.js`](../convert/template/src/js/bootstrap.js)). It's frozen into every page, so the
   only way to change it is to convert the book again.
 
-With the first page, the navigation pages are written too. These are `toc.html`, `about.html` (all
-the EPUB's metadata, credited to its source) and, if the book has a page list, `pages.html`.
+With the first page, the navigation pages are written too. These are `toc.html`, `about.html` (the book's
+title, authors and accessibility, and, collapsed, the source EPUB, its identifier and the
+converter) and, if the book has a page list, `pages.html`.
 `about.html` and `pages.html` are regular pages that work on their own, even from the file system.
 `toc.html` is a reader page like the book's other pages (a reader can land on it by mistake), with
 the TOC's narration once that's made (section 9), but outside the reading order: no Previous or
