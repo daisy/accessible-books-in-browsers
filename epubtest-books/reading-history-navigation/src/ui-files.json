@@ -1,7 +1,7 @@
 {
   "version": 1,
   "contract": 0,
-  "revision": "b9aa373af7c1e6d4fbfbd855220aaa235da6adc418ebf6c5102189881cf405c4",
+  "revision": "88d2ae91548963f26f64adb8f40d7e4b320359665f4390eaf27cd6a48d7b2e90",
   "files": [
     {
       "href": "src/css/fonts.css",
@@ -15,8 +15,8 @@
     },
     {
       "href": "src/css/style.css",
-      "bytes": 91043,
-      "sha256": "edc6c8eb6494ecdd120bad620901727209fb7b608bef3d0b39090a2533d82885"
+      "bytes": 91478,
+      "sha256": "68f0cd91068847a4a707f42b8b97c52141aa318e83ec9def74cffd18d4898540"
     },
     {
       "href": "src/fonts/Luciole-Bold.woff2",
@@ -100,8 +100,8 @@
     },
     {
       "href": "src/js/main.js",
-      "bytes": 160585,
-      "sha256": "91e62b55dcabc91a31a811566cac329a24121860ae81d016d0f9bc6f80fae82f"
+      "bytes": 161212,
+      "sha256": "4fa208abfad4908f006abb7958071a42cef6e0d1f97099e3ea3f82f5b9930ca6"
     },
     {
       "href": "src/js/offline-books.js",

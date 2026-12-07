@@ -1852,6 +1852,21 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
         width: 1.5rem;
         height: 1.5rem;
     }
+    /* Go to page keeps its icon here, and shows the current print page after its name */
+    button > svg[hidden] {
+        display: block;
+    }
+    .webbook-more-name {
+        order: 1;
+    }
+    #webbook-current-print-page {
+        order: 2;
+        margin-inline-start: auto;
+        padding-inline-start: 1rem;
+        color: var(--webbook-muted-fg);
+        font-size: .9rem;
+        font-variant-numeric: tabular-nums;
+    }
 }
 body.webbook-dialog-backdrop-blur #webbook-more:popover-open::backdrop {
     backdrop-filter: none;

@@ -1862,6 +1862,7 @@ function initPhoneToolbars() {
   const whereAmI2 = topToolbar.querySelector(":scope > #webbook-where-am-i");
   const goToPage = panelButton(topToolbar, "webbook-menu");
   const inMore = [about, whereAmI2, goToPage].filter(Boolean);
+  const names = /* @__PURE__ */ new Map([[about, "About this publication"], [whereAmI2, "Where am I?"], [goToPage, "Go to page"]]);
   const homes = [spineNav, toc2, about, settings, whereAmI2, goToPage].filter(Boolean).map((node) => ({ node, parent: node.parentNode, next: node.nextSibling }));
   const more = document.createElement("div");
   more.id = "webbook-more";
@@ -1899,7 +1900,7 @@ function initPhoneToolbars() {
       for (const button2 of inMore) {
         const name = document.createElement("span");
         name.className = "webbook-more-name";
-        name.textContent = button2.title || button2.getAttribute("aria-label") || "";
+        name.textContent = names.get(button2) ?? "";
         name.setAttribute("aria-hidden", "true");
         button2.append(name);
         more.append(button2);
@@ -1918,7 +1919,14 @@ function initPhoneToolbars() {
     }
   };
   arrange();
-  phone.addEventListener?.("change", arrange);
+  phone.addEventListener?.("change", () => {
+    const focused = document.activeElement;
+    arrange();
+    if (!(focused instanceof HTMLElement) || focused === document.activeElement || focused === document.body) return;
+    const shown = (element) => element?.isConnected && element.getClientRects().length > 0;
+    const target = shown(focused) ? focused : focused === moreButton ? about : more.contains(focused) && shown(moreButton) ? moreButton : null;
+    target?.focus({ preventScroll: true });
+  });
 }
 
 // template/src/js/current-print-page.js
@@ -3624,6 +3632,7 @@ async function init() {
   initSkipLink();
   initReaderActionNotice();
   initInPlaceNavigation();
+  document.documentElement.setAttribute("data-webbook-ready", "");
   import("./chunk-J6AEULJT.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
 }
 function initSearchOnDemand() {
