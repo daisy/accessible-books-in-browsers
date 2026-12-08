@@ -11,6 +11,14 @@ const require = createRequire(import.meta.url);
 import { existsSync } from 'node:fs';
 import { convert } from '../build/convert.js';
 import { copyUiAssets } from '../build/assets.js';
+// The toolbar's About button (the panel's own Close button also targets #webbook-info). At a phone's
+// width it's under More, which opens first.
+const ABOUT_BUTTON = 'button[popovertarget="webbook-info"]:not([popovertargetaction="hide"])';
+async function clickAbout(page) {
+    const more = page.locator('#webbook-more-button');
+    if (await more.isVisible()) await more.click();
+    await page.locator(ABOUT_BUTTON).click();
+}
 const [channelDirectory, releaseVersion] = process.argv.slice(2);
 if (!channelDirectory || !releaseVersion)
     throw new Error('Usage: node scripts/check-ui-release.mjs <channel-directory> <version>');
@@ -256,8 +264,8 @@ try {
     assert.equal(await state.p.evaluate(() => location.search), '');
     await state.p.goto(url + '/book/chapter2.html');
     await state.p.waitForFunction(() => document.documentElement.dataset.webbookUi === 'local');
-    await state.p.locator('button[popovertarget="webbook-info"]').first().click();
-    assert.match(await state.p.locator('#webbook-reader-updates').textContent(),/paused/);
+    await clickAbout(state.p);
+    assert.equal(await state.p.locator('#webbook-reader-updates-state').textContent(), 'Off for this book');
     await state.p.locator('#webbook-reader-updates-auto').click();
     await state.p.waitForFunction(() => document.documentElement.dataset.webbookUi === 'E');
     await state.ctx.close();
@@ -268,7 +276,7 @@ try {
     });
     await pinned.ctx.close();
     const saved = await scenario('saved-release starting point', 'D', { manifest: release('D'), keep: true });
-    await saved.p.locator('button[popovertarget="webbook-info"]').first().click();
+    await clickAbout(saved.p);
     await saved.p.locator('#webbook-offline-save').click();
     await saved.p.waitForFunction(
         () =>
@@ -310,7 +318,7 @@ try {
     await saved.p.goto(url + '/book/chapter2.html');
     await saved.p.waitForFunction(() => document.documentElement.dataset.webbookUi === 'D');
     results.push('uncertain saved state chooses local fallback instead of current channel');
-    await saved.p.locator('button[popovertarget="webbook-info"]').first().click();
+    await clickAbout(saved.p);
     await saved.p.locator('#webbook-offline-check').click();
     await saved.p.waitForFunction(
         () => document.querySelector('#webbook-offline-status').textContent.includes('update is available'),
@@ -340,7 +348,7 @@ try {
     await np.waitForURL('**/chapter2.html');
     await np.waitForFunction(() => !document.querySelector('audio').paused);
     await np.locator('audio').evaluate((e) => e.pause());
-    await np.locator('button[popovertarget="webbook-info"]').first().click();
+    await clickAbout(np);
     await np.locator('#webbook-offline-save').click();
     await np.waitForFunction(
         () =>

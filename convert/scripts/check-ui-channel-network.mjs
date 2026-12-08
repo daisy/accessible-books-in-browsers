@@ -26,6 +26,14 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { convert } from '../build/convert.js';
+// The toolbar's About button (the panel's own Close button also targets #webbook-info). At a phone's
+// width it's under More, which opens first.
+const ABOUT_BUTTON = 'button[popovertarget="webbook-info"]:not([popovertargetaction="hide"])';
+async function clickAbout(page) {
+    const more = page.locator('#webbook-more-button');
+    if (await more.isVisible()) await more.click();
+    await page.locator(ABOUT_BUTTON).click();
+}
 
 const [channelDirectory, version] = process.argv.slice(2);
 if (!channelDirectory || !version) throw new Error('Usage: node scripts/check-ui-channel-network.mjs <channel-directory> <version>');
@@ -285,7 +293,7 @@ const channelHosts = new Set(['webbook.test', 'pages.test', 'cdn.test']);
 const remote = version;
 
 async function openAbout(page) {
-    if (!await page.locator('#webbook-info:popover-open').count()) await page.locator('button[popovertarget="webbook-info"]').first().click();
+    if (!await page.locator('#webbook-info:popover-open').count()) await clickAbout(page);
 }
 
 async function saveOffline(page) {
@@ -521,7 +529,7 @@ try {
             assert.equal((await open(page, 'chapter2.html', { book: 'fixed' })).ui, 'local');
             // About doesn't offer channel controls
             await openAbout(page);
-            assert.match(await page.locator('#webbook-reader-updates').textContent(), /fixed bundled reader/);
+            assert.match(await page.locator('#webbook-reader-updates').textContent(), /keeps the reader it was converted with/);
             assert(!await page.locator('#webbook-reader-updates-auto').isVisible());
             const status = await saveOffline(page);
             assert.match(status, /^Saved for offline reading/, `Save said: ${status}`);
