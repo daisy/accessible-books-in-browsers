@@ -1,7 +1,8 @@
 // The converter's options, listed once (user, 2026-11-18). The command line (index.ts) registers
-// its options from this list, and the browser converter (converter/page.js) builds its form from
-// it, so a new option or a changed default appears in both. Each option says how it appears on the
-// web page, or why it doesn't. No Node imports: the browser converter bundles this file.
+// its options from this list, the browser converter (converter/page.js) builds its form from it,
+// and the DAISY Pipeline script's options are generated from it (scripts/pipeline-script.mjs), so a
+// new option or a changed default appears in all three. Each option says how it appears on the web
+// page, or why it doesn't. No Node imports: the browser converter bundles this file.
 
 // The reader update channel the converter uses: one channel per reader contract (v0 for contract 0)
 export const UI_CHANNEL_VERSION = 'v0';
@@ -31,7 +32,15 @@ export type ConverterOption = {
     negation?: { flag: string; help: string };
     // How the option appears on the converter page, or why it doesn't
     web: WebControl | { omitted: string };
+    // How it appears in the DAISY Pipeline script, when that differs from the web page: an option
+    // the page leaves out can be offered, or one it offers left out. Absent: as on the web page.
+    pipeline?: WebControl | { omitted: string };
 };
+
+// How an option appears in the DAISY Pipeline script, or why it doesn't
+export function pipelineControl(option: ConverterOption): WebControl | { omitted: string } {
+    return option.pipeline ?? option.web;
+}
 
 export const AUDIO_ENHANCEMENT_LABELS: Array<{ value: string; label: string }> = [
     { value: 'warm-eq', label: 'Warm tone (gentle equalizer)' },
@@ -109,7 +118,8 @@ export const CONVERTER_OPTIONS: ConverterOption[] = [
     {
         key: 'check', flag: '--check',
         help: 'Run optional Ace and axe accessibility checks when their tools are available',
-        web: { omitted: 'Ace and axe are command-line tools; the browser can’t run them.' }
+        web: { omitted: 'Ace and axe are command-line tools; the browser can’t run them.' },
+        pipeline: { omitted: 'Ace and axe need the converter installed from npm, which the jar doesn’t carry.' }
     },
     // Reader updates from the beta channel by default, never silently (user, 2026-11-17)
     {
@@ -124,6 +134,7 @@ export const CONVERTER_OPTIONS: ConverterOption[] = [
     {
         key: 'uiBaseUrl', flag: '--ui-base-url <url>',
         help: 'Get reader updates from this update channel (a directory URL) instead',
-        web: { omitted: `The page always uses the ${UI_CHANNEL_VERSION} update channel.` }
+        web: { omitted: `The page always uses the ${UI_CHANNEL_VERSION} update channel.` },
+        pipeline: { kind: 'text', group: 'reader', label: 'Reader update channel', hint: `Leave empty for the ${UI_CHANNEL_VERSION} update channel. The address of another channel (a folder URL) to get reader updates from; it also turns reader updates on.` }
     }
 ];

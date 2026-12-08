@@ -7,6 +7,7 @@
 //   package.json      name and version (the converter records its version in each book)
 //   build/index.js    the converter and every dependency it uses
 //   template/         the reader template (tests left out)
+//   options.txt       the DAISY Pipeline script's options and their flags (pipeline-script.mjs)
 //   files.txt         every file above, one relative path per line
 // Run it with: node build/index.js convert <epub> <output> template
 // FFmpeg isn't included: set WEBBOOK_FFMPEG to an FFmpeg 6 or later, or have ffmpeg on PATH.
@@ -15,6 +16,7 @@ import { build } from 'esbuild';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { optionsTable } from './pipeline-script.mjs';
 
 const convertRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [destination] = process.argv.slice(2);
@@ -66,6 +68,8 @@ const result = await build({
     metafile: true, logLevel: 'warning',
 });
 
+// The Pipeline script's options, for the module's Java to pass on (pipeline-script.mjs)
+await fs.writeFile(path.join(output, 'options.txt'), optionsTable());
 const { name, version } = JSON.parse(await fs.readFile(path.join(convertRoot, 'package.json'), 'utf8'));
 await fs.writeFile(path.join(output, 'package.json'), JSON.stringify({ name, version, type: 'module', private: true }, null, 2) + '\n');
 await fs.cp(path.join(convertRoot, 'template'), path.join(output, 'template'), {
