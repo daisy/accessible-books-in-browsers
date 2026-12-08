@@ -28605,7 +28605,8 @@ function buildMetadata(metadata, languageOverride) {
   return {
     author: firstValue(metadata["dc:creator"] ?? metadata.creator),
     coverPath: firstValue(metadata.cover),
-    date: firstValue(metadata["dc:date"] ?? metadata.date ?? metadata["dcterms:modified"]),
+    date: firstValue(metadata["dc:date"] ?? metadata.date),
+    modified: firstValue(metadata["dcterms:modified"]),
     identifier: firstValue(metadata["dc:identifier"] ?? metadata.identifier),
     declaredLanguage,
     language: languageOverride ?? declaredLanguage,
@@ -29049,7 +29050,8 @@ function renderInfo(doc, site, coverHref) {
   clearElement(dl);
   addMetadataRow(doc, dl, "Title", site.metadata.title);
   addMetadataRow(doc, dl, "Author", site.metadata.author);
-  addMetadataRow(doc, dl, "Date", site.metadata.date && displayDate(site.metadata.date));
+  addMetadataRow(doc, dl, "Published", site.metadata.date && displayDate(site.metadata.date));
+  addMetadataRow(doc, dl, "Modified", site.metadata.modified && displayDate(site.metadata.modified));
 }
 function renderAccessibilityInfo(doc, sections, bookLanguage) {
   const body = doc.querySelector("#webbook-info .webbook-info-body");
@@ -29452,6 +29454,14 @@ function contentsPage(shaped, bookTitle, nodes) {
   page.querySelector("main").replaceWith(main);
   page.querySelector("title").textContent = "Contents \u2014 " + bookTitle;
   return serializePage(page, { withMain: true });
+}
+function addDownloadSize(html, bytes2) {
+  const doc = new JSDOM(html).window.document;
+  const meta = doc.createElement("meta");
+  meta.name = "webbook-download-size";
+  meta.content = String(Math.round(bytes2));
+  doc.head.append(meta);
+  return serializePage(doc, { withMain: true });
 }
 function addContentsNarration(html, audioHref, vttHref) {
   const doc = new JSDOM(html).window.document;
@@ -31984,6 +31994,10 @@ async function convert(input, output2, template, options = {}) {
     }
     if (options.check === true)
       await runOptionalChecks(input, outputPaths, report);
+    const aboutFile = outputPath(outputPaths, "about.html");
+    if (await fs_default.pathExists(aboutFile)) {
+      await fs_default.writeFile(aboutFile, addDownloadSize(await fs_default.readFile(aboutFile, "utf8"), await folderBytes(outputPaths.stagingDir)));
+    }
     const reportData = await writeConversionReport(report, outputPaths);
     await finalizeOutput(outputPaths);
     winston_default.info(`Wrote ${output2}`);
@@ -32150,6 +32164,17 @@ async function crossPageReferencedIds(site) {
     }
   }
   return new Map(Array.from(result, ([output2, ids]) => [output2, Array.from(ids)]));
+}
+async function folderBytes(folder) {
+  let total = 0;
+  for (const entry of await fs_default.readdir(folder, { withFileTypes: true })) {
+    const full = import_path18.default.join(folder, entry.name);
+    if (entry.isDirectory())
+      total += await folderBytes(full);
+    else if (entry.isFile())
+      total += (await fs_default.stat(full)).size;
+  }
+  return total;
 }
 
 // entry.js
