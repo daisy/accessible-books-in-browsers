@@ -238,7 +238,12 @@ Some decisions behind this:
   audio and not to the cues, so on a long page the highlight drifted ahead of the voice.
 - **We use FFmpeg 6** (`ffmpeg-static`), not the 4.4 that `@ffmpeg-installer` ships. FFmpeg 4.4's MP3
   decoder adds a 6.9 kHz whistle to some sources, like Kusamakura's 24 kHz, 40 kb/s mono MP3s
-  ([`ffmpeg.ts`](../convert/src/ffmpeg.ts)).
+  ([`ffmpeg.ts`](../convert/src/ffmpeg.ts)). `WEBBOOK_FFMPEG` names another FFmpeg 6 or later, for
+  an installer that ships its own; without `ffmpeg-static`'s download, the converter uses `ffmpeg`
+  on PATH.
+- **FFmpeg is the only audio program.** Channels and sample rate come from a short sample decoded to
+  WAV, bitrates from FFmpeg's report of the input, and an MP3's length from FFmpeg's sample count
+  ([`utils.ts`](../convert/src/utils.ts)). There's no ffprobe to install.
 - **The enhancements were chosen by listening** to the demo books. They can change a recording a
   lot, so `--audio-enhance` lets you pick them, and `--no-audio-cleanup` turns all cleanup off.
 - **The audio cache** (`--audio-cache`) is for development. It reuses a page's audio if its clips
@@ -314,6 +319,14 @@ so a source chapter called `about.xhtml` becomes `about-content.html`, and its l
 ### 11. Finish
 
 The staging folder replaces the output folder ([`finalizeOutput`](../convert/src/output.ts#L64)).
+
+## Packaging the converter
+
+[`build-node-bundle.mjs`](../convert/scripts/build-node-bundle.mjs) builds the converter as one
+JavaScript file for Node, with the reader template beside it, for another program to carry (the
+DAISY Pipeline module). It needs only Node and FFmpeg (`WEBBOOK_FFMPEG`, or `ffmpeg` on PATH), and
+converts books exactly as `build/index.js` does. The optional checks (`--check`) need a full install
+from npm.
 
 ## Converting in the browser
 

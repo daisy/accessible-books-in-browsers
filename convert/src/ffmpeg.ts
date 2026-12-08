@@ -4,17 +4,39 @@ import ffmpeg from 'fluent-ffmpeg';
 import winston from 'winston';
 
 let configured = false;
+let ffmpegPath = 'ffmpeg';
 
+// Which FFmpeg the converter runs, in order:
+// 1. WEBBOOK_FFMPEG, the path to an FFmpeg 6 or later that an installer provides (DAISY Pipeline)
+// 2. ffmpeg-static's download (FFmpeg 6), for a converter installed with npm
+// 3. ffmpeg on PATH
 async function configureFfmpeg(): Promise<void> {
     if (configured) return;
 
-    // ffmpeg-static (FFmpeg 6): @ffmpeg-installer/ffmpeg shipped FFmpeg 4.4, whose MP3 decoder added a
-    // whistle at about 6.9 kHz to Kusamakura's 24 kHz narration (found 2026-11-16, plan 19 spike)
-    await setInstalledBinary('ffmpeg-static', 'ffmpeg');
+    const fromEnvironment = globalThis.process?.env?.WEBBOOK_FFMPEG?.trim();
+    if (fromEnvironment) {
+        await checkBinary(fromEnvironment, 'WEBBOOK_FFMPEG names a file that is missing or not executable');
+        useFfmpeg(fromEnvironment);
+    }
+    else {
+        // ffmpeg-static (FFmpeg 6): @ffmpeg-installer/ffmpeg shipped FFmpeg 4.4, whose MP3 decoder added a
+        // whistle at about 6.9 kHz to Kusamakura's 24 kHz narration (found 2026-11-16, plan 19 spike)
+        await useInstalledFfmpeg('ffmpeg-static');
+    }
     configured = true;
 }
 
-async function setInstalledBinary(moduleName: string, binaryName: 'ffmpeg'): Promise<void> {
+// The FFmpeg that configureFfmpeg chose, for code that starts it directly
+function configuredFfmpegPath(): string {
+    return ffmpegPath;
+}
+
+function useFfmpeg(binaryPath: string): void {
+    ffmpegPath = binaryPath;
+    ffmpeg.setFfmpegPath(binaryPath);
+}
+
+async function useInstalledFfmpeg(moduleName: string): Promise<void> {
     let binaryPath: string | undefined;
     try {
         const mod = await import(moduleName);
@@ -22,26 +44,25 @@ async function setInstalledBinary(moduleName: string, binaryName: 'ffmpeg'): Pro
         binaryPath = typeof mod.default === 'string' ? mod.default : undefined;
     }
     catch (err) {
-        winston.warn(`${moduleName} is unavailable; using ${binaryName} from PATH if available.`);
+        winston.warn(`${moduleName} is unavailable; using ffmpeg from PATH if available.`);
         return;
     }
     if (!binaryPath) return;
-    await checkInstalledBinary(moduleName, binaryName, binaryPath);
-
-    ffmpeg.setFfmpegPath(binaryPath);
+    // Newer npm versions skip dependency install scripts that package.json's allowScripts doesn't
+    // approve. Without its script, ffmpeg-static has no binary, and FFmpeg then fails later with a
+    // misleading message such as "Input format concat is not available".
+    await checkBinary(binaryPath, `The ${moduleName} package's install script did not run: approve it in `
+        + 'allowScripts in package.json, then reinstall with npm ci. The FFmpeg it should have downloaded is missing or not executable');
+    useFfmpeg(binaryPath);
 }
 
-// Newer npm versions skip dependency install scripts that package.json's allowScripts doesn't
-// approve. Without its script, ffmpeg-static has no binary, and FFmpeg then fails later with a
-// misleading message such as "Input format concat is not available".
-async function checkInstalledBinary(moduleName: string, binaryName: string, binaryPath: string): Promise<void> {
+async function checkBinary(binaryPath: string, problem: string): Promise<void> {
     try {
         await fs.access(binaryPath, fsConstants.X_OK);
     }
     catch {
-        throw new Error(`${binaryName} is missing or not executable at ${binaryPath}. `
-            + `The ${moduleName} package's install script did not run: approve it in allowScripts in package.json, then reinstall with npm ci.`);
+        throw new Error(`${problem}: ${binaryPath}`);
     }
 }
 
-export { configureFfmpeg };
+export { configureFfmpeg, configuredFfmpegPath };

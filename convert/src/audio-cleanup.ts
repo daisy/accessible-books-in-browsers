@@ -1,8 +1,5 @@
 import { spawn } from 'child_process';
-import ffmpegStatic from 'ffmpeg-static';
-
-// ffmpeg-static's default export is the binary's path (its types don't say so under Node16 modules)
-const FFMPEG_PATH = (ffmpegStatic as unknown as string | null) ?? 'ffmpeg';
+import { configureFfmpeg, configuredFfmpegPath } from './ffmpeg.js';
 
 export const AUDIO_ENHANCEMENTS = ['warm-eq', 'compression', 'noise', 'deess', 'declick'] as const;
 export type AudioEnhancement = typeof AUDIO_ENHANCEMENTS[number];
@@ -135,9 +132,10 @@ function matchNumber(value: string, pattern: RegExp): number | null {
     return Number.isFinite(number) ? number : null;
 }
 
-function runFfmpeg(args: string[]): Promise<string> {
+async function runFfmpeg(args: string[]): Promise<string> {
+    await configureFfmpeg();
     return new Promise((resolve, reject) => {
-        const child = spawn(FFMPEG_PATH, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+        const child = spawn(configuredFfmpegPath(), args, { stdio: ['ignore', 'ignore', 'pipe'] });
         let stderr = '';
         child.stderr.setEncoding('utf8');
         child.stderr.on('data', chunk => { stderr += chunk; });
