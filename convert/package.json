@@ -47,5 +47,14 @@
     "vtt-creator": "^1.1.1",
     "winston": "^3.3.3",
     "xpath": "^0.0.32"
+  },
+  "allowScripts": {
+    "@ffprobe-installer/darwin-x64@5.0.0": true,
+    "@ffprobe-installer/linux-arm@5.0.0": true,
+    "@ffprobe-installer/linux-arm64@5.0.0": true,
+    "@ffprobe-installer/linux-ia32@5.0.0": true,
+    "@ffprobe-installer/linux-x64@5.0.0": true,
+    "esbuild@0.28.2": true,
+    "ffmpeg-static@5.3.0": true
   }
 }

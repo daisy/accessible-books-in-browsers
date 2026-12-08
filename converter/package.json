@@ -13,5 +13,8 @@
   },
   "scripts": {
     "build": "node build.mjs"
+  },
+  "allowScripts": {
+    "esbuild@0.24.0": true
   }
 }

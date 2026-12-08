@@ -1,3 +1,5 @@
+import { constants as fsConstants } from 'fs';
+import fs from 'fs/promises';
 import ffmpeg from 'fluent-ffmpeg';
 import winston from 'winston';
 
@@ -14,21 +16,37 @@ async function configureFfmpeg(): Promise<void> {
 }
 
 async function setInstalledBinary(moduleName: string, binaryName: 'ffmpeg' | 'ffprobe'): Promise<void> {
+    let binaryPath: string | undefined;
     try {
         const mod = await import(moduleName);
         // @ffprobe-installer exports { path }; ffmpeg-static exports the path itself
-        const binaryPath = mod.path ?? mod.default?.path ?? (typeof mod.default === 'string' ? mod.default : undefined);
-        if (!binaryPath) return;
-
-        if (binaryName === 'ffmpeg') {
-            ffmpeg.setFfmpegPath(binaryPath);
-        }
-        else {
-            ffmpeg.setFfprobePath(binaryPath);
-        }
+        binaryPath = mod.path ?? mod.default?.path ?? (typeof mod.default === 'string' ? mod.default : undefined);
     }
     catch (err) {
         winston.warn(`${moduleName} is unavailable; using ${binaryName} from PATH if available.`);
+        return;
+    }
+    if (!binaryPath) return;
+    await checkInstalledBinary(moduleName, binaryName, binaryPath);
+
+    if (binaryName === 'ffmpeg') {
+        ffmpeg.setFfmpegPath(binaryPath);
+    }
+    else {
+        ffmpeg.setFfprobePath(binaryPath);
+    }
+}
+
+// Newer npm versions skip dependency install scripts that package.json's allowScripts doesn't approve.
+// Without its script, ffmpeg-static has no binary and @ffprobe-installer's isn't executable; FFmpeg
+// then fails later with a misleading message such as "Input format concat is not available".
+async function checkInstalledBinary(moduleName: string, binaryName: string, binaryPath: string): Promise<void> {
+    try {
+        await fs.access(binaryPath, fsConstants.X_OK);
+    }
+    catch {
+        throw new Error(`${binaryName} is missing or not executable at ${binaryPath}. `
+            + `The ${moduleName} package's install script did not run: approve it in allowScripts in package.json, then reinstall with npm ci.`);
     }
 }
 
