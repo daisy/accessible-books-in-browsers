@@ -10,7 +10,7 @@ function initLogger(logFilename?: string, level = 'info'): void {
     // One line per message, "level: message": colored in a terminal, plain when another program reads
     // it (the DAISY Pipeline module turns each line into a job message at its level)
     const consoleFormat = format.combine(
-        ...(process.stdout.isTTY ? [format.colorize()] : []),
+        ...(process.stdout?.isTTY ? [format.colorize()] : []),
         format.timestamp(),
         format.printf(info => `${info.level}: ${info.message}`)
     );
