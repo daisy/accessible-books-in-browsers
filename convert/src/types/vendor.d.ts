@@ -2,22 +2,6 @@ declare module 'fluent-ffmpeg' {
     namespace ffmpeg {
         type Progress = Record<string, unknown>;
 
-        type FfprobeData = {
-            format: {
-                bit_rate?: string;
-                duration?: number;
-            };
-            streams?: Array<{
-                bit_rate?: string;
-                channels?: number;
-                codec_name?: string;
-                codec_type?: string;
-                sample_rate?: string;
-            }>;
-        };
-
-        type FfprobeCallback = (err: Error | null, metadata: FfprobeData) => void;
-
         interface FfmpegCommand {
             audioChannels(channels: number): FfmpegCommand;
             audioBitrate(bitrate: string | number): FfmpegCommand;
@@ -27,7 +11,7 @@ declare module 'fluent-ffmpeg' {
             input(filename: string): FfmpegCommand;
             inputOptions(options: string[]): FfmpegCommand;
             outputOptions(options: string[]): FfmpegCommand;
-            on(event: 'end', listener: () => void): FfmpegCommand;
+            on(event: 'end', listener: (stdout?: string, stderr?: string) => void): FfmpegCommand;
             on(event: 'error', listener: (err: Error) => void): FfmpegCommand;
             on(event: 'progress', listener: (progress: Progress) => void): FfmpegCommand;
             output(filename: string): FfmpegCommand;
@@ -36,10 +20,9 @@ declare module 'fluent-ffmpeg' {
     }
 
     interface FfmpegFactory {
-        (): ffmpeg.FfmpegCommand;
-        ffprobe(filename: string, callback: ffmpeg.FfprobeCallback): void;
+        // stdoutLines: how many lines of FFmpeg's output to keep (default 100, 0 for all)
+        (options?: { stdoutLines?: number }): ffmpeg.FfmpegCommand;
         setFfmpegPath(filename: string): void;
-        setFfprobePath(filename: string): void;
     }
 
     const ffmpeg: FfmpegFactory;

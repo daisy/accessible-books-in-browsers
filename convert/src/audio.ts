@@ -259,7 +259,7 @@ async function mergeAudioSegments(
             if (sourceRangeDecoding) await Promise.all(Array.from(ranges.values(), range => fs.remove(range.filename).catch(() => {})));
         }
 
-        // From each clip's WAV header: the exact sample count, with no ffprobe for every clip
+        // From each clip's WAV header: the exact sample count
         for (const audio of mediaSegments) {
             if (audio.tmpFilename) {
                 audio.durOnDisk = await wavDuration(audio.tmpFilename) ?? await utils.getDuration(audio.tmpFilename);
@@ -299,7 +299,7 @@ async function mergeAudioSegments(
             if (settings.extension === '.m4a') command.outputOptions(['-movflags', '+faststart']);
             command.output(outFilename)
                 .on('error', reject)
-                .on('end', resolve)
+                .on('end', () => resolve())
                 .run();
         });
         return findings;
@@ -351,7 +351,7 @@ async function applyClipFades(
             .audioCodec('pcm_s16le')
             .output(output)
             .on('error', reject)
-            .on('end', resolve)
+            .on('end', () => resolve())
             .run();
     });
 }
@@ -406,27 +406,7 @@ function cutToWav(input: string, begin: number, end: number, output: string, set
 
 // A WAV's length from its header (the data chunk's size), or null if it can't be read
 export async function wavDuration(filename: string): Promise<number | null> {
-    try {
-        const bytes: Uint8Array = await fs.readFile(filename);
-        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-        if (bytes.byteLength < 12 || String.fromCharCode(...bytes.subarray(0, 4)) !== 'RIFF') return null;
-        let offset = 12;
-        let format: { channels: number; sampleRate: number; bits: number } | null = null;
-        while (offset + 8 <= view.byteLength) {
-            const id = String.fromCharCode(...bytes.subarray(offset, offset + 4));
-            let size = view.getUint32(offset + 4, true);
-            if (id === 'fmt ') format = { channels: view.getUint16(offset + 10, true), sampleRate: view.getUint32(offset + 12, true), bits: view.getUint16(offset + 22, true) };
-            if (id === 'data') {
-                if (!format || !format.sampleRate || !format.channels || !format.bits) return null;
-                size = Math.min(size, view.byteLength - offset - 8);
-                return size / (format.sampleRate * format.channels * format.bits / 8);
-            }
-            offset += 8 + size + (size % 2);
-        }
-        return null;
-    } catch {
-        return null;
-    }
+    return (await utils.readWavHeader(filename))?.duration ?? null;
 }
 
 async function runWithConcurrency<T>(

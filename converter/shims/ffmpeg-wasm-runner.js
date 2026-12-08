@@ -177,6 +177,13 @@ async function runOnce(args) {
         }
         // Temporary WAVs are read once or twice; free them from ffmpeg's memory when the page is done
         for (const file of temporary) if (/joined|faded|\.txt$/.test(file)) { await ffmpeg.deleteFile(file).catch(() => {}); present.delete(file); }
+        // Only the converter's measurements use -t (a source's format from a short sample) or the
+        // null muxer (a file's decoded length): their non-WAV input and sample aren't needed again,
+        // so they leave ffmpeg's memory
+        if (args.includes('-t') || output === '-') for (const file of [...inputs.filter(input => !/\.wav$/.test(input)), ...(writes ? [output] : [])]) {
+            const resolved = path.resolve('/', file);
+            await ffmpeg.deleteFile(resolved).catch(() => {}); present.delete(resolved);
+        }
         if (code !== 0 && /memory access out of bounds|Aborted/.test(log)) throw new Error(log.slice(-300));
         // The converter deletes each page's temporary audio files once the page is encoded (audio.ts);
         // drop any that are gone from ffmpeg.wasm's own file system too, so its memory doesn't hold them
@@ -194,7 +201,6 @@ export async function forget(prefix) {
     for (const file of [...present]) if (file.startsWith(prefix)) { await ffmpeg.deleteFile(file).catch(() => {}); present.delete(file); }
 }
 
-// ffprobe's JSON for a file (sources and encoded output; WAVs are read from their header instead)
 // After a conversion: drops the decoded source and every file in ffmpeg.wasm's file system, so
 // nothing from one book stays in memory into the next (the next command starts ffmpeg.wasm again)
 export function releaseAll() {
@@ -203,38 +209,3 @@ export function releaseAll() {
     return run;
 }
 
-export function probeFile(file) {
-    const run = queue.then(async () => {
-        const ffmpeg = await instance();
-        await put(ffmpeg, file);
-        const out = '/tmp/probe.json';
-        await ensureDir(ffmpeg, '/tmp');
-        let probeLog = '';
-        const onLog = ({ message }) => { probeLog += message + '\n'; };
-        ffmpeg.on('log', onLog);
-        const code = await ffmpeg.ffprobe(['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', path.resolve('/', file), '-o', out]).catch(() => -1);
-        let json;
-        if (code === 0) json = JSON.parse(new TextDecoder().decode(await ffmpeg.readFile(out)));
-        else {
-            // ffmpeg.wasm's ffprobe failed: decode the whole file and take ffmpeg's final time (10 ms precision)
-            stats.probeFailures = (stats.probeFailures ?? 0) + 1; stats.lastProbeLog = probeLog.slice(-300);
-            let log = '';
-            const onDecode = ({ message }) => { log += message + '\n'; };
-            ffmpeg.on('log', onDecode);
-            await ffmpeg.exec(['-hide_banner', '-i', path.resolve('/', file), '-f', 'null', '-']);
-            ffmpeg.off('log', onDecode);
-            // The last progress time, else the length in the file's header (10 ms precision either way)
-            const times = [...log.matchAll(/(?:time=|Duration: )(\d+):(\d+):(\d+(?:\.\d+)?)/g)];
-            const t = times[times.length - 1];
-            stats.lastDecodeLog = log.slice(-200);
-            const duration = t ? Number(t[1]) * 3600 + Number(t[2]) * 60 + Number(t[3]) : 0;
-            json = { format: { duration }, streams: [{ codec_type: 'audio' }] };
-        }
-        ffmpeg.off('log', onLog);
-        await ffmpeg.deleteFile(out).catch(() => {});
-        if (!/\.wav$/.test(file)) { await ffmpeg.deleteFile(path.resolve('/', file)).catch(() => {}); present.delete(path.resolve('/', file)); }
-        return json;
-    });
-    queue = run.catch(() => {});
-    return run;
-}
