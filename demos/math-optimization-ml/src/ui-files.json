@@ -1,7 +1,7 @@
 {
   "version": 1,
   "contract": 0,
-  "revision": "88d2ae91548963f26f64adb8f40d7e4b320359665f4390eaf27cd6a48d7b2e90",
+  "revision": "5d3187901f6250015caad4318383652d63d712281e3358acd8ead4d2b471142b",
   "files": [
     {
       "href": "src/css/fonts.css",
@@ -15,8 +15,8 @@
     },
     {
       "href": "src/css/style.css",
-      "bytes": 91478,
-      "sha256": "68f0cd91068847a4a707f42b8b97c52141aa318e83ec9def74cffd18d4898540"
+      "bytes": 91624,
+      "sha256": "3afbfdfa416daf3df94af3edd95a197950fdfb8035b944e42d1c66552c8f2132"
     },
     {
       "href": "src/fonts/Luciole-Bold.woff2",
@@ -54,14 +54,14 @@
       "sha256": "4582b958ca7b4b65d3542b44be319fd6987d6f07490c76883de75ddcbe3c1803"
     },
     {
+      "href": "src/js/chunk-3VORXSMR.js",
+      "bytes": 3053,
+      "sha256": "1424e860970ca3946dc17ba00fb02715f1b5ac2ba38cecb12d25179a94293225"
+    },
+    {
       "href": "src/js/chunk-CQENM7MV.js",
       "bytes": 4760,
       "sha256": "e2d98f7e66abfcd968374751c67f3bd2309ffd768f3303b9b28f079d337020ac"
-    },
-    {
-      "href": "src/js/chunk-DPVNPESX.js",
-      "bytes": 183,
-      "sha256": "1f4bc0d248081fa00b19d43d056cc0b6fbb31cd8002d53dcb3b0028510d31dcb"
     },
     {
       "href": "src/js/chunk-F443KPQR.js",
@@ -74,24 +74,19 @@
       "sha256": "ed1936774bd39cd4f616c5668842f8adb06033f5f26020379bb50b62dbec7af3"
     },
     {
-      "href": "src/js/chunk-J6AEULJT.js",
-      "bytes": 3053,
-      "sha256": "1bd24174ebc50e7f6a36138eabaf5e25090b54f9d700ebcbfca2c02c6e89961f"
-    },
-    {
       "href": "src/js/chunk-JJPBXBH7.js",
       "bytes": 1629,
       "sha256": "757d830e2920ca12a3d4bd8ab4a21db87e1e06406cbcaf4a6f8b35bef1041c5e"
     },
     {
-      "href": "src/js/chunk-KRB3S6LK.js",
+      "href": "src/js/chunk-M2WOJWIA.js",
       "bytes": 17399,
-      "sha256": "89b3f37115b640f461bcfe0cf00124c263e1ca63b4d3220531f9d8c26352cc7a"
+      "sha256": "7e5e5d18e8a2f1a7add3d08034e4ffe6836d832568b77b6a89b75fb22b9edf51"
     },
     {
-      "href": "src/js/chunk-NCLS23TX.js",
-      "bytes": 245113,
-      "sha256": "ed077b9b8f1b3a0342f2922bb020325e7a1a9039e1130aef2cfdf130ea139bc0"
+      "href": "src/js/chunk-U2HXEAXS.js",
+      "bytes": 183,
+      "sha256": "d2b1318130509e0690d4aca8cbe02ed010e7067114419ac61133a55c1470db8f"
     },
     {
       "href": "src/js/chunk-VKFVGLPJ.js",
@@ -99,9 +94,14 @@
       "sha256": "b31dfc7302adaedc9544ff19a9705cb1a11f7ce6276845bad180db094f8370dc"
     },
     {
+      "href": "src/js/chunk-ZD2325DD.js",
+      "bytes": 245243,
+      "sha256": "229a3549699816ebe1a074dba6951103a812c58922e2c7584762da2622fec511"
+    },
+    {
       "href": "src/js/main.js",
-      "bytes": 161212,
-      "sha256": "4fa208abfad4908f006abb7958071a42cef6e0d1f97099e3ea3f82f5b9930ca6"
+      "bytes": 161414,
+      "sha256": "76dda28ae96dd98aefc3af2920ee944ab0536b96af1a0268816ebc8a5603bc1d"
     },
     {
       "href": "src/js/offline-books.js",

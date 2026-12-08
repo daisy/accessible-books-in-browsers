@@ -51,7 +51,7 @@ import {
   syncPositionUrl,
   viewportLength,
   writeSetting
-} from "./chunk-NCLS23TX.js";
+} from "./chunk-ZD2325DD.js";
 import {
   cacheCueElements,
   cueForElement,
@@ -966,7 +966,7 @@ async function registerOfflineWorker(root = bookRoot(), remote) {
   });
   return registration;
 }
-var bytesText = (value) => new Intl.NumberFormat(void 0, { maximumFractionDigits: 1 }).format(value / 1024 ** 2) + " MB";
+var bytesText = (value) => value >= 1024 ** 3 ? new Intl.NumberFormat(void 0, { maximumFractionDigits: 1 }).format(value / 1024 ** 3) + " GB" : new Intl.NumberFormat(void 0, { maximumFractionDigits: 1 }).format(value / 1024 ** 2) + " MB";
 function initOfflineReading() {
   const panel = document.querySelector("#webbook-info .webbook-info-body");
   if (!panel || document.getElementById("webbook-offline")) return;
@@ -1163,13 +1163,17 @@ function initOfflineReading() {
     render();
   }
   async function estimate() {
-    try {
-      const result2 = await navigator.storage?.estimate?.();
-      storage.textContent = result2 && Number.isFinite(result2.quota) && Number.isFinite(result2.usage) ? `Storage this website uses on this device now: about ${bytesText(result2.usage || 0)}. About ${bytesText(Math.max(0, result2.quota - result2.usage))} more may be available.` : "";
-      if (persistent === false) storage.textContent += " Your browser may remove saved books to free storage.";
-    } catch {
-      storage.textContent = "Available storage is unknown.";
+    storage.textContent = "";
+    if (snapshot2) {
+      try {
+        const result2 = await navigator.storage?.estimate?.();
+        if (result2 && Number.isFinite(result2.quota) && Number.isFinite(result2.usage)) storage.textContent = `Using about ${bytesText(result2.usage || 0)} on this device, with about ${bytesText(Math.max(0, result2.quota - result2.usage))} more available.`;
+        if (persistent === false) storage.textContent += " Your browser may remove saved books to free storage.";
+      } catch {
+        storage.textContent = "Available storage is unknown.";
+      }
     }
+    storage.hidden = !storage.textContent;
   }
   async function discover() {
     controller2 = new AbortController();
@@ -3633,7 +3637,7 @@ async function init() {
   initReaderActionNotice();
   initInPlaceNavigation();
   document.documentElement.setAttribute("data-webbook-ready", "");
-  import("./chunk-J6AEULJT.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
+  import("./chunk-3VORXSMR.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
 }
 function initSearchOnDemand() {
   const panel = document.getElementById("webbook-search");

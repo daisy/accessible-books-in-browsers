@@ -173,8 +173,6 @@ body {
 }
 #webbook-source-metadata summary {
     cursor: pointer;
-    font-weight: 700;
-    font-size: 1.15rem;
 }
 #webbook-source-metadata p {
     margin: .5rem 0 0;
@@ -1432,6 +1430,24 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
+        /* One type scale for the whole panel (user, 2026-12-08: "inconsistent with font sizes"):
+           text at the panel's own size, never the page's reading size; every section's heading
+           alike; smaller text only for notes */
+        font-size: var(--size-step-0);
+        line-height: 1.5;
+        & > :is(section, details) > h3,
+        & > details > summary {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        & > section > h3,
+        & > details[open] > summary { margin-block-end: .75rem; }
+        /* Accessibility's source line sits right under its heading */
+        & > #webbook-accessibility > h3 { margin-block-end: 0; }
+        summary { font-size: inherit; }
+        p { margin: 0; }
     }
     /* Each label on the same line as its value */
     dl {
@@ -1464,18 +1480,6 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
         text-decoration: none;
     }
     #webbook-progress {
-        h3 {
-            font-size: 0.75rem;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--webbook-muted-fg);
-            margin: 0 0 .75rem;
-        }
-        p {
-            margin: 0;
-            font-size: var(--size-step-0);
-        }
         progress {
             appearance: none;
             width: 100%;
@@ -1498,7 +1502,6 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
         }
         #webbook-progress-count {
             color: var(--theme-fg);
-            font-size: var(--size-step-0);
             font-weight: 700;
             text-align: end;
         }
@@ -1515,10 +1518,6 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
     border-top: var(--webbook-panel-border);
     padding-top: 1.25rem;
 
-    h3 {
-        margin: 0;
-        font-size: 1.15rem;
-    }
     .webbook-accessibility-source {
         margin: .25rem 0 0;
         font-size: .9rem;
@@ -1534,7 +1533,6 @@ body.webbook-dialog-backdrop-blur .webbook[popover]:popover-open::backdrop {
     li {
         margin-block: .25rem;
         line-height: 1.4;
-        font-size: var(--size-step-0);
     }
 }
 
@@ -2481,9 +2479,6 @@ main :is(img, svg, video):not(.webbook-copy-button *, a.webbook *) {
 #webbook-offline {
     border-top: var(--webbook-panel-border);
     padding-top: 1rem;
-    font-size: 1rem;
-    line-height: 1.5;
-    h3 { font-size: 1.15rem; margin: 0 0 .75rem; }
     p { margin-block: .5rem; }
     progress { width: 100%; accent-color: var(--theme-fg); }
     .webbook-offline-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -2529,7 +2524,7 @@ main :is(img, svg, video):not(.webbook-copy-button *, a.webbook *) {
     background: var(--webbook-panel-surface);
     box-shadow: 0 1px 2px rgb(0 0 0 / 7%);
 }
-#webbook-info:popover-open :is(#webbook-offline, #webbook-accessibility, #webbook-progress, #webbook-reader-updates) {
+#webbook-info:popover-open :is(#webbook-offline, #webbook-accessibility, #webbook-progress, #webbook-reader-updates, #webbook-source-metadata) {
     padding: 1rem;
     border: var(--webbook-panel-border);
     border-radius: .6rem;
@@ -2574,7 +2569,6 @@ main :is(img, svg, video):not(.webbook-copy-button *, a.webbook *) {
     .webbook[popover]:popover-open,
     :is(#webbook-offline, #webbook-settings) .webbook-confirmation { border: 2px solid CanvasText; }
 }
-#webbook-reader-updates h3 { margin: 0 0 .5rem; font-size: 1.15rem; }
 #webbook-reader-updates p { margin: 0 0 .75rem; }
 #webbook-reader-updates button {
     font: inherit;
