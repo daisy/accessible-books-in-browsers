@@ -396,8 +396,10 @@ function renderInfo(doc: Document, site: SiteModel, coverHref: string): void {
     clearElement(dl);
     addMetadataRow(doc, dl, 'Title', site.metadata.title);
     addMetadataRow(doc, dl, 'Author', site.metadata.author);
-    // A readable date (January 13, 2012), not the EPUB's ISO timestamp (user, 2026-12-08)
-    addMetadataRow(doc, dl, 'Date', site.metadata.date && displayDate(site.metadata.date));
+    // Readable dates (January 13, 2012), not the EPUB's ISO timestamps; the publication date and
+    // the file's last change kept apart (user, 2026-12-08)
+    addMetadataRow(doc, dl, 'Published', site.metadata.date && displayDate(site.metadata.date));
+    addMetadataRow(doc, dl, 'Modified', site.metadata.modified && displayDate(site.metadata.modified));
 }
 
 // After the About panel's metadata, under the panel's h2. The claims are the EPUB's, not the web

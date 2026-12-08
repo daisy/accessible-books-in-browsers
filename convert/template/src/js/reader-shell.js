@@ -134,6 +134,9 @@ export function enhanceDocument(doc, data = shellData) {
             if (first) body.insertBefore(imported, first);
             else body?.append(imported);
         }
+        // The download size the converter recorded, for Offline reading (offline.js)
+        const size = data.about.querySelector('meta[name="webbook-download-size"]')?.content;
+        if (size) doc.querySelector('#webbook-info')?.setAttribute('data-webbook-download-size', size);
         const cover = data.about.querySelector('#webbook-cover');
         if (cover)
             doc.querySelector('#webbook-info #webbook-cover')?.replaceWith(doc.importNode(cover, true));

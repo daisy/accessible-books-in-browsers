@@ -4,7 +4,9 @@ export const validVersion = (value) => typeof value === 'string' && /^[A-Za-z0-9
 export const validOverride = (value) => ['local', 'remote', 'auto'].includes(value) || value?.startsWith('release:') && validVersion(value.slice(8));
 export function overrideDecision(parameter, stored) {
     if (!validOverride(parameter)) return { value: stored || null, changed: false };
-    return { value: parameter === 'auto' ? null : parameter, changed: true, persistent: parameter === 'local' };
+    // Every choice lasts for the tab only: an address parameter is for that visit, not saved for
+    // later ones (user, 2026-12-08)
+    return { value: parameter === 'auto' ? null : parameter, changed: true };
 }
 export function validateManifest(data, { contract, channel, local }) {
     if (!data || data.contract !== contract) throw new Error('Wrong UI contract');

@@ -53,8 +53,8 @@ continue to work, but a remote bootstrap cannot be retrofitted without changing 
 
 ## Overrides and saved books
 
-Use `?webbook-ui=local`, `remote`, `release:VERSION`, or `auto`. Local persists for that book;
-remote/release testing persists for the tab, and auto clears overrides. Valid override parameters
+Use `?webbook-ui=local`, `remote`, `release:VERSION`, or `auto`. Each lasts for the tab only
+(an address parameter is for that visit, not saved), and auto clears it. Valid override parameters
 are removed from the address bar. About’s Reader updates section shows any saved override
 and offers **Return to automatic updates**, keeping the reading position through the reload.
 Auto also clears internal URL crash guards. Storage keys are scoped to the book root (not origin-wide).
@@ -116,7 +116,7 @@ file: `reader release VERSION's file list` or `reader release VERSION's script`.
   - `reader release VERSION's script took longer than 5 s to start`
   - `reader release VERSION has no init()`
 - Choices and history:
-  - `you chose this book's own reader`: `?webbook-ui=local`.
+  - `?webbook-ui=local is in the address of this tab`.
   - `a reader release failed to start in this tab`
   - `reader release VERSION failed to start before, so it's skipped`
   - `the saved copy has this book's own reader`, or `the saved copy didn't say which reader it

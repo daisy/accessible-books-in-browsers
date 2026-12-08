@@ -7,7 +7,7 @@ import * as logger from './logger/index.js';
 import { ImageAssetRegistry, copyImageAssets, copyUiAssets, writeServiceWorkerStub } from './assets.js';
 import { TemplateRenderer } from './template.js';
 import { createBookFavicon } from './favicon.js';
-import { shapeBookPage, addContentsNarration } from './book-shape.js';
+import { shapeBookPage, addContentsNarration, addDownloadSize } from './book-shape.js';
 import { buildSiteModel } from './model.js';
 import { createAudioForPage, createTocAudio, getMediaSegments, runWithConcurrency, type MediaSegment } from './audio.js';
 import os from 'os';
@@ -243,6 +243,10 @@ async function convert(input: string, output: string, template: string, options:
             );
         }
         if (options.check === true) await runOptionalChecks(input, outputPaths, report);
+        const aboutFile = outputPath(outputPaths, 'about.html');
+        if (await fs.pathExists(aboutFile)) {
+            await fs.writeFile(aboutFile, addDownloadSize(await fs.readFile(aboutFile, 'utf8'), await folderBytes(outputPaths.stagingDir)));
+        }
         const reportData = await writeConversionReport(report, outputPaths);
         await finalizeOutput(outputPaths);
         winston.info(`Wrote ${output}`);
@@ -440,3 +444,14 @@ async function crossPageReferencedIds(site: Awaited<ReturnType<typeof buildSiteM
 }
 
 export { convert };
+
+// Every file's size in a folder and its subfolders
+async function folderBytes(folder: string): Promise<number> {
+    let total = 0;
+    for (const entry of await fs.readdir(folder, { withFileTypes: true })) {
+        const full = path.join(folder, entry.name);
+        if (entry.isDirectory()) total += await folderBytes(full);
+        else if (entry.isFile()) total += (await fs.stat(full)).size;
+    }
+    return total;
+}

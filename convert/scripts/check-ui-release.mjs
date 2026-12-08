@@ -265,11 +265,11 @@ try {
     await state.p.goto(url + '/book/chapter2.html');
     await state.p.waitForFunction(() => document.documentElement.dataset.webbookUi === 'local');
     await clickAbout(state.p);
-    assert.equal(await state.p.locator('#webbook-reader-updates-state').textContent(), 'Off for this book');
+    assert.equal(await state.p.locator('#webbook-reader-updates-state').textContent(), 'Off for this tab');
     await state.p.locator('#webbook-reader-updates-auto').click();
     await state.p.waitForFunction(() => document.documentElement.dataset.webbookUi === 'E');
     await state.ctx.close();
-    results.push('override persists, is visible in About and can be cleared there');
+    results.push('override lasts for the tab, is visible in About and can be cleared there');
     const pinned = await scenario('release test override', 'D', {
         query: '?webbook-ui=release:D',
         keep: true,

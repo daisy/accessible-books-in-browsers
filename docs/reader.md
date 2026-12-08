@@ -59,7 +59,7 @@ into the plain page.
      console. The bootstrap leaves it in `window.webbookUIStatus`. Every message and reason is
      listed in [Console messages and About](../convert/REMOTE_UI.md#console-messages-and-about).
    - Testers can choose with `?webbook-ui=local`, `remote`, `release:<version>` or `auto`. About
-     shows any saved override, with a button to go back to automatic updates.
+     shows the choice, which lasts for the tab, with a button to go back to automatic updates.
    - New conversions use the channel by default, and the converter says so. `--no-remote-ui` gives a
      fixed copy instead. [`REMOTE_UI.md`](../convert/REMOTE_UI.md) explains the channel and its
      safeguards.

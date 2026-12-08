@@ -17,7 +17,11 @@ import {
 export type BookMetadata = {
     author: string;
     coverPath: string;
+    // dc:date: this edition's publication date. Not the modified date, which every EPUB 3 has
+    // and which says when the file last changed (user, 2026-12-08: Moby-Dick showed 2012)
     date: string;
+    // dcterms:modified: when the EPUB file was last changed
+    modified: string;
     identifier: string;
     declaredLanguage: string;
     language: string;
@@ -228,7 +232,8 @@ function buildMetadata(metadata: Metadata, languageOverride?: string): BookMetad
     const declaredLanguage = firstValue(metadata['dc:language'] ?? metadata.language).trim().split(/\s+/)[0] || 'en';
     return {
         author: firstValue(metadata['dc:creator'] ?? metadata.creator), coverPath: firstValue(metadata.cover),
-        date: firstValue(metadata['dc:date'] ?? metadata.date ?? metadata['dcterms:modified']),
+        date: firstValue(metadata['dc:date'] ?? metadata.date),
+        modified: firstValue(metadata['dcterms:modified']),
         identifier: firstValue(metadata['dc:identifier'] ?? metadata.identifier),
         declaredLanguage,
         language: languageOverride ?? declaredLanguage,

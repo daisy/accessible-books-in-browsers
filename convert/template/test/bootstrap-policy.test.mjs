@@ -25,10 +25,10 @@ test('every selection requires script and stylesheet integrity, including saved 
  assert.deepEqual(verifyInventory(selected,saved).integrity,verified.integrity);
  assert.deepEqual(verifyInventory(releaseSelection('A',options),inventory).integrity,verified.integrity);
 });
-test('override decisions distinguish persistent local, session tests, auto and invalid shared links',()=>{
- assert.deepEqual(overrideDecision('local',null),{value:'local',changed:true,persistent:true});
- for(const value of ['remote','release:A'])assert.deepEqual(overrideDecision(value,'local'),{value,changed:true,persistent:false});
- assert.deepEqual(overrideDecision('auto','local'),{value:null,changed:true,persistent:false});
+test('override decisions: every choice is for the tab, auto clears it, invalid shared links change nothing',()=>{
+ assert.deepEqual(overrideDecision('local',null),{value:'local',changed:true});
+ for(const value of ['remote','release:A'])assert.deepEqual(overrideDecision(value,'local'),{value,changed:true});
+ assert.deepEqual(overrideDecision('auto','local'),{value:null,changed:true});
  for(const invalid of ['release:../A','release:','other',null])assert.deepEqual(overrideDecision(invalid,'local'),{value:'local',changed:false});
 });
 test('saved and uncertain state outrank the latest cached manifest; explicit test overrides do not alter it',()=>{

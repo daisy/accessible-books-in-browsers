@@ -15,7 +15,7 @@ export function initReaderUpdates() {
     const key = uiKey(new URL('./', location.href).href);
     let override;
     const read = name => { try { return window[name].getItem(key + ':override'); } catch { return null; } };
-    override = read('sessionStorage') || read('localStorage');
+    override = read('sessionStorage');
     const section = document.createElement('section'); section.id = 'webbook-reader-updates';
     const heading = document.createElement('h3'); heading.textContent = 'Reader updates';
     // On or off at a glance; which reader this page uses, and why, when the reader opens it
@@ -24,7 +24,8 @@ export function initReaderUpdates() {
     status.id = 'webbook-reader-updates-state';
     const channel = document.querySelector('meta[name="webbook-ui-channel"]')?.content;
     const [state, detail] = !channel ? ['Off', "This book keeps the reader it was converted with; it doesn't get updates."]
-        : override === 'local' ? ['Off for this book', "You chose the book's own reader, so this page uses it."]
+        // Only the address sets this, for the tab (user, 2026-12-08: say why)
+        : override === 'local' ? ['Off for this tab', 'Turned off by ?webbook-ui=local in the address, so this tab uses the reader the book was converted with. A new tab gets updates again.']
         : override?.startsWith('release:') ? ['On, pinned for this tab', `This tab is pinned to reader release ${override.slice(8)}.`]
         : override === 'remote' ? ['On', `This tab checks for a new reader on every page load. ${runningReader()}`.trim()]
         : ['On', runningReader()];

@@ -118,11 +118,17 @@ export function initOfflineReading() {
     function open() { document.getElementById('webbook-info')?.showPopover?.(); heading.focus({ preventScroll: true }); heading.scrollIntoView({ block: 'start' }); }
     function report(message) { if (status.textContent !== message) status.textContent = message; }
     function fail(error) { if (error.name === 'AbortError') report('Download canceled.'); else report(error.message || 'Offline reading is unavailable.'); }
+    // Recorded at conversion (about.html); a book converted before that has the Find download size
+    // button instead (user, 2026-12-08: no button to find the size)
+    function recordedSize() {
+        const value = Number(document.getElementById('webbook-info')?.dataset.webbookDownloadSize);
+        return Number.isFinite(value) && value > 0 ? value : 0;
+    }
     function render() {
         const operating = busy || remoteBusy, focused = document.activeElement;
         indicator.hidden = serverReachable !== false;
         indicator.setAttribute('aria-label', `Book server unavailable. ${snapshot ? 'Reading the saved copy.' : "This book isn't saved."} Open offline reading.`);
-        save.hidden = Boolean(snapshot) || pending; inspect.hidden = Boolean(snapshot) || pending; check.hidden = update.hidden = !snapshot || pending; use.hidden = !pending; remove.hidden = !savedRecord && !pending; cancel.hidden = !operating;
+        save.hidden = Boolean(snapshot) || pending; inspect.hidden = Boolean(snapshot) || pending || Boolean(recordedSize()); check.hidden = update.hidden = !snapshot || pending; use.hidden = !pending; remove.hidden = !savedRecord && !pending; cancel.hidden = !operating;
         for (const control of [save, inspect, check, update, use, remove]) control.disabled = operating || !available;
         progress.hidden = progressLabel.hidden = count.hidden = !operating;
         yes.disabled = operating;
@@ -155,7 +161,9 @@ export function initOfflineReading() {
         else if (result.pendingIncomplete) report('The downloaded update is incomplete. Refresh the saved copy to download it again; your working copy is kept.');
         else if (pending) report('Update ready. Use the update and reload when you are ready.');
         else if (serverReachable === false) report(`Book server unavailable. ${snapshot ? 'You are reading the saved copy.' : "This book isn't saved for offline reading."}`);
-        else report(snapshot ? `Saved for offline reading, ${bytesText(snapshot.bytes)}.` : 'This book is not saved for offline reading.');
+        else report(snapshot ? `Saved for offline reading, ${bytesText(snapshot.bytes)}.`
+            : recordedSize() ? `This book is not saved for offline reading. Download size: ${bytesText(recordedSize())}.`
+            : 'This book is not saved for offline reading.');
         render();
     }
     // Only once the book is saved: before that, the site's storage is just its own files, and the

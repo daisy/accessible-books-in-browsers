@@ -130,3 +130,10 @@ test('the Contents page is a reader page outside the reading order, narrated onc
     assert(audio.hasAttribute('controls'));
     assert.equal(audio.querySelector('track[kind="metadata"][default]').getAttribute('src'), 'vtt/toc.vtt');
 });
+
+test('about.html records the book\'s download size for Offline reading', async () => {
+    const { addDownloadSize } = await import('../build/book-shape.js');
+    const html = addDownloadSize('<!DOCTYPE html><html><head><title>About</title></head><body><main><h1>About</h1></main></body></html>', 45678901.4);
+    assert.match(html, /<meta name="webbook-download-size" content="45678901">/);
+    assert.match(html, /<main>/);
+});
