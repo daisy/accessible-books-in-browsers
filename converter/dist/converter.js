@@ -32115,7 +32115,8 @@ var CONVERTER_OPTIONS = [
     key: "check",
     flag: "--check",
     help: "Run optional Ace and axe accessibility checks when their tools are available",
-    web: { omitted: "Ace and axe are command-line tools; the browser can\u2019t run them." }
+    web: { omitted: "Ace and axe are command-line tools; the browser can\u2019t run them." },
+    pipeline: { omitted: "Ace and axe need the converter installed from npm, which the jar doesn\u2019t carry." }
   },
   // Reader updates from the beta channel by default, never silently (user, 2026-11-17)
   {
@@ -32133,7 +32134,8 @@ var CONVERTER_OPTIONS = [
     key: "uiBaseUrl",
     flag: "--ui-base-url <url>",
     help: "Get reader updates from this update channel (a directory URL) instead",
-    web: { omitted: `The page always uses the ${UI_CHANNEL_VERSION} update channel.` }
+    web: { omitted: `The page always uses the ${UI_CHANNEL_VERSION} update channel.` },
+    pipeline: { kind: "text", group: "reader", label: "Reader update channel", hint: `Leave empty for the ${UI_CHANNEL_VERSION} update channel. The address of another channel (a folder URL) to get reader updates from; it also turns reader updates on.` }
   }
 ];
 
