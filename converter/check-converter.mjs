@@ -67,16 +67,19 @@ async function converterPage() {
 }
 // Converts in the page; returns the output's file names and the named files' text
 const convertIn = (tab, b64, read = []) => tab.evaluate(async ({ b64, read }) => {
-    const { files } = await globalThis.convertBytes(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), {}, 'check.epub');
-    return { names: Object.keys(files), text: Object.fromEntries(read.map(name => [name, files[name] && new TextDecoder().decode(files[name])])) };
+    const { files, reportMarkdown } = await globalThis.convertBytes(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), {}, 'check.epub');
+    return { names: Object.keys(files), report: new TextDecoder().decode(reportMarkdown),
+        text: Object.fromEntries(read.map(name => [name, files[name] && new TextDecoder().decode(files[name])])) };
 }, { b64, read });
 
 const checks = {
     async 'converts a book'() {
         const { context, tab, errors } = await converterPage();
-        const out = await convertIn(tab, readFileSync(path.join(root, 'source-epubs/packaged/notes-test.epub')).toString('base64'), ['conversion-report.md']);
-        for (const name of ['index.html', 'toc.html', 'about.html', 'sw.js', 'src/ui-files.json', 'conversion-report.md']) assert(out.names.includes(name), `${name} is in the output`);
-        assert(/^# /m.test(out.text['conversion-report.md']), 'the report is written');
+        const out = await convertIn(tab, readFileSync(path.join(root, 'source-epubs/packaged/notes-test.epub')).toString('base64'));
+        for (const name of ['index.html', 'toc.html', 'about.html', 'sw.js', 'src/ui-files.json']) assert(out.names.includes(name), `${name} is in the output`);
+        // The report comes back beside the book, not in it
+        assert(!out.names.includes('conversion-report.md'), 'the report is not in the book');
+        assert(/^# /m.test(out.report), 'the report is written');
         assert(!errors.length, errors.join('; '));
         await context.close();
         return `${out.names.length} files`;

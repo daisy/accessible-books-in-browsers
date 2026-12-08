@@ -44,7 +44,8 @@ export async function convertBytes(bytes, options = {}, fileName = 'book.epub') 
         const report = await convert(`/in/${name}`, '/out', '/template', options);
         const files = {};
         for (const [p, data] of vfs.files) if (p.startsWith('/out/')) files[p.slice(5)] = data;
-        return { files, report };
+        // The report is written beside the book's folder, not in it: it isn't part of the book
+        return { files, report, reportMarkdown: vfs.readFileSync('/out-conversion-report.md') };
     } finally {
         await releaseConversion();
     }
@@ -53,7 +54,7 @@ export async function convertBytes(bytes, options = {}, fileName = 'book.epub') 
 // it's been handed back), the unpacked EPUB and other temporary files in /tmp, and ffmpeg.wasm's
 // decoded audio and files. The template stays: it's the same for every book.
 async function releaseConversion() {
-    for (const folder of ['/in', '/out', '/tmp']) vfs.removeSync(folder);
+    for (const folder of ['/in', '/out', '/out-conversion-report.md', '/out-conversion.log', '/tmp']) vfs.removeSync(folder);
     await releaseAll();
 }
 globalThis.convertBytes = convertBytes;
@@ -251,12 +252,16 @@ function initPage() {
             clips: book.check.book.narrationClips, pages: book.check.book.chapters.filter(chapter => chapter.narrated).length, whole: true });
         if (!converted) return;
         const out = converted.files;
-        recordConfirmation(out);
-        const zip = zipSync(out, { level: 0 });   // the audio is already compressed; storing is much faster
+        // The zip holds the book's folder, and beside it the conversion report, which isn't part of
+        // the book (user, 2026-12-07): the same layout as the command line's
+        const base = book.file.name.replace(/\.epub$/i, '') || 'book';
+        const entries = Object.fromEntries(Object.entries(out).map(([name, data]) => [`${base}/${name}`, data]));
+        entries[`${base}-conversion-report.md`] = withConfirmation(converted.reportMarkdown);
+        const zip = zipSync(entries, { level: 0 });   // the audio is already compressed; storing is much faster
         if (download.href) URL.revokeObjectURL(download.href);
         download.href = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
         download.download = book.file.name.replace(/\.epub$/i, '') + '-web.zip';
-        showReport(converted.report);
+        showReport(converted.report, `${base}-conversion-report.md`);
         $('result-summary').textContent = `${Object.keys(out).length} files, ${(zip.byteLength / 1e6).toFixed(1)} MB.`;
         form.hidden = true; result.hidden = false;
         status.textContent = `Finished. ${$('result-summary').textContent}`;
@@ -299,20 +304,20 @@ function initPage() {
         }
     }
 
-    // Record the confirmation that the EPUB passed EPUBCheck.
-    function recordConfirmation(out) {
+    // The report, with the confirmation that the EPUB passed EPUBCheck
+    function withConfirmation(markdown) {
         const note = 'EPUBCheck: confirmed by the person converting; the browser converter ran basic checks only.';
-        if (out['conversion-report.md']) out['conversion-report.md'] = strToU8(strFromU8(out['conversion-report.md']).replace(/\n/, `\n\n${note}\n`));
+        return strToU8(strFromU8(markdown).replace(/\n/, `\n\n${note}\n`));
     }
 
-    function showReport(data) {
+    function showReport(data, reportName) {
         report.replaceChildren();
         if (!data) return;
         const h = document.createElement('h3'); h.textContent = 'What to review'; report.append(h);
         const warnings = data.warnings ?? [];
         if (!warnings.length) { report.append(Object.assign(document.createElement('p'), { className: 'ok', textContent: 'No warnings.' })); }
         else {
-            report.append(Object.assign(document.createElement('p'), { textContent: `${warnings.length} warning${warnings.length === 1 ? '' : 's'}, by kind. The full report is in the zip (conversion-report.md).` }));
+            report.append(Object.assign(document.createElement('p'), { textContent: `${warnings.length} warning${warnings.length === 1 ? '' : 's'}, by kind. The full report is in the zip, beside the book (${reportName}).` }));
             const kinds = new Map();
             for (const w of warnings) { if (!kinds.has(w.kind)) kinds.set(w.kind, []); kinds.get(w.kind).push(w); }
             for (const [kind, list] of kinds) {

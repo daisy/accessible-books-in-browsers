@@ -25756,6 +25756,7 @@ var select2 = import_xpath2.default.useNamespaces({
 });
 async function parse3(inputFilename, options = {}) {
   const doc = await parse(inputFilename);
+  requireEpub3(doc);
   const metadata = parseMetadata(doc, inputFilename);
   return {
     coverDocumentHref: parseGuideCoverHref(inputFilename, doc),
@@ -25765,6 +25766,12 @@ async function parse3(inputFilename, options = {}) {
     ...pageProgression(doc),
     navFilename: getManifestItemHrefByProperty("nav", doc, inputFilename)
   };
+}
+function requireEpub3(doc) {
+  const version = select2("string(/opf:package/@version)", doc).trim();
+  if (!(Number.parseFloat(version) >= 3)) {
+    throw new Error(version ? `This is an EPUB ${version} publication. The converter accepts EPUB 3 publications only.` : "The package document has no version. The converter accepts EPUB 3 publications only.");
+  }
 }
 function parseGuideCoverHref(opfFilename, doc) {
   const reference = select2("//opf:guide/opf:reference", doc).find((element) => (element.getAttribute("type") ?? "").toLowerCase().split(/\s+/).includes("cover"));
@@ -26487,14 +26494,13 @@ function initLogger(logFilename, level = "info") {
   if (logFilename && fs_default.existsSync(logFilename)) {
     fs_default.removeSync(logFilename);
   }
-  const alignedWithColors = format.combine(format.colorize(), format.timestamp(), format.align(), format.printf((info) => `${info.level}: ${info.message}
-`));
+  const consoleFormat = format.combine(...process.stdout.isTTY ? [format.colorize()] : [], format.timestamp(), format.printf((info) => `${info.level}: ${info.message}`));
   const alignedWithTime = format.combine(format.timestamp(), format.align(), format.printf((info) => `${info.timestamp}
 ${info.level}:
 ${info.message}
 `));
   const consoleTransport = new winston_default.transports.Console({
-    format: alignedWithColors
+    format: consoleFormat
   });
   const transports = logFilename ? [
     consoleTransport,
@@ -26986,10 +26992,13 @@ var import_path8 = __toESM(require_path_browserify(), 1);
 var OutputLayout = {
   audioDir: "audio",
   imagesDir: "images",
-  logFilename: "output.log",
   serviceWorkerFilename: "sw.js",
   vttDir: "vtt"
 };
+function besideOutput(output2, suffix) {
+  const folder = import_path8.default.resolve(output2);
+  return import_path8.default.join(import_path8.default.dirname(folder), import_path8.default.basename(folder) + suffix);
+}
 async function createOutputStaging(output2) {
   tmp_default.setGracefulCleanup();
   const stagingDir = tmp_default.dirSync({ prefix: "webbook-", unsafeCleanup: true }).name;
@@ -26998,12 +27007,14 @@ async function createOutputStaging(output2) {
     stagingDir,
     audioDir: import_path8.default.join(stagingDir, OutputLayout.audioDir),
     imagesDir: import_path8.default.join(stagingDir, OutputLayout.imagesDir),
-    logFile: import_path8.default.join(stagingDir, OutputLayout.logFilename),
+    reportFile: besideOutput(output2, "-conversion-report.md"),
+    logFile: besideOutput(output2, "-conversion.log"),
     vttDir: import_path8.default.join(stagingDir, OutputLayout.vttDir)
   };
   await fs_default.ensureDir(paths.audioDir);
   await fs_default.ensureDir(paths.imagesDir);
   await fs_default.ensureDir(paths.vttDir);
+  await fs_default.ensureDir(import_path8.default.dirname(paths.reportFile));
   return paths;
 }
 async function realPath(file) {
@@ -31476,7 +31487,7 @@ var ConversionReport = class {
 };
 async function writeConversionReport(report, paths) {
   const data = report.data();
-  await fs_default.writeFile(outputPath(paths, "conversion-report.md"), reportMarkdown(data));
+  await fs_default.writeFile(paths.reportFile, reportMarkdown(data));
   return data;
 }
 function reportMarkdown(data) {
@@ -31689,12 +31700,128 @@ function concise(output2) {
   return output2.replace(/\x1b\[[0-9;]*m/g, "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(-3).join(" ");
 }
 
+// ../convert/build/options.js
+init_globals();
+var UI_CHANNEL_VERSION = "v0";
+var DEFAULT_UI_CHANNEL = `https://daisy.org/webbook/ui/releases/${UI_CHANNEL_VERSION}/`;
+var AUDIO_ENHANCEMENT_LABELS = [
+  { value: "warm-eq", label: "Warm tone (gentle equalizer)" },
+  { value: "compression", label: "Compression (steadier volume)" },
+  { value: "noise", label: "Noise reduction" },
+  { value: "deess", label: "De-essing (softer \u201Cs\u201D sounds)" },
+  { value: "declick", label: "Click removal" }
+];
+var WEB_GROUPS = [
+  { id: "reader", legend: "Reader updates", hint: "How the book gets the reader: the toolbars, settings, narration controls and so on. The book\u2019s text never changes." },
+  { id: "narration", legend: "Narration" },
+  { id: "pages", legend: "Appearance and pages" },
+  { id: "advanced", legend: "Advanced" }
+];
+var CONVERTER_OPTIONS = [
+  {
+    key: "includeNonLinear",
+    flag: "--include-non-linear",
+    help: 'Include OPF spine items marked linear="no" in the generated reading order',
+    web: { kind: "checkbox", group: "advanced", label: "Include non-linear pages in the reading order", hint: "Pages the EPUB marks as outside the main reading order, such as answer keys or pop-ups." }
+  },
+  {
+    key: "identifier",
+    flag: "--identifier <id>",
+    help: "Book ID used to key saved reading positions; defaults to the EPUB's identifier",
+    web: { kind: "text", group: "advanced", label: "Book ID", hint: "Leave empty to use the EPUB\u2019s identifier. Reading positions and bookmarks are kept per book ID, so keep it the same when you convert the book again." }
+  },
+  {
+    key: "audioCache",
+    flag: "--audio-cache [dir]",
+    help: "Reuse each page's merged narration audio from an earlier conversion when its clips haven't changed (development convenience). Keeps the latest audio per page in dir, or in the system temp folder if no dir is given",
+    web: { omitted: "A development convenience that needs a folder on disk." }
+  },
+  // Small audio and every enhancement are the defaults (user, 2026-11-11): what the demos use
+  {
+    key: "smallAudio",
+    flag: "--small-audio",
+    defaultValue: true,
+    help: "Encode narration for smaller downloads: mono 24 kHz MP3 at 32 kb/s",
+    negation: { flag: "--no-small-audio", help: "Keep narration's source encoding settings (channels, sample rate, bitrate)" },
+    web: { kind: "checkbox", group: "narration", label: "Smaller audio files", hint: "Mono MP3 at 24 kHz and 32 kb/s: quicker to download and save offline. Turn off to keep the original audio quality." }
+  },
+  {
+    key: "audioCleanup",
+    flag: "--audio-cleanup",
+    defaultValue: true,
+    help: "Smooth joins, remove rumble, and normalize narration loudness",
+    negation: { flag: "--no-audio-cleanup", help: "Do not smooth joins, remove rumble, or normalize narration loudness" },
+    web: { kind: "checkbox", group: "narration", label: "Clean up the audio", hint: "Smooths the joins between clips, removes low rumble, softens \u201Cp\u201D and \u201Cb\u201D pops and evens out loudness. Untick to keep the audio as recorded." }
+  },
+  {
+    key: "audioEnhance",
+    flag: "--audio-enhance <list>",
+    help: "Comma-separated narration filters, part of the cleanup and ignored without it: warm-eq, compression, noise, deess, declick (default: all), or none",
+    web: { kind: "list", group: "narration", parent: "audioCleanup", label: "Extra enhancements", hint: "Changes to the voice\u2019s tone, applied as part of the cleanup.", items: AUDIO_ENHANCEMENT_LABELS }
+  },
+  {
+    key: "headingTitles",
+    flag: "--heading-titles",
+    defaultValue: true,
+    help: "On by default: when every page's <title> is the book title, title each page by its first other heading",
+    negation: { flag: "--no-heading-titles", help: "Do not replace repeated book titles with heading titles" },
+    web: { kind: "checkbox", group: "pages", label: "Title pages by their headings", hint: "When every page has the book title as its own title, change the page title to be the first heading on that page." }
+  },
+  {
+    key: "splitChapters",
+    flag: "--split-chapters",
+    defaultValue: true,
+    help: "On by default: split a content document into a page per chapter where the table of contents points into it",
+    negation: { flag: "--no-split-chapters", help: "Keep each content document as one page, even when the table of contents points to places inside it" },
+    web: { kind: "checkbox", group: "pages", label: "Split long documents into chapters", hint: "Where the table of contents points to places inside one document, make a page for each. Untick to keep each document as one page." }
+  },
+  {
+    key: "language",
+    flag: "--language <tag>",
+    help: "Override the EPUB's declared BCP 47 language",
+    web: { kind: "text", group: "advanced", label: "Language", hint: "Leave empty to use the book\u2019s own. A language tag such as en, fr-CA or bn." }
+  },
+  {
+    key: "publisherStyles",
+    defaultValue: true,
+    negation: { flag: "--no-publisher-styles", help: "Omit publisher stylesheets and the Appearance group" },
+    web: { kind: "checkbox", group: "pages", label: "Include the publisher\u2019s styles", hint: "Readers can switch each book between their own settings and the book as published." }
+  },
+  {
+    key: "check",
+    flag: "--check",
+    help: "Run optional Ace and axe accessibility checks when their tools are available",
+    web: { omitted: "Ace and axe are command-line tools; the browser can\u2019t run them." },
+    pipeline: { omitted: "Ace and axe need the converter installed from npm, which the jar doesn\u2019t carry." }
+  },
+  // Reader updates from the beta channel by default, never silently (user, 2026-11-17)
+  {
+    key: "remoteUi",
+    flag: "--remote-ui",
+    defaultValue: true,
+    help: `Get reader updates from the ${UI_CHANNEL_VERSION} update channel (default); keep the source EPUB`,
+    negation: { flag: "--no-remote-ui", help: "Choose a fixed bundled reader instead of receiving channel updates" },
+    web: { kind: "choice", group: "reader", label: "Reader updates", hint: "", choices: [
+      { value: true, label: "Keep the reader up to date (recommended)", hint: "The book gets the latest reader when it\u2019s online, and uses its own copy otherwise." },
+      { value: false, label: "Always use the reader included in the book", hint: "The book keeps the reader it was converted with." }
+    ] }
+  },
+  {
+    key: "uiBaseUrl",
+    flag: "--ui-base-url <url>",
+    defaultText: DEFAULT_UI_CHANNEL,
+    help: "Get reader updates from this update channel (a directory URL) instead",
+    web: { omitted: `The page always uses the ${UI_CHANNEL_VERSION} update channel.` },
+    pipeline: { kind: "text", group: "reader", label: "Reader update channel", hint: `The address that books get reader updates from. Change it only if you run your own update channel, and leave it as it is when Reader updates is off.` }
+  }
+];
+
 // ../convert/build/convert.js
 var AUDIO_PAGE_CONCURRENCY = Math.max(1, Math.min(4, Math.floor(node_stubs_default.cpus().length / 2)));
 async function convert(input, output2, template, options = {}) {
   if (options.remoteUi === false && options.uiBaseUrl)
-    throw new Error("--no-remote-ui cannot be combined with --ui-base-url.");
-  const channelValue = options.uiBaseUrl || (options.remoteUi !== false ? process.env.WEBBOOK_UI_BASE_URL || "https://daisy.org/webbook/ui/releases/v0/" : void 0);
+    throw new Error("Reader updates are off, so there can\u2019t be a reader update channel (--no-remote-ui with --ui-base-url).");
+  const channelValue = options.uiBaseUrl || (options.remoteUi !== false ? process.env.WEBBOOK_UI_BASE_URL || DEFAULT_UI_CHANNEL : void 0);
   if (options.remoteUi && !channelValue)
     throw new Error("The beta UI channel is not configured. Supply --ui-base-url or WEBBOOK_UI_BASE_URL.");
   let channel;
@@ -31727,7 +31854,7 @@ async function convert(input, output2, template, options = {}) {
       onSplit: (sourcePath, pieces) => winston_default.info(`Split ${import_path18.default.basename(sourcePath)} into ${pieces} pages at its table of contents entries`)
     });
     if (options.headingTitles !== false) {
-      winston_default.info(site.headingTitles ? "Every page is titled with the book title, so pages are titled by their first other heading" : "Pages have their own titles, so --heading-titles has no effect");
+      winston_default.info(site.headingTitles ? "Every page is titled with the book title, so each page is titled by its first other heading instead" : "Pages have their own titles, so they keep them");
     }
     if (options.identifier) {
       winston_default.info(`Using book ID ${options.identifier} (EPUB identifier: ${site.metadata.identifier || "none"})`);
@@ -31739,7 +31866,7 @@ async function convert(input, output2, template, options = {}) {
       ...options.language ? { override: site.metadata.language } : {},
       effective: site.metadata.language
     }, {
-      ...options.publisherStyles === false ? { "--no-publisher-styles": true } : { "publisher styles": true },
+      "publisher styles": options.publisherStyles !== false,
       "heading titles": options.headingTitles !== false,
       "split chapters": options.splitChapters !== false,
       "small audio": options.smallAudio === true,
@@ -31751,10 +31878,10 @@ async function convert(input, output2, template, options = {}) {
     await imageRegistry.configureFonts(epub.basedir, epub.packageFilename, report);
     report.provenance = { source: import_path18.default.basename(input), identifier: site.metadata.identifier || "", converter: converterVersion };
     if (channel) {
-      report.betaWarning = `READER UPDATES: this book will receive reader updates from the beta channel at ${channel}. To choose a fixed bundled copy, use --no-remote-ui. The address and releases may change; a new contract requires reconverting from the source EPUB. Keep the EPUB.`;
-      winston_default.warn(report.betaWarning);
+      report.betaWarning = `Reader updates are on (beta): this book will load newer versions of its reading interface from ${channel}. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.`;
+      winston_default.info(report.betaWarning);
     } else
-      winston_default.info("READER UPDATES: fixed bundled reader selected with --no-remote-ui. This book will not receive channel updates.");
+      winston_default.info("Reader updates are off: this book keeps the reading interface it was converted with.");
     const audioCache = openAudioCache(options.audioCache, site.bookId);
     const cleanup = audioCleanupSettings(options.audioCleanup !== false, options.audioEnhance ?? []);
     const accessibility = await readAccessibilityInfo(epub.packageFilename);
@@ -31853,7 +31980,7 @@ async function convert(input, output2, template, options = {}) {
     await reportBrokenLinks(site, contentDocuments, outputPaths, report);
     report.finishBookWarnings();
     if (options.check !== true) {
-      report.checks.push({ name: "Ace", status: "not requested", detail: "Run with --check to request this check." }, { name: "axe", status: "not requested", detail: "Run with --check to request this check." });
+      report.checks.push({ name: "Ace", status: "not requested", detail: "Available from the command line, with --check." }, { name: "axe", status: "not requested", detail: "Available from the command line, with --check." });
     }
     if (options.check === true)
       await runOptionalChecks(input, outputPaths, report);
@@ -31917,7 +32044,7 @@ async function addAudioReport(report, segmentsByPage, transformed, paths, smallA
       report.warning("Audio clipping", `${finding.clippingSamples} samples are at or near full scale. Cleanup cannot restore clipped detail.`, finding.page);
     }
     if (finding.noiseFloorDb !== null && finding.noiseFloorDb > -35) {
-      report.warning("Audio noise floor", `Quietest measured stretch is ${finding.noiseFloorDb.toFixed(1)} dBFS; consider --audio-enhance noise.`, finding.page);
+      report.warning("Audio noise floor", `Quietest measured stretch is ${finding.noiseFloorDb.toFixed(1)} dBFS; consider the Noise reduction enhancement (--audio-enhance noise).`, finding.page);
     }
     if (median !== null && finding.loudnessLufs !== null && Math.abs(finding.loudnessLufs - median) > 6) {
       report.warning("Audio level", `Measured ${finding.loudnessLufs.toFixed(1)} LUFS, far from the book median of ${median.toFixed(1)} LUFS.`, finding.page);
@@ -32024,120 +32151,6 @@ async function crossPageReferencedIds(site) {
   }
   return new Map(Array.from(result, ([output2, ids]) => [output2, Array.from(ids)]));
 }
-
-// ../convert/build/options.js
-init_globals();
-var UI_CHANNEL_VERSION = "v0";
-var AUDIO_ENHANCEMENT_LABELS = [
-  { value: "warm-eq", label: "Warm tone (gentle equalizer)" },
-  { value: "compression", label: "Compression (steadier volume)" },
-  { value: "noise", label: "Noise reduction" },
-  { value: "deess", label: "De-essing (softer \u201Cs\u201D sounds)" },
-  { value: "declick", label: "Click removal" }
-];
-var WEB_GROUPS = [
-  { id: "reader", legend: "Reader updates", hint: "How the book gets the reader: the toolbars, settings, narration controls and so on. The book\u2019s text never changes." },
-  { id: "narration", legend: "Narration" },
-  { id: "pages", legend: "Appearance and pages" },
-  { id: "advanced", legend: "Advanced" }
-];
-var CONVERTER_OPTIONS = [
-  {
-    key: "includeNonLinear",
-    flag: "--include-non-linear",
-    help: 'Include OPF spine items marked linear="no" in the generated reading order',
-    web: { kind: "checkbox", group: "advanced", label: "Include non-linear pages in the reading order", hint: "Pages the EPUB marks as outside the main reading order, such as answer keys or pop-ups." }
-  },
-  {
-    key: "identifier",
-    flag: "--identifier <id>",
-    help: "Book ID used to key saved reading positions; defaults to the EPUB's identifier",
-    web: { kind: "text", group: "advanced", label: "Book ID", hint: "Leave empty to use the EPUB\u2019s identifier. Reading positions and bookmarks are kept per book ID, so keep it the same when you convert the book again." }
-  },
-  {
-    key: "audioCache",
-    flag: "--audio-cache [dir]",
-    help: "Reuse each page's merged narration audio from an earlier conversion when its clips haven't changed (development convenience). Keeps the latest audio per page in dir, or in the system temp folder if no dir is given",
-    web: { omitted: "A development convenience that needs a folder on disk." }
-  },
-  // Small audio and every enhancement are the defaults (user, 2026-11-11): what the demos use
-  {
-    key: "smallAudio",
-    flag: "--small-audio",
-    defaultValue: true,
-    help: "Encode narration for smaller downloads: mono 24 kHz MP3 at 32 kb/s",
-    negation: { flag: "--no-small-audio", help: "Keep narration's source encoding settings (channels, sample rate, bitrate)" },
-    web: { kind: "checkbox", group: "narration", label: "Smaller audio files", hint: "Mono MP3 at 24 kHz and 32 kb/s: quicker to download and save offline. Turn off to keep the narration\u2019s own quality." }
-  },
-  {
-    key: "audioCleanup",
-    flag: "--audio-cleanup",
-    defaultValue: true,
-    help: "Smooth joins, remove rumble, and normalize narration loudness",
-    negation: { flag: "--no-audio-cleanup", help: "Do not smooth joins, remove rumble, or normalize narration loudness" },
-    web: { kind: "checkbox", group: "narration", label: "Clean up the narration", hint: "Smooths the joins between clips, removes low rumble, softens \u201Cp\u201D and \u201Cb\u201D pops and evens out loudness. Untick to keep the narration as recorded." }
-  },
-  {
-    key: "audioEnhance",
-    flag: "--audio-enhance <list>",
-    help: "Comma-separated narration filters: warm-eq, compression, noise, deess, declick (default: all), or none",
-    web: { kind: "list", group: "narration", parent: "audioCleanup", label: "Extra enhancements", hint: "Optional, on top of the cleanup, and only with it. Untick them all to clean up without changing the voice\u2019s tone.", items: AUDIO_ENHANCEMENT_LABELS }
-  },
-  {
-    key: "headingTitles",
-    flag: "--heading-titles",
-    defaultValue: true,
-    help: "On by default: when every page's <title> is the book title, title each page by its first other heading",
-    negation: { flag: "--no-heading-titles", help: "Do not replace repeated book titles with heading titles" },
-    web: { kind: "checkbox", group: "pages", label: "Title pages by their headings", hint: "When every page has the book title as its own title, change the page title to be the first heading on that page." }
-  },
-  {
-    key: "splitChapters",
-    flag: "--split-chapters",
-    defaultValue: true,
-    help: "On by default: split a content document into a page per chapter where the table of contents points into it",
-    negation: { flag: "--no-split-chapters", help: "Keep each content document as one page, even when the table of contents points to places inside it" },
-    web: { kind: "checkbox", group: "pages", label: "Split long documents into chapters", hint: "Where the table of contents points to places inside one document, make a page for each. Untick to keep each document as one page." }
-  },
-  {
-    key: "language",
-    flag: "--language <tag>",
-    help: "Override the EPUB's declared BCP 47 language",
-    web: { kind: "text", group: "advanced", label: "Language", hint: "Leave empty to use the book\u2019s own. A language tag such as en, fr-CA or bn." }
-  },
-  {
-    key: "publisherStyles",
-    defaultValue: true,
-    negation: { flag: "--no-publisher-styles", help: "Omit publisher stylesheets and the Appearance group" },
-    web: { kind: "checkbox", group: "pages", label: "Include the publisher\u2019s styles", hint: "Readers can switch each book between their own settings and the book as published." }
-  },
-  {
-    key: "check",
-    flag: "--check",
-    help: "Run optional Ace and axe accessibility checks when their tools are available",
-    web: { omitted: "Ace and axe are command-line tools; the browser can\u2019t run them." },
-    pipeline: { omitted: "Ace and axe need the converter installed from npm, which the jar doesn\u2019t carry." }
-  },
-  // Reader updates from the beta channel by default, never silently (user, 2026-11-17)
-  {
-    key: "remoteUi",
-    flag: "--remote-ui",
-    defaultValue: true,
-    help: `Get reader updates from the ${UI_CHANNEL_VERSION} update channel (default); keep the source EPUB`,
-    negation: { flag: "--no-remote-ui", help: "Choose a fixed bundled reader instead of receiving channel updates" },
-    web: { kind: "choice", group: "reader", label: "Reader updates", hint: "", choices: [
-      { value: true, label: "Keep the reader up to date (recommended)", hint: `The book loads the latest reader from the ${UI_CHANNEL_VERSION} update channel when it\u2019s online, and uses its own copy when it isn\u2019t, or if the channel is unavailable. The channel\u2019s address may change during the beta.` },
-      { value: false, label: "Always use the reader included in the book", hint: "The book never loads anything from elsewhere. It keeps today\u2019s reader; newer features need converting again." }
-    ] }
-  },
-  {
-    key: "uiBaseUrl",
-    flag: "--ui-base-url <url>",
-    help: "Get reader updates from this update channel (a directory URL) instead",
-    web: { omitted: `The page always uses the ${UI_CHANNEL_VERSION} update channel.` },
-    pipeline: { kind: "text", group: "reader", label: "Reader update channel", hint: `Leave empty for the ${UI_CHANNEL_VERSION} update channel. The address of another channel (a folder URL) to get reader updates from; it also turns reader updates on.` }
-  }
-];
 
 // entry.js
 init_fs();
