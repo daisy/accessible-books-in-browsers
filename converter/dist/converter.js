@@ -28089,10 +28089,216 @@ async function copyImageAssets(registry, outputPaths) {
 init_globals();
 var import_path12 = __toESM(require_path_browserify(), 1);
 
+// ../convert/build/accessibility-info.js
+init_globals();
+var import_xpath4 = __toESM(require_xpath(), 1);
+var import_xmldom2 = __toESM(require_lib2(), 1);
+var select3 = import_xpath4.default.useNamespaces({ opf: "http://www.idpf.org/2007/opf" });
+async function readAccessibilityInfo(packageFilename) {
+  const doc = await parse(packageFilename);
+  return accessibilitySections(readMetadata(doc));
+}
+function readMetadata(doc) {
+  const metas = select3("//opf:metadata/opf:meta", doc);
+  const links = select3("//opf:metadata/opf:link", doc);
+  const values = (property) => metas.flatMap((meta) => {
+    if (meta.getAttribute("property") === property)
+      return [(meta.textContent ?? "").trim()];
+    if (meta.getAttribute("name") === property)
+      return [(meta.getAttribute("content") ?? "").trim()];
+    return [];
+  }).filter(Boolean);
+  const list = (property) => values(property).flatMap((value) => value.split(",").map((item) => item.trim())).filter(Boolean);
+  const linkHrefs = (rel) => links.filter((link) => (link.getAttribute("rel") ?? "").split(/\s+/).includes(rel)).map((link) => link.getAttribute("href") ?? "").filter(Boolean);
+  const summaryMeta = metas.find((meta) => meta.getAttribute("property") === "schema:accessibilitySummary" || meta.getAttribute("name") === "schema:accessibilitySummary");
+  const packageElm = doc.documentElement;
+  const metadataElm = select3("//opf:metadata", doc)[0];
+  const langOf = (elm) => elm?.getAttribute("xml:lang") || elm?.getAttribute("lang") || "";
+  const firstLanguage = (select3('//opf:metadata/*[local-name()="language"]', doc)[0]?.textContent ?? "").trim();
+  const certifier = metas.find((meta) => meta.getAttribute("property") === "a11y:certifiedBy");
+  const certifierId = certifier?.getAttribute("id");
+  const certificationDate = certifierId ? (metas.find((meta) => meta.getAttribute("property") === "dcterms:date" && meta.getAttribute("refines") === `#${certifierId}`)?.textContent ?? "").trim() : "";
+  return {
+    features: new Set(list("schema:accessibilityFeature")),
+    accessModes: list("schema:accessMode"),
+    accessModesSufficient: values("schema:accessModeSufficient"),
+    hazards: new Set(list("schema:accessibilityHazard")),
+    summary: summaryMeta ? (summaryMeta.textContent || summaryMeta.getAttribute("content") || "").trim() : "",
+    summaryLang: langOf(summaryMeta) || langOf(metadataElm) || langOf(packageElm) || firstLanguage,
+    prePaginated: values("rendition:layout").includes("pre-paginated"),
+    conformsTo: [...values("dcterms:conformsTo"), ...linkHrefs("dcterms:conformsTo")],
+    certifiedBy: (certifier?.textContent ?? "").trim(),
+    certifierCredential: values("a11y:certifierCredential")[0] ?? "",
+    certificationDate,
+    certifierReport: linkHrefs("a11y:certifierReport")[0] ?? "",
+    exemptions: list("a11y:exemption")
+  };
+}
+function accessibilitySections(m) {
+  const sections = [];
+  const add2 = (heading, texts) => {
+    if (texts.length)
+      sections.push({ heading, statements: texts.map((text2) => ({ text: text2 })) });
+  };
+  add2("Ways of reading", waysOfReading(m));
+  sections.push(conformance(m));
+  add2("Navigation", navigation(m));
+  add2("Rich content", richContent(m));
+  add2("Hazards", hazards(m));
+  if (m.summary) {
+    sections.push({ heading: "Accessibility summary", statements: [{ text: m.summary, lang: m.summaryLang }] });
+  }
+  if (m.exemptions.some((value) => ["eaa-disproportionate-burden", "eaa-fundamental-alteration", "eaa-microenterprise"].includes(value))) {
+    add2("Legal considerations", ["This publication claims an accessibility exemption in some jurisdictions"]);
+  }
+  add2("Additional accessibility information", additionalInformation(m));
+  return sections;
+}
+function waysOfReading(m) {
+  const out = [];
+  const has = (feature) => m.features.has(feature);
+  if (has("displayTransformability")) {
+    out.push("Appearance of the text and page layout can be modified according to the capabilities of the reading system (font family and font size, spaces between paragraphs, sentences, words, and letters, as well as color of background and text)");
+  } else if (m.prePaginated) {
+    out.push("Text and page layout cannot be modified as the reading experience is close to a print version, but reading systems can still provide zooming options");
+  } else {
+    out.push("No information about appearance modifiability is available");
+  }
+  const onlyMode = (mode) => m.accessModes.length > 0 && m.accessModes.every((value) => value === mode);
+  const sufficientIsTextual = m.accessModesSufficient.some((value) => value.split(",").map((item) => item.trim()).join(",") === "textual");
+  const allTextual = onlyMode("textual") || sufficientIsTextual;
+  const someText = m.accessModes.includes("textual") || m.accessModesSufficient.some((value) => value.split(",").map((item) => item.trim()).includes("textual"));
+  const textualAlternatives = ["longDescription", "alternativeText", "describedMath", "transcript"].some(has);
+  if (allTextual)
+    out.push("All content can be read as read aloud speech or dynamic braille");
+  else if (someText || textualAlternatives)
+    out.push("Not all of the content will be readable as read aloud speech or dynamic braille");
+  else if (onlyMode("auditory") || onlyMode("visual") && !someText)
+    out.push("The content is not readable as read aloud speech or dynamic braille");
+  else
+    out.push("No information about nonvisual reading is available");
+  if (textualAlternatives)
+    out.push("Has alternative text descriptions for images");
+  if (has("synchronizedAudioText"))
+    out.push("All the content is available as prerecorded audio synchronized with text");
+  else if (m.accessModesSufficient.some((value) => value.trim() === "auditory"))
+    out.push("Audiobook with no text alternative");
+  else if (m.accessModes.includes("auditory"))
+    out.push("Prerecorded audio clips are embedded in the content");
+  return out;
+}
+function conformance(m) {
+  let epub = "";
+  let wcag = "";
+  let level = "";
+  for (const claim of m.conformsTo) {
+    const v11 = claim.match(/EPUB Accessibility 1\.1 - WCAG (2\.[0-2]) Level (A+)/);
+    if (v11) {
+      [epub, wcag, level] = ["1.1", v11[1], v11[2]];
+      break;
+    }
+    const v10 = claim.match(/idpf\.org\/epub\/a11y\/accessibility-20170105\.html#wcag-(a+)\b/i);
+    if (v10) {
+      [epub, wcag, level] = ["1.0", "2.0", v10[1].toUpperCase()];
+      break;
+    }
+  }
+  const statements = [];
+  if (!epub) {
+    statements.push({ text: "No information is available" });
+  } else {
+    statements.push({ text: {
+      AAA: "The publication contains a conformance statement that it meets the EPUB Accessibility and WCAG 2 Level AAA standard",
+      AA: "The publication contains a conformance statement that it meets the EPUB Accessibility and WCAG 2 Level AA standard",
+      A: "The publication contains a conformance statement that it meets the EPUB Accessibility and WCAG 2 Level A standard"
+    }[level] ?? "Conformance to accepted standards for accessibility of this publication cannot be determined" });
+  }
+  if (m.certifiedBy)
+    statements.push({ text: `The publication was certified by ${m.certifiedBy}` });
+  if (m.certifierCredential) {
+    statements.push(/^https?:/.test(m.certifierCredential) ? { text: `The certifier's credential is ${m.certifierCredential}`, href: m.certifierCredential } : { text: `The certifier's credential is ${m.certifierCredential}` });
+  }
+  if (epub)
+    statements.push({ text: `This publication claims to meet EPUB Accessibility ${epub} Web Content Accessibility Guidelines (WCAG) ${wcag} Level ${level}` });
+  if (m.certificationDate)
+    statements.push({ text: `The publication was certified on ${displayDate(m.certificationDate)}` });
+  if (m.certifierReport)
+    statements.push({ text: "For more information refer to the certifier's report", href: m.certifierReport });
+  return { heading: "Conformance", statements };
+}
+function displayDate(value) {
+  const day = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
+  if (!day)
+    return value;
+  const date = new Date(Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3])));
+  if (Number.isNaN(date.getTime()) || date.getUTCDate() !== Number(day[3]))
+    return value;
+  return new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(date);
+}
+function navigation(m) {
+  return [
+    ["pageNavigation", "Page list to go to pages from the print source version"],
+    ["structuralNavigation", "Elements such as headings, tables, etc for structured navigation"],
+    ["index", "Index with links to referenced entries"],
+    ["tableOfContents", "Table of contents to all chapters of the text via links"]
+  ].filter(([feature]) => m.features.has(feature)).map(([, text2]) => text2);
+}
+function richContent(m) {
+  return [
+    ["longDescription", "Information-rich images are described by extended descriptions"],
+    ["latex-chemistry", "Chemical formulas in accessible format (LaTeX)"],
+    ["MathML-chemistry", "Chemical formulas in accessible format (MathML)"],
+    ["describedMath", "Text descriptions of math are provided"],
+    ["latex", "Math formulas in accessible format (LaTeX)"],
+    ["MathML", "Math formulas in accessible format (MathML)"],
+    ["closedCaptions", "Videos included in publications have closed captions"],
+    ["openCaptions", "Videos included in publications have open captions"],
+    ["transcript", "Transcript(s) provided"]
+  ].filter(([feature]) => m.features.has(feature)).map(([, text2]) => text2);
+}
+function hazards(m) {
+  const has = (hazard) => m.hazards.has(hazard);
+  if (has("none") || has("noFlashingHazard") && has("noMotionSimulationHazard") && has("noSoundHazard")) {
+    return ["The publication contains no hazards"];
+  }
+  if (has("unknown") || has("unknownFlashingHazard") && has("unknownMotionSimulationHazard") && has("unknownSoundHazard")) {
+    return ["The presence of hazards is unknown"];
+  }
+  return [
+    ["flashing", "The publication contains flashing content that can cause photosensitive seizures"],
+    ["motionSimulation", "The publication contains motion simulations that can cause motion sickness"],
+    ["sound", "The publication contains sounds that can cause sensitivity issues"],
+    ["unknownFlashingHazard", "The presence of flashing content that can cause photosensitive seizures could not be determined"],
+    ["unknownMotionSimulationHazard", "The presence of motion simulations that can cause motion sickness could not be determined"],
+    ["unknownSoundHazard", "The presence of sounds that can cause sensitivity issues could not be determined"],
+    ["noFlashingHazard", "The publication does not contain flashing content that can cause photosensitive seizures"],
+    ["noMotionSimulationHazard", "The publication does not contain motion simulations that can cause motion sickness"],
+    ["noSoundHazard", "The publication does not contain sounds that can cause sensitivity issues"]
+  ].filter(([hazard]) => has(hazard)).map(([, text2]) => text2);
+}
+function additionalInformation(m) {
+  const pageBreaks = m.features.has("pageBreakMarkers") || m.features.has("printPageNumbers");
+  return [
+    ...pageBreaks ? [["", "Page breaks included from the original print source"]] : [],
+    ["aria", "Content is enhanced with ARIA roles to optimize organization and facilitate navigation"],
+    ["audioDescription", "Audio descriptions"],
+    ["braille", "Braille"],
+    ["fullRubyAnnotations", "Full ruby annotations"],
+    ["highContrastAudio", "High contrast between foreground and background audio"],
+    ["highContrastDisplay", "High contrast between foreground text and background"],
+    ["largePrint", "Large print"],
+    ["rubyAnnotations", "Some ruby annotations"],
+    ["signLanguage", "Sign language"],
+    ["tactileGraphic", "Tactile graphics have been integrated to facilitate access to visual elements for blind people"],
+    ["tactileObject", "Tactile 3D objects"],
+    ["ttsMarkup", "Text-to-speech hinting provided"]
+  ].filter(([feature]) => !feature || m.features.has(feature)).map(([, text2]) => text2);
+}
+
 // ../convert/build/model.js
 init_globals();
 var import_path10 = __toESM(require_path_browserify(), 1);
-var import_xpath4 = __toESM(require_xpath(), 1);
+var import_xpath5 = __toESM(require_xpath(), 1);
 
 // ../convert/build/chapter-split.js
 init_globals();
@@ -28249,7 +28455,7 @@ function hasRealContent(node) {
 }
 
 // ../convert/build/model.js
-var select3 = import_xpath4.default.useNamespaces({ html: "http://www.w3.org/1999/xhtml" });
+var select4 = import_xpath5.default.useNamespaces({ html: "http://www.w3.org/1999/xhtml" });
 var LONG_NESTED_DOCUMENT_BYTES = 50 * 1024;
 async function buildSiteModel(epub, options = {}) {
   const metadata = {
@@ -28435,7 +28641,7 @@ function buildTocEntry(item, sourceToOutput, idToOutput, cutPointToOutput) {
 function collectNavLinks(nav) {
   if (!nav)
     return [];
-  const links = select3(".//html:a", nav);
+  const links = select4(".//html:a", nav);
   return links.map((link) => ({ href: link.getAttribute("href") ?? "", title: normalizeWhitespace(link.textContent ?? "") })).filter((link) => link.href && link.title);
 }
 function rewriteSourceHref(href, sourceToOutput, idToOutput = /* @__PURE__ */ new Map(), cutPointToOutput = /* @__PURE__ */ new Map(), stripCutPoint = false) {
@@ -28843,7 +29049,7 @@ function renderInfo(doc, site, coverHref) {
   clearElement(dl);
   addMetadataRow(doc, dl, "Title", site.metadata.title);
   addMetadataRow(doc, dl, "Author", site.metadata.author);
-  addMetadataRow(doc, dl, "Date", site.metadata.date);
+  addMetadataRow(doc, dl, "Date", site.metadata.date && displayDate(site.metadata.date));
 }
 function renderAccessibilityInfo(doc, sections, bookLanguage) {
   const body = doc.querySelector("#webbook-info .webbook-info-body");
@@ -29266,7 +29472,7 @@ function addContentsNarration(html, audioHref, vttHref) {
 init_globals();
 init_fs();
 var import_path14 = __toESM(require_path_browserify(), 1);
-var import_xpath5 = __toESM(require_xpath(), 1);
+var import_xpath6 = __toESM(require_xpath(), 1);
 
 // ../convert/build/vtt.js
 init_globals();
@@ -29486,7 +29692,7 @@ async function runFfmpeg2(args) {
 }
 
 // ../convert/build/audio.js
-var select4 = import_xpath5.default.useNamespaces({
+var select5 = import_xpath6.default.useNamespaces({
   epub: "http://www.idpf.org/2007/ops",
   smil: "http://www.w3.org/ns/SMIL"
 });
@@ -29592,7 +29798,7 @@ function chooseAudioEncodingSettings(properties, audioExt) {
 }
 async function getMediaSegments(page) {
   const smildoc = await parse(page.moPath);
-  const textElms = select4("//smil:text", smildoc);
+  const textElms = select5("//smil:text", smildoc);
   const mediaSegments = [];
   textElms.forEach((textElm) => {
     const textSrc = resolveSmilReference(page.moPath, textElm.getAttribute("src") ?? "", page.sourcePath);
@@ -29600,7 +29806,7 @@ async function getMediaSegments(page) {
       return;
     if (!textElm.parentNode)
       return;
-    const audioElms = select4(".//smil:audio", textElm.parentNode);
+    const audioElms = select5(".//smil:audio", textElm.parentNode);
     audioElms.forEach((audioElm) => {
       const clipBegin = audioElm.getAttribute("clipBegin");
       const clipEnd = audioElm.getAttribute("clipEnd");
@@ -29785,212 +29991,6 @@ function resolveSmilReference(smilPath, reference, pageSourcePath) {
 
 // ../convert/build/convert.js
 init_node_stubs();
-
-// ../convert/build/accessibility-info.js
-init_globals();
-var import_xpath6 = __toESM(require_xpath(), 1);
-var import_xmldom2 = __toESM(require_lib2(), 1);
-var select5 = import_xpath6.default.useNamespaces({ opf: "http://www.idpf.org/2007/opf" });
-async function readAccessibilityInfo(packageFilename) {
-  const doc = await parse(packageFilename);
-  return accessibilitySections(readMetadata(doc));
-}
-function readMetadata(doc) {
-  const metas = select5("//opf:metadata/opf:meta", doc);
-  const links = select5("//opf:metadata/opf:link", doc);
-  const values = (property) => metas.flatMap((meta) => {
-    if (meta.getAttribute("property") === property)
-      return [(meta.textContent ?? "").trim()];
-    if (meta.getAttribute("name") === property)
-      return [(meta.getAttribute("content") ?? "").trim()];
-    return [];
-  }).filter(Boolean);
-  const list = (property) => values(property).flatMap((value) => value.split(",").map((item) => item.trim())).filter(Boolean);
-  const linkHrefs = (rel) => links.filter((link) => (link.getAttribute("rel") ?? "").split(/\s+/).includes(rel)).map((link) => link.getAttribute("href") ?? "").filter(Boolean);
-  const summaryMeta = metas.find((meta) => meta.getAttribute("property") === "schema:accessibilitySummary" || meta.getAttribute("name") === "schema:accessibilitySummary");
-  const packageElm = doc.documentElement;
-  const metadataElm = select5("//opf:metadata", doc)[0];
-  const langOf = (elm) => elm?.getAttribute("xml:lang") || elm?.getAttribute("lang") || "";
-  const firstLanguage = (select5('//opf:metadata/*[local-name()="language"]', doc)[0]?.textContent ?? "").trim();
-  const certifier = metas.find((meta) => meta.getAttribute("property") === "a11y:certifiedBy");
-  const certifierId = certifier?.getAttribute("id");
-  const certificationDate = certifierId ? (metas.find((meta) => meta.getAttribute("property") === "dcterms:date" && meta.getAttribute("refines") === `#${certifierId}`)?.textContent ?? "").trim() : "";
-  return {
-    features: new Set(list("schema:accessibilityFeature")),
-    accessModes: list("schema:accessMode"),
-    accessModesSufficient: values("schema:accessModeSufficient"),
-    hazards: new Set(list("schema:accessibilityHazard")),
-    summary: summaryMeta ? (summaryMeta.textContent || summaryMeta.getAttribute("content") || "").trim() : "",
-    summaryLang: langOf(summaryMeta) || langOf(metadataElm) || langOf(packageElm) || firstLanguage,
-    prePaginated: values("rendition:layout").includes("pre-paginated"),
-    conformsTo: [...values("dcterms:conformsTo"), ...linkHrefs("dcterms:conformsTo")],
-    certifiedBy: (certifier?.textContent ?? "").trim(),
-    certifierCredential: values("a11y:certifierCredential")[0] ?? "",
-    certificationDate,
-    certifierReport: linkHrefs("a11y:certifierReport")[0] ?? "",
-    exemptions: list("a11y:exemption")
-  };
-}
-function accessibilitySections(m) {
-  const sections = [];
-  const add2 = (heading, texts) => {
-    if (texts.length)
-      sections.push({ heading, statements: texts.map((text2) => ({ text: text2 })) });
-  };
-  add2("Ways of reading", waysOfReading(m));
-  sections.push(conformance(m));
-  add2("Navigation", navigation(m));
-  add2("Rich content", richContent(m));
-  add2("Hazards", hazards(m));
-  if (m.summary) {
-    sections.push({ heading: "Accessibility summary", statements: [{ text: m.summary, lang: m.summaryLang }] });
-  }
-  if (m.exemptions.some((value) => ["eaa-disproportionate-burden", "eaa-fundamental-alteration", "eaa-microenterprise"].includes(value))) {
-    add2("Legal considerations", ["This publication claims an accessibility exemption in some jurisdictions"]);
-  }
-  add2("Additional accessibility information", additionalInformation(m));
-  return sections;
-}
-function waysOfReading(m) {
-  const out = [];
-  const has = (feature) => m.features.has(feature);
-  if (has("displayTransformability")) {
-    out.push("Appearance of the text and page layout can be modified according to the capabilities of the reading system (font family and font size, spaces between paragraphs, sentences, words, and letters, as well as color of background and text)");
-  } else if (m.prePaginated) {
-    out.push("Text and page layout cannot be modified as the reading experience is close to a print version, but reading systems can still provide zooming options");
-  } else {
-    out.push("No information about appearance modifiability is available");
-  }
-  const onlyMode = (mode) => m.accessModes.length > 0 && m.accessModes.every((value) => value === mode);
-  const sufficientIsTextual = m.accessModesSufficient.some((value) => value.split(",").map((item) => item.trim()).join(",") === "textual");
-  const allTextual = onlyMode("textual") || sufficientIsTextual;
-  const someText = m.accessModes.includes("textual") || m.accessModesSufficient.some((value) => value.split(",").map((item) => item.trim()).includes("textual"));
-  const textualAlternatives = ["longDescription", "alternativeText", "describedMath", "transcript"].some(has);
-  if (allTextual)
-    out.push("All content can be read as read aloud speech or dynamic braille");
-  else if (someText || textualAlternatives)
-    out.push("Not all of the content will be readable as read aloud speech or dynamic braille");
-  else if (onlyMode("auditory") || onlyMode("visual") && !someText)
-    out.push("The content is not readable as read aloud speech or dynamic braille");
-  else
-    out.push("No information about nonvisual reading is available");
-  if (textualAlternatives)
-    out.push("Has alternative text descriptions for images");
-  if (has("synchronizedAudioText"))
-    out.push("All the content is available as prerecorded audio synchronized with text");
-  else if (m.accessModesSufficient.some((value) => value.trim() === "auditory"))
-    out.push("Audiobook with no text alternative");
-  else if (m.accessModes.includes("auditory"))
-    out.push("Prerecorded audio clips are embedded in the content");
-  return out;
-}
-function conformance(m) {
-  let epub = "";
-  let wcag = "";
-  let level = "";
-  for (const claim of m.conformsTo) {
-    const v11 = claim.match(/EPUB Accessibility 1\.1 - WCAG (2\.[0-2]) Level (A+)/);
-    if (v11) {
-      [epub, wcag, level] = ["1.1", v11[1], v11[2]];
-      break;
-    }
-    const v10 = claim.match(/idpf\.org\/epub\/a11y\/accessibility-20170105\.html#wcag-(a+)\b/i);
-    if (v10) {
-      [epub, wcag, level] = ["1.0", "2.0", v10[1].toUpperCase()];
-      break;
-    }
-  }
-  const statements = [];
-  if (!epub) {
-    statements.push({ text: "No information is available" });
-  } else {
-    statements.push({ text: {
-      AAA: "The publication contains a conformance statement that it meets the EPUB Accessibility and WCAG 2 Level AAA standard",
-      AA: "The publication contains a conformance statement that it meets the EPUB Accessibility and WCAG 2 Level AA standard",
-      A: "The publication contains a conformance statement that it meets the EPUB Accessibility and WCAG 2 Level A standard"
-    }[level] ?? "Conformance to accepted standards for accessibility of this publication cannot be determined" });
-  }
-  if (m.certifiedBy)
-    statements.push({ text: `The publication was certified by ${m.certifiedBy}` });
-  if (m.certifierCredential) {
-    statements.push(/^https?:/.test(m.certifierCredential) ? { text: `The certifier's credential is ${m.certifierCredential}`, href: m.certifierCredential } : { text: `The certifier's credential is ${m.certifierCredential}` });
-  }
-  if (epub)
-    statements.push({ text: `This publication claims to meet EPUB Accessibility ${epub} Web Content Accessibility Guidelines (WCAG) ${wcag} Level ${level}` });
-  if (m.certificationDate)
-    statements.push({ text: `The publication was certified on ${displayDate(m.certificationDate)}` });
-  if (m.certifierReport)
-    statements.push({ text: "For more information refer to the certifier's report", href: m.certifierReport });
-  return { heading: "Conformance", statements };
-}
-function displayDate(value) {
-  const day = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
-  if (!day)
-    return value;
-  const date = new Date(Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3])));
-  if (Number.isNaN(date.getTime()) || date.getUTCDate() !== Number(day[3]))
-    return value;
-  return new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(date);
-}
-function navigation(m) {
-  return [
-    ["pageNavigation", "Page list to go to pages from the print source version"],
-    ["structuralNavigation", "Elements such as headings, tables, etc for structured navigation"],
-    ["index", "Index with links to referenced entries"],
-    ["tableOfContents", "Table of contents to all chapters of the text via links"]
-  ].filter(([feature]) => m.features.has(feature)).map(([, text2]) => text2);
-}
-function richContent(m) {
-  return [
-    ["longDescription", "Information-rich images are described by extended descriptions"],
-    ["latex-chemistry", "Chemical formulas in accessible format (LaTeX)"],
-    ["MathML-chemistry", "Chemical formulas in accessible format (MathML)"],
-    ["describedMath", "Text descriptions of math are provided"],
-    ["latex", "Math formulas in accessible format (LaTeX)"],
-    ["MathML", "Math formulas in accessible format (MathML)"],
-    ["closedCaptions", "Videos included in publications have closed captions"],
-    ["openCaptions", "Videos included in publications have open captions"],
-    ["transcript", "Transcript(s) provided"]
-  ].filter(([feature]) => m.features.has(feature)).map(([, text2]) => text2);
-}
-function hazards(m) {
-  const has = (hazard) => m.hazards.has(hazard);
-  if (has("none") || has("noFlashingHazard") && has("noMotionSimulationHazard") && has("noSoundHazard")) {
-    return ["The publication contains no hazards"];
-  }
-  if (has("unknown") || has("unknownFlashingHazard") && has("unknownMotionSimulationHazard") && has("unknownSoundHazard")) {
-    return ["The presence of hazards is unknown"];
-  }
-  return [
-    ["flashing", "The publication contains flashing content that can cause photosensitive seizures"],
-    ["motionSimulation", "The publication contains motion simulations that can cause motion sickness"],
-    ["sound", "The publication contains sounds that can cause sensitivity issues"],
-    ["unknownFlashingHazard", "The presence of flashing content that can cause photosensitive seizures could not be determined"],
-    ["unknownMotionSimulationHazard", "The presence of motion simulations that can cause motion sickness could not be determined"],
-    ["unknownSoundHazard", "The presence of sounds that can cause sensitivity issues could not be determined"],
-    ["noFlashingHazard", "The publication does not contain flashing content that can cause photosensitive seizures"],
-    ["noMotionSimulationHazard", "The publication does not contain motion simulations that can cause motion sickness"],
-    ["noSoundHazard", "The publication does not contain sounds that can cause sensitivity issues"]
-  ].filter(([hazard]) => has(hazard)).map(([, text2]) => text2);
-}
-function additionalInformation(m) {
-  const pageBreaks = m.features.has("pageBreakMarkers") || m.features.has("printPageNumbers");
-  return [
-    ...pageBreaks ? [["", "Page breaks included from the original print source"]] : [],
-    ["aria", "Content is enhanced with ARIA roles to optimize organization and facilitate navigation"],
-    ["audioDescription", "Audio descriptions"],
-    ["braille", "Braille"],
-    ["fullRubyAnnotations", "Full ruby annotations"],
-    ["highContrastAudio", "High contrast between foreground and background audio"],
-    ["highContrastDisplay", "High contrast between foreground text and background"],
-    ["largePrint", "Large print"],
-    ["rubyAnnotations", "Some ruby annotations"],
-    ["signLanguage", "Sign language"],
-    ["tactileGraphic", "Tactile graphics have been integrated to facilitate access to visual elements for blind people"],
-    ["tactileObject", "Tactile 3D objects"],
-    ["ttsMarkup", "Text-to-speech hinting provided"]
-  ].filter(([feature]) => !feature || m.features.has(feature)).map(([, text2]) => text2);
-}
 
 // ../convert/build/content-transform.js
 init_globals();
