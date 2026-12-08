@@ -57,7 +57,7 @@ or is inside the EPUB or the template (through links too), since replacing it wo
 written there. At the end, [`finalizeOutput`](../convert/src/output.ts#L64) moves it into place: an
 earlier book in the output folder is moved aside first and deleted only once the new one is there.
 If anything fails, [`discardOutputStaging`](../convert/src/output.ts#L73) deletes the temporary
-folder, so a failed conversion never leaves a half-written book behind. The log (`output.log`) starts here
+folder, so a failed conversion never leaves a half-written book behind. The log (`…-conversion.log`, beside the book's folder) starts here
 ([`logger/`](../convert/src/logger/)).
 
 ### 2. Read the EPUB
@@ -245,7 +245,8 @@ Some decisions behind this:
   WAV, bitrates from FFmpeg's report of the input, and an MP3's length from FFmpeg's sample count
   ([`utils.ts`](../convert/src/utils.ts)). There's no ffprobe to install.
 - **The enhancements were chosen by listening** to the demo books. They can change a recording a
-  lot, so `--audio-enhance` lets you pick them, and `--no-audio-cleanup` turns all cleanup off.
+  lot, so `--audio-enhance` lets you pick them, and `--no-audio-cleanup` turns all cleanup off,
+  enhancements included.
 - **The audio cache** (`--audio-cache`) is for development. It reuses a page's audio if its clips
   and settings haven't changed ([`audio-cache.ts`](../convert/src/audio-cache.ts#L25)). Its version
   number (`MERGE_VERSION`) goes up whenever the audio a conversion makes would be different.
@@ -313,7 +314,7 @@ so a source chapter called `about.xhtml` becomes `about-content.html`, and its l
 - With `--check`, Ace (on the EPUB) and axe (on the output) run if they're installed
   ([`runOptionalChecks`](../convert/src/optional-checks.ts#L12)).
 - The report starts with the beta warning, if the book uses a UI channel, and the source record.
-- The report is written as Markdown
+- The report is written as Markdown, beside the book's folder
   ([`writeConversionReport`](../convert/src/conversion-report.ts#L149)).
 
 ### 11. Finish

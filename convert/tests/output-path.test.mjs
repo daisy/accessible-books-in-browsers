@@ -33,7 +33,7 @@ test('the output folder may not be, contain or be inside the EPUB or the templat
  }finally{await fs.rm(dir,{recursive:true,force:true});}
 });
 
-test('a finished book replaces the earlier one, and nothing is left beside it',async()=>{
+test('a finished book replaces the earlier one, with only its report and log beside it',async()=>{
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'webbook-output-replace-'));
  try{
   const source=await book(dir),output=path.join(dir,'web');
@@ -41,7 +41,9 @@ test('a finished book replaces the earlier one, and nothing is left beside it',a
   convert(source,output);
   await assert.rejects(fs.access(path.join(output,'stale.txt')));
   await fs.access(path.join(output,'index.html'));
-  assert.deepEqual((await fs.readdir(dir)).sort(),['book','web']);
+  assert.deepEqual((await fs.readdir(dir)).sort(),['book','web','web-conversion-report.md','web-conversion.log']);
+  // The report and log describe the conversion; they aren't part of the book
+  for(const name of ['conversion-report.md','output.log','web-conversion.log'])await assert.rejects(fs.access(path.join(output,name)));
  }finally{await fs.rm(dir,{recursive:true,force:true});}
 });
 

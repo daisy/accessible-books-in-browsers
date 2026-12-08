@@ -1,9 +1,13 @@
 # The conversion report and log
 
-Every conversion writes two files next to the web book.
+Every conversion writes two files beside the web book's folder, not in it: they describe the
+conversion and aren't part of the book. Converting into `out/moby-dick` writes:
 
-- `conversion-report.md` is the report, for people to read.
-- `output.log` is what the converter did, step by step.
+- `out/moby-dick-conversion-report.md`, the report, for people to read.
+- `out/moby-dick-conversion.log`, what the converter did, step by step.
+
+The browser converter's zip holds the book's folder with the report beside it. In DAISY Pipeline the
+report is the job's Conversion report result, and the log's messages are the job's messages.
 
 There's no machine-readable report. Its format was never defined, and a book shouldn't carry a file
 that tools could come to rely on. Code that converts books gets the same content, as the
@@ -141,7 +145,7 @@ the person converting confirmed the EPUB passes EPUBCheck.
 
 ## The log
 
-`output.log` has everything the converter said while converting, each with its time and level
+The log (`…-conversion.log`) has everything the converter said while converting, each with its time and level
 (`info` or `warn`). It's set up in
 [`logger/index.ts`](../convert/src/logger/index.ts), and the same messages go to the terminal.
 

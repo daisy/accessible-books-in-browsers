@@ -1,7 +1,6 @@
 import type { PublisherCounts } from './publisher-selectors.js';
 import fs from 'fs-extra';
 import type { OutputPaths } from './output.js';
-import { outputPath } from './output.js';
 
 export type ReportWarning = {
     kind: string;
@@ -148,7 +147,7 @@ export class ConversionReport {
 // (the browser converter) gets the same data as convert()'s result.
 export async function writeConversionReport(report: ConversionReport, paths: OutputPaths): Promise<ConversionReportData> {
     const data = report.data();
-    await fs.writeFile(outputPath(paths, 'conversion-report.md'), reportMarkdown(data));
+    await fs.writeFile(paths.reportFile, reportMarkdown(data));
     return data;
 }
 

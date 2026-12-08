@@ -7,11 +7,12 @@ function initLogger(logFilename?: string, level = 'info'): void {
         fs.removeSync(logFilename);
     }
 
-    const alignedWithColors = format.combine(
-        format.colorize(),
+    // One line per message, "level: message": colored in a terminal, plain when another program reads
+    // it (the DAISY Pipeline module turns each line into a job message at its level)
+    const consoleFormat = format.combine(
+        ...(process.stdout.isTTY ? [format.colorize()] : []),
         format.timestamp(),
-        format.align(),
-        format.printf(info => `${info.level}: ${info.message}\n`)
+        format.printf(info => `${info.level}: ${info.message}`)
     );
 
     const alignedWithTime = format.combine(
@@ -21,7 +22,7 @@ function initLogger(logFilename?: string, level = 'info'): void {
     );
 
     const consoleTransport = new winston.transports.Console({
-        format: alignedWithColors
+        format: consoleFormat
     });
 
     const transports: winston.transport[] = logFilename

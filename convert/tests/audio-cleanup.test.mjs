@@ -29,7 +29,7 @@ test('default cleanup and optional enhancements build a timing-preserving filter
         ['asubcut', 'acrossover', 'equalizer', 'equalizer', 'equalizer', 'acompressor', 'afftdn', 'deesser', 'adeclick']);
     assert.deepEqual(fadeFilters(.005, defaults), []);
     assert.deepEqual(cleanupFilters(audioCleanupSettings(false, [])), []);
-    assert.throws(() => parseAudioEnhancements('warm-eq,watery'), /Invalid --audio-enhance value: watery/);
+    assert.throws(() => parseAudioEnhancements('warm-eq,watery'), /Unknown extra enhancement \(--audio-enhance\): watery/);
 });
 
 test('audio findings distinguish loud, quiet, and clipped generated files', async () => {
@@ -82,5 +82,5 @@ function generate(output, source, filter) {
 
 test('"none" turns the optional enhancements off', () => {
     assert.deepEqual(parseAudioEnhancements('none'), []);
-    assert.throws(() => parseAudioEnhancements('none,warm-eq'), /Invalid --audio-enhance value: none/);
+    assert.throws(() => parseAudioEnhancements('none,warm-eq'), /Unknown extra enhancement \(--audio-enhance\): none/);
 });

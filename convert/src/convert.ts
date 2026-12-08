@@ -26,6 +26,7 @@ import { isExternalHref } from './ids.js';
 import { createHash } from 'crypto';
 import { JSDOM } from 'jsdom';
 import { runOptionalChecks } from './optional-checks.js';
+import { DEFAULT_UI_CHANNEL } from './options.js';
 import { audioCleanupSettings, cleanupFilters, type AudioEnhancement, type AudioCleanupSettings } from './audio-cleanup.js';
 
 // Half the cores, up to 4: pages also cut their clips 4 at a time (audio.ts)
@@ -51,8 +52,8 @@ export type ConvertOptions = {
 };
 
 async function convert(input: string, output: string, template: string, options: ConvertOptions = {}): Promise<ConversionReportData> {
-    if (options.remoteUi === false && options.uiBaseUrl) throw new Error('--no-remote-ui cannot be combined with --ui-base-url.');
-    const channelValue = options.uiBaseUrl || (options.remoteUi !== false ? process.env.WEBBOOK_UI_BASE_URL || 'https://daisy.org/webbook/ui/releases/v0/' : undefined);
+    if (options.remoteUi === false && options.uiBaseUrl) throw new Error('Reader updates are off, so there can’t be a reader update channel (--no-remote-ui with --ui-base-url).');
+    const channelValue = options.uiBaseUrl || (options.remoteUi !== false ? process.env.WEBBOOK_UI_BASE_URL || DEFAULT_UI_CHANNEL : undefined);
     if (options.remoteUi && !channelValue) throw new Error('The beta UI channel is not configured. Supply --ui-base-url or WEBBOOK_UI_BASE_URL.');
     let channel: string | undefined;
     if (channelValue) {
@@ -88,8 +89,8 @@ async function convert(input: string, output: string, template: string, options:
         });
         if (options.headingTitles !== false) {
             winston.info(site.headingTitles
-                ? 'Every page is titled with the book title, so pages are titled by their first other heading'
-                : 'Pages have their own titles, so --heading-titles has no effect');
+                ? 'Every page is titled with the book title, so each page is titled by its first other heading instead'
+                : 'Pages have their own titles, so they keep them');
         }
         if (options.identifier) {
             winston.info(`Using book ID ${options.identifier} (EPUB identifier: ${site.metadata.identifier || 'none'})`);
@@ -101,7 +102,7 @@ async function convert(input: string, output: string, template: string, options:
             ...(options.language ? { override: site.metadata.language } : {}),
             effective: site.metadata.language
         }, {
-            ...(options.publisherStyles === false ? { '--no-publisher-styles': true } : { 'publisher styles': true }),
+            'publisher styles': options.publisherStyles !== false,
             'heading titles': options.headingTitles !== false,
             'split chapters': options.splitChapters !== false,
             'small audio': options.smallAudio === true,
@@ -113,9 +114,12 @@ async function convert(input: string, output: string, template: string, options:
         await imageRegistry.configureFonts(epub.basedir, epub.packageFilename, report);
         report.provenance = { source: path.basename(input), identifier: site.metadata.identifier || '', converter: converterVersion };
         if (channel) {
-            report.betaWarning = `READER UPDATES: this book will receive reader updates from the beta channel at ${channel}. To choose a fixed bundled copy, use --no-remote-ui. The address and releases may change; a new contract requires reconverting from the source EPUB. Keep the EPUB.`;
-            winston.warn(report.betaWarning);
-        } else winston.info('READER UPDATES: fixed bundled reader selected with --no-remote-ui. This book will not receive channel updates.');
+            // Said on the command line, in Pipeline's job messages and in the report, so it names the
+            // option rather than a flag (user, 2026-12-07)
+            report.betaWarning = `Reader updates are on (beta): this book will load newer versions of its reading interface from ${channel}. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.`;
+            // A notice, not a problem: info, so Pipeline doesn't show it as a warning
+            winston.info(report.betaWarning);
+        } else winston.info('Reader updates are off: this book keeps the reading interface it was converted with.');
         const audioCache = openAudioCache(options.audioCache, site.bookId);
         const cleanup = audioCleanupSettings(options.audioCleanup !== false, options.audioEnhance ?? []);
         const accessibility = await readAccessibilityInfo(epub.packageFilename);
@@ -234,8 +238,8 @@ async function convert(input: string, output: string, template: string, options:
         report.finishBookWarnings();
         if (options.check !== true) {
             report.checks.push(
-                { name: 'Ace', status: 'not requested', detail: 'Run with --check to request this check.' },
-                { name: 'axe', status: 'not requested', detail: 'Run with --check to request this check.' }
+                { name: 'Ace', status: 'not requested', detail: 'Available from the command line, with --check.' },
+                { name: 'axe', status: 'not requested', detail: 'Available from the command line, with --check.' }
             );
         }
         if (options.check === true) await runOptionalChecks(input, outputPaths, report);
@@ -328,7 +332,7 @@ async function addAudioReport(
             report.warning('Audio clipping', `${finding.clippingSamples} samples are at or near full scale. Cleanup cannot restore clipped detail.`, finding.page);
         }
         if (finding.noiseFloorDb !== null && finding.noiseFloorDb > -35) {
-            report.warning('Audio noise floor', `Quietest measured stretch is ${finding.noiseFloorDb.toFixed(1)} dBFS; consider --audio-enhance noise.`, finding.page);
+            report.warning('Audio noise floor', `Quietest measured stretch is ${finding.noiseFloorDb.toFixed(1)} dBFS; consider the Noise reduction enhancement (--audio-enhance noise).`, finding.page);
         }
         if (median !== null && finding.loudnessLufs !== null && Math.abs(finding.loudnessLufs - median) > 6) {
             report.warning('Audio level', `Measured ${finding.loudnessLufs.toFixed(1)} LUFS, far from the book median of ${median.toFixed(1)} LUFS.`, finding.page);

@@ -24,6 +24,7 @@ export type PackageDocumentParseOptions = {
 
 async function parse(inputFilename: string, options: PackageDocumentParseOptions = {}): Promise<PackageDocument> {
     const doc = await fileio.parse(inputFilename);
+    requireEpub3(doc);
     const metadata = parseMetadata(doc, inputFilename);
     return {
         coverDocumentHref: parseGuideCoverHref(inputFilename, doc),
@@ -33,6 +34,17 @@ async function parse(inputFilename: string, options: PackageDocumentParseOptions
         ...pageProgression(doc),
         navFilename: getManifestItemHrefByProperty('nav', doc, inputFilename)
     };
+}
+
+// The converter accepts EPUB 3 only (user, 2026-12-07): its package document says version="3.0"
+// (or later). An EPUB 2 book is reported, not converted.
+function requireEpub3(doc: Document): void {
+    const version = (select('string(/opf:package/@version)', doc) as unknown as string).trim();
+    if (!(Number.parseFloat(version) >= 3)) {
+        throw new Error(version
+            ? `This is an EPUB ${version} publication. The converter accepts EPUB 3 publications only.`
+            : 'The package document has no version. The converter accepts EPUB 3 publications only.');
+    }
 }
 
 function parseGuideCoverHref(opfFilename: string, doc: Document): string | undefined {

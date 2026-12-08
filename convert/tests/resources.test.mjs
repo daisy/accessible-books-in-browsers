@@ -42,7 +42,7 @@ test('encoded file names, the book\'s own audio and video, and links to its cont
   // The contents list has the two chapters and nothing from the navigation document itself
   const toc=new JSDOM(await fs.readFile(path.join(output,'toc.html'),'utf8')).window.document;
   assert.deepEqual(Array.from(toc.querySelectorAll('#webbook-main a'),a=>a.getAttribute('href')),['index.html','two.html']);
-  const report=await fs.readFile(path.join(output,'conversion-report.md'),'utf8');
+  const report=await fs.readFile(output+'-conversion-report.md','utf8');
   assert(!/Broken links/.test(report),report.match(/Broken links[\s\S]{0,400}/)?.[0]);
  }finally{await fs.rm(dir,{recursive:true,force:true});}
 });

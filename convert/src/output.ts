@@ -5,7 +5,6 @@ import tmp from 'tmp';
 const OutputLayout = {
     audioDir: 'audio',
     imagesDir: 'images',
-    logFilename: 'output.log',
     serviceWorkerFilename: 'sw.js',
     vttDir: 'vtt'
 } as const;
@@ -15,9 +14,18 @@ export type OutputPaths = {
     stagingDir: string;
     audioDir: string;
     imagesDir: string;
+    // Beside the book's folder, not in it: they describe the conversion and aren't part of the
+    // book (user, 2026-12-07). out/moby-dick gets out/moby-dick-conversion-report.md and
+    // out/moby-dick-conversion.log.
+    reportFile: string;
     logFile: string;
     vttDir: string;
 };
+
+function besideOutput(output: string, suffix: string): string {
+    const folder = path.resolve(output);
+    return path.join(path.dirname(folder), path.basename(folder) + suffix);
+}
 
 async function createOutputStaging(output: string): Promise<OutputPaths> {
     tmp.setGracefulCleanup();
@@ -27,13 +35,15 @@ async function createOutputStaging(output: string): Promise<OutputPaths> {
         stagingDir,
         audioDir: path.join(stagingDir, OutputLayout.audioDir),
         imagesDir: path.join(stagingDir, OutputLayout.imagesDir),
-        logFile: path.join(stagingDir, OutputLayout.logFilename),
+        reportFile: besideOutput(output, '-conversion-report.md'),
+        logFile: besideOutput(output, '-conversion.log'),
         vttDir: path.join(stagingDir, OutputLayout.vttDir)
     };
 
     await fs.ensureDir(paths.audioDir);
     await fs.ensureDir(paths.imagesDir);
     await fs.ensureDir(paths.vttDir);
+    await fs.ensureDir(path.dirname(paths.reportFile));
     return paths;
 }
 

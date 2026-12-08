@@ -16,7 +16,7 @@ test('CLI announces the default channel, records an explicit bundled choice, and
   await fs.writeFile(path.join(source,'nav.xhtml'),'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Contents</title></head><body><nav epub:type="toc"><ol><li><a href="chapter.xhtml">Test</a></li></ol></nav></body></html>');
   const cli=fileURLToPath(new URL('../build/index.js',import.meta.url)),template=fileURLToPath(new URL('../template',import.meta.url));
   const run=(name,flags=[])=>{const output=path.join(dir,name);const stdout=execFileSync(process.execPath,[cli,'convert',source,output,template,...flags],{encoding:'utf8',stdio:'pipe',env:{...process.env,WEBBOOK_UI_BASE_URL:''}});return {output,stdout};};
-  const normal=run('default');assert.match(normal.stdout,/READER UPDATES/);assert.match(normal.stdout,/--no-remote-ui/);
+  const normal=run('default');assert.match(normal.stdout,/Reader updates are on/);assert.match(normal.stdout,/--no-remote-ui/);
   const doc=new JSDOM(await fs.readFile(path.join(normal.output,'index.html'),'utf8')).window.document;
   assert.equal(doc.querySelector('meta[name="webbook-ui-channel"]').content,'https://daisy.org/webbook/ui/releases/v0/');
   const bootstrap=await fs.readFile(path.join(normal.output,'src/js/bootstrap.js'),'utf8');
@@ -32,12 +32,12 @@ test('CLI announces the default channel, records an explicit bundled choice, and
   assert(!/^import /m.test(bootstrap));
   // The report is Markdown only; there's no JSON report
   await assert.rejects(fs.access(path.join(normal.output,'conversion-report.json')));
-  const report=await fs.readFile(path.join(normal.output,'conversion-report.md'),'utf8');
+  const report=await fs.readFile(normal.output+'-conversion-report.md','utf8');
   assert(report.includes('- reader updates: '+doc.querySelector('meta[name="webbook-ui-channel"]').content+'\n'));
-  assert.match(report,/^READER UPDATES: .*--no-remote-ui/m);
-  const bundled=run('bundled',['--no-remote-ui']);assert.match(bundled.stdout,/fixed bundled reader/);
+  assert.match(report,/^Reader updates are on \(beta\): .*--no-remote-ui/m);
+  const bundled=run('bundled',['--no-remote-ui']);assert.match(bundled.stdout,/Reader updates are off/);
   assert.equal(new JSDOM(await fs.readFile(path.join(bundled.output,'index.html'),'utf8')).window.document.querySelector('meta[name="webbook-ui-channel"]'),null);
-  assert.match(await fs.readFile(path.join(bundled.output,'conversion-report.md'),'utf8'),/^- reader updates: bundled \(fixed copy\)$/m);
+  assert.match(await fs.readFile(bundled.output+'-conversion-report.md','utf8'),/^- reader updates: bundled \(fixed copy\)$/m);
   const custom=run('custom',['--ui-base-url','http://127.0.0.1:9000/v0/']);assert.match(custom.stdout,/127.0.0.1:9000/);
   assert.throws(()=>run('conflicting',['--no-remote-ui','--ui-base-url','https://reader.example/v0/']));
  }finally{await fs.rm(dir,{recursive:true,force:true});}

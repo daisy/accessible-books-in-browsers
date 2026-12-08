@@ -25,11 +25,9 @@ async function main() {
                 throw new Error('--identifier must not be empty');
             }
             const language = options.language === undefined ? undefined : canonicalLanguage(options.language);
-            const audioEnhance: AudioEnhancement[] = options.audioEnhance === undefined
-                ? (options.audioCleanup ? [...AUDIO_ENHANCEMENTS] : []) : parseAudioEnhancements(options.audioEnhance);
-            if (!options.audioCleanup && audioEnhance.length) {
-                throw new Error('--audio-enhance cannot be used with --no-audio-cleanup');
-            }
+            // The enhancements are part of the cleanup, so with it off they're ignored (user, 2026-12-07)
+            const audioEnhance: AudioEnhancement[] = !options.audioCleanup ? []
+                : options.audioEnhance === undefined ? [...AUDIO_ENHANCEMENTS] : parseAudioEnhancements(options.audioEnhance);
             await convert(
                 path.resolve(process.cwd(), input),
                 path.resolve(process.cwd(), output),

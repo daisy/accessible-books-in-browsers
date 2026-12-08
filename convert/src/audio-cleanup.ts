@@ -41,7 +41,7 @@ export function parseAudioEnhancements(value: string): AudioEnhancement[] {
     const names = value.split(',').map(name => name.trim()).filter(Boolean);
     const invalid = names.filter(name => !AUDIO_ENHANCEMENTS.includes(name as AudioEnhancement));
     if (invalid.length) {
-        throw new Error(`Invalid --audio-enhance value: ${invalid.join(', ')}. Use ${AUDIO_ENHANCEMENTS.join(', ')}, or none.`);
+        throw new Error(`Unknown extra enhancement (--audio-enhance): ${invalid.join(', ')}. Use ${AUDIO_ENHANCEMENTS.join(', ')}, or none.`);
     }
     return Array.from(new Set(names)) as AudioEnhancement[];
 }

@@ -6,11 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { CONVERTER_OPTIONS } from '../build/options.js';
 import { libraryXpl, optionsTable, pipelineOptions, scriptXpl, XPROC_FOLDER } from '../scripts/pipeline-script.mjs';
 
-const xproc = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../pipeline-module/epub-to-webbook', XPROC_FOLDER);
-const regenerate = 'Run: node convert/scripts/pipeline-script.mjs pipeline-module/epub-to-webbook';
+const xproc = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../pipeline-module/epub3-to-webbook', XPROC_FOLDER);
+const regenerate = 'Run: node convert/scripts/pipeline-script.mjs pipeline-module/epub3-to-webbook';
 
 test('the Pipeline script\'s XProc files are generated from the options list', async () => {
-    assert.equal(await fs.readFile(path.join(xproc, 'epub-to-webbook.xpl'), 'utf8'), scriptXpl(), regenerate);
+    assert.equal(await fs.readFile(path.join(xproc, 'epub3-to-webbook.xpl'), 'utf8'), scriptXpl(), regenerate);
     assert.equal(await fs.readFile(path.join(xproc, 'library.xpl'), 'utf8'), libraryXpl(), regenerate);
 });
 

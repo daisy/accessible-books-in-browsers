@@ -49,7 +49,7 @@ test('the book\'s scripts, event handlers and script links are removed and repor
   // An SVG image keeps its picture, without its scripts
   const svg=await fs.readFile(path.join(output,'images/picture.svg'),'utf8');
   assert(!/svgFileRan|<script|onload/.test(svg),svg);assert.match(svg,/<circle[^>]*fill="blue"/);
-  const report=await fs.readFile(path.join(output,'conversion-report.md'),'utf8');
+  const report=await fs.readFile(output+'-conversion-report.md','utf8');
   for(const kind of ['Scripts removed','Event handler attributes removed','Script links removed'])assert(report.includes(kind),kind);
  }finally{await fs.rm(dir,{recursive:true,force:true});}
 });
