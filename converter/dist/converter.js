@@ -25486,6 +25486,7 @@ var ffmpegPath = "ffmpeg";
 async function configureFfmpeg() {
   if (configured)
     return;
+  skipCapabilityCheck();
   const fromEnvironment = globalThis.process?.env?.WEBBOOK_FFMPEG?.trim();
   if (fromEnvironment) {
     await checkBinary(fromEnvironment, "WEBBOOK_FFMPEG names a file that is missing or not executable");
@@ -25494,6 +25495,12 @@ async function configureFfmpeg() {
     await useInstalledFfmpeg("ffmpeg-static");
   }
   configured = true;
+}
+function skipCapabilityCheck() {
+  const command = ffmpeg_wasm_default.prototype;
+  if (command && typeof command._checkCapabilities === "function") {
+    command._checkCapabilities = (callback) => callback();
+  }
 }
 function configuredFfmpegPath() {
   return ffmpegPath;
