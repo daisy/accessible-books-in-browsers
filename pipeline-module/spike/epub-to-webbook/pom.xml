@@ -8,12 +8,12 @@
   <parent>
     <groupId>org.daisy.pipeline.modules</groupId>
     <artifactId>modules-parent</artifactId>
-    <version>1.15.6-SNAPSHOT</version>
-    <relativePath>../../../../pipeline-ui/engine/modules/parent/</relativePath>
+    <version>1.15.5</version>
+    <relativePath/>
   </parent>
 
   <artifactId>epub-to-webbook</artifactId>
-  <version>0.0.1-SNAPSHOT</version>
+  <version>0.1.0</version>
   <packaging>bundle</packaging>
 
   <name>DAISY Pipeline 2 module :: EPUB to web book spike</name>
@@ -46,6 +46,9 @@
   </dependencies>
 
   <properties>
+    <!-- The converter, built by convert/scripts/build-node-bundle.mjs. It goes in the jar under
+         webbook-converter/ and is unpacked on first use. -->
+    <webbook.converter.bundle>${project.basedir}/build/webbook-converter</webbook.converter.bundle>
     <expose-services>
       org.daisy.pipeline.modules.impl.Module_epub_to_webbook,
       org.daisy.pipeline.script.impl.XProcScript_epub_to_webbook,
@@ -54,7 +57,39 @@
   </properties>
 
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <resource>
+        <directory>${webbook.converter.bundle}</directory>
+        <targetPath>webbook-converter</targetPath>
+      </resource>
+    </resources>
     <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>3.5.0</version>
+        <executions>
+          <execution>
+            <id>require-converter-bundle</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireFilesExist>
+                  <files>
+                    <file>${webbook.converter.bundle}/files.txt</file>
+                  </files>
+                  <message>Build the converter first: node convert/scripts/build-node-bundle.mjs ${webbook.converter.bundle}</message>
+                </requireFilesExist>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.apache.felix</groupId>
         <artifactId>maven-bundle-plugin</artifactId>
