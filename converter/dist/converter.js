@@ -26494,7 +26494,7 @@ function initLogger(logFilename, level = "info") {
   if (logFilename && fs_default.existsSync(logFilename)) {
     fs_default.removeSync(logFilename);
   }
-  const consoleFormat = format.combine(...process.stdout.isTTY ? [format.colorize()] : [], format.timestamp(), format.printf((info) => `${info.level}: ${info.message}`));
+  const consoleFormat = format.combine(...process.stdout?.isTTY ? [format.colorize()] : [], format.timestamp(), format.printf((info) => `${info.level}: ${info.message}`));
   const alignedWithTime = format.combine(format.timestamp(), format.align(), format.printf((info) => `${info.timestamp}
 ${info.level}:
 ${info.message}
