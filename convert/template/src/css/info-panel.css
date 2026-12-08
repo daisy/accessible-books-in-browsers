@@ -32,6 +32,24 @@
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
+        /* One type scale for the whole panel (user, 2026-12-08: "inconsistent with font sizes"):
+           text at the panel's own size, never the page's reading size; every section's heading
+           alike; smaller text only for notes */
+        font-size: var(--size-step-0);
+        line-height: 1.5;
+        & > :is(section, details) > h3,
+        & > details > summary {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        & > section > h3,
+        & > details[open] > summary { margin-block-end: .75rem; }
+        /* Accessibility's source line sits right under its heading */
+        & > #webbook-accessibility > h3 { margin-block-end: 0; }
+        summary { font-size: inherit; }
+        p { margin: 0; }
     }
     /* Each label on the same line as its value */
     dl {
@@ -64,18 +82,6 @@
         text-decoration: none;
     }
     #webbook-progress {
-        h3 {
-            font-size: 0.75rem;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--webbook-muted-fg);
-            margin: 0 0 .75rem;
-        }
-        p {
-            margin: 0;
-            font-size: var(--size-step-0);
-        }
         progress {
             appearance: none;
             width: 100%;
@@ -98,7 +104,6 @@
         }
         #webbook-progress-count {
             color: var(--theme-fg);
-            font-size: var(--size-step-0);
             font-weight: 700;
             text-align: end;
         }
@@ -115,10 +120,6 @@
     border-top: var(--webbook-panel-border);
     padding-top: 1.25rem;
 
-    h3 {
-        margin: 0;
-        font-size: 1.15rem;
-    }
     .webbook-accessibility-source {
         margin: .25rem 0 0;
         font-size: .9rem;
@@ -134,6 +135,5 @@
     li {
         margin-block: .25rem;
         line-height: 1.4;
-        font-size: var(--size-step-0);
     }
 }

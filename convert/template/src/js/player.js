@@ -340,7 +340,8 @@ function updateSpeechNotice(hasAudioSource) {
     if (!show || !body) return;
     const notice = document.createElement('p');
     notice.id = 'webbook-speech-notice';
-    notice.textContent = 'Device read-aloud is turned off in Firefox on macOS because speech can make popping sounds or stop unexpectedly. Use Safari or Chrome for device read-aloud.';
+    // Why: speech popped and stopped unexpectedly in Firefox on macOS
+    notice.textContent = 'Read aloud isn’t available in Firefox on Mac. Use Safari or Chrome.';
     body.prepend(notice);
 }
 

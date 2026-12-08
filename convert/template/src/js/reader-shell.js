@@ -126,8 +126,14 @@ export function enhanceDocument(doc, data = shellData) {
     }
     if (data.about) {
         const body = doc.querySelector('#webbook-info .webbook-info-body');
-        for (const child of data.about.querySelectorAll('main > :not(h1):not(#webbook-cover)'))
-            body?.append(doc.importNode(child, true));
+        // The title, author and date come first, under the cover, before Progress and the other
+        // sections; the rest (accessibility, source) after them (user, 2026-12-08)
+        for (const child of data.about.querySelectorAll('main > :not(h1):not(#webbook-cover)')) {
+            const imported = doc.importNode(child, true);
+            const first = imported.matches('dl') ? body?.querySelector('#webbook-cover-link, #webbook-progress') : null;
+            if (first) body.insertBefore(imported, first);
+            else body?.append(imported);
+        }
         const cover = data.about.querySelector('#webbook-cover');
         if (cover)
             doc.querySelector('#webbook-info #webbook-cover')?.replaceWith(doc.importNode(cover, true));

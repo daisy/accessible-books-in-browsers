@@ -64,7 +64,10 @@ export async function registerOfflineWorker(root = bookRoot(), remote) {
     });
     return registration;
 }
-const bytesText = value => new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value / 1024 ** 2) + ' MB';
+// MB, or GB from 1 GB up (not "10,239.3 MB")
+const bytesText = value => value >= 1024 ** 3
+    ? new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value / 1024 ** 3) + ' GB'
+    : new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value / 1024 ** 2) + ' MB';
 export function initOfflineReading() {
     const panel = document.querySelector('#webbook-info .webbook-info-body');
     if (!panel || document.getElementById('webbook-offline')) return;
@@ -155,12 +158,18 @@ export function initOfflineReading() {
         else report(snapshot ? `Saved for offline reading, ${bytesText(snapshot.bytes)}.` : 'This book is not saved for offline reading.');
         render();
     }
+    // Only once the book is saved: before that, the site's storage is just its own files, and the
+    // download size is the number that matters (user, 2026-12-08)
     async function estimate() {
-        try {
-            const result = await navigator.storage?.estimate?.();
-            storage.textContent = result && Number.isFinite(result.quota) && Number.isFinite(result.usage) ? `Storage this website uses on this device now: about ${bytesText(result.usage || 0)}. About ${bytesText(Math.max(0, result.quota - result.usage))} more may be available.` : '';
-            if (persistent === false) storage.textContent += ' Your browser may remove saved books to free storage.';
-        } catch { storage.textContent = 'Available storage is unknown.'; }
+        storage.textContent = '';
+        if (snapshot) {
+            try {
+                const result = await navigator.storage?.estimate?.();
+                if (result && Number.isFinite(result.quota) && Number.isFinite(result.usage)) storage.textContent = `Using about ${bytesText(result.usage || 0)} on this device, with about ${bytesText(Math.max(0, result.quota - result.usage))} more available.`;
+                if (persistent === false) storage.textContent += ' Your browser may remove saved books to free storage.';
+            } catch { storage.textContent = 'Available storage is unknown.'; }
+        }
+        storage.hidden = !storage.textContent;
     }
     async function discover() {
         controller = new AbortController(); report('Finding book files… Keep this tab open.'); progress.removeAttribute('value');

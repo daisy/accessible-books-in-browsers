@@ -1,6 +1,6 @@
 import { JSDOM } from 'jsdom';
 import path from 'path';
-import type { AccessibilitySection } from './accessibility-info.js';
+import { displayDate, type AccessibilitySection } from './accessibility-info.js';
 import type { PageAudioAssets } from './audio.js';
 import { collapseWhitespace, type SiteModel, type SitePage } from './model.js';
 import type { TransformedContent } from './content-transform.js';
@@ -396,7 +396,8 @@ function renderInfo(doc: Document, site: SiteModel, coverHref: string): void {
     clearElement(dl);
     addMetadataRow(doc, dl, 'Title', site.metadata.title);
     addMetadataRow(doc, dl, 'Author', site.metadata.author);
-    addMetadataRow(doc, dl, 'Date', site.metadata.date);
+    // A readable date (January 13, 2012), not the EPUB's ISO timestamp (user, 2026-12-08)
+    addMetadataRow(doc, dl, 'Date', site.metadata.date && displayDate(site.metadata.date));
 }
 
 // After the About panel's metadata, under the panel's h2. The claims are the EPUB's, not the web

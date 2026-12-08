@@ -56,8 +56,6 @@ body {
 }
 #webbook-source-metadata summary {
     cursor: pointer;
-    font-weight: 700;
-    font-size: 1.15rem;
 }
 #webbook-source-metadata p {
     margin: .5rem 0 0;

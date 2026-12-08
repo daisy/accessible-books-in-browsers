@@ -183,7 +183,7 @@ function conformance(m: A11yMetadata): AccessibilitySection {
 // The certification date as a reader would write it ("January 2, 2026"), in the reader's language,
 // English: an ISO date (2026-01-02, or with a time) read as a calendar day, whatever the time zone.
 // Anything else is shown as written.
-function displayDate(value: string): string {
+export function displayDate(value: string): string {
     const day = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
     if (!day) return value;
     const date = new Date(Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3])));
