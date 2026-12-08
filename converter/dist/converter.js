@@ -1852,13 +1852,9 @@ var init_node_stubs = __esm({
     ffmpeg = missing("ffmpeg");
     ffmpeg.setFfmpegPath = () => {
     };
-    ffmpeg.setFfprobePath = () => {
-    };
-    ffmpeg.ffprobe = missing("ffprobe");
     path = "/ffmpeg";
     node_stubs_default = { spawn, createRequire, fileURLToPath, pathToFileURL, tmpdir, cpus, EOL, path, setFfmpegPath() {
-    }, setFfprobePath() {
-    }, ffprobe: missing("ffprobe") };
+    } };
   }
 });
 
@@ -25166,11 +25162,11 @@ var import_xmldom = __toESM(require_lib2(), 1);
 // ../convert/build/utils.js
 init_globals();
 var import_chardet = __toESM(require_lib3(), 1);
+init_fs();
 var import_path = __toESM(require_path_browserify(), 1);
 
 // shims/ffmpeg-wasm.js
 init_globals();
-init_fs();
 var import_path_browserify3 = __toESM(require_path_browserify(), 1);
 
 // shims/ffmpeg-wasm-runner.js
@@ -25391,6 +25387,12 @@ async function runOnce(args) {
     });
     present.delete(file);
   }
+  if (args.includes("-t") || output2 === "-") for (const file of [...inputs.filter((input) => !/\.wav$/.test(input)), ...writes ? [output2] : []]) {
+    const resolved = import_path_browserify2.default.resolve("/", file);
+    await ffmpeg3.deleteFile(resolved).catch(() => {
+    });
+    present.delete(resolved);
+  }
   if (code !== 0 && /memory access out of bounds|Aborted/.test(log2)) throw new Error(log2.slice(-300));
   if (FREE) for (const file of [...present]) {
     if (fs_default.existsSync(file)) continue;
@@ -25405,50 +25407,6 @@ function releaseAll() {
   const run2 = queue.then(async () => {
     decoded.clear();
     await restart();
-  });
-  queue = run2.catch(() => {
-  });
-  return run2;
-}
-function probeFile(file) {
-  const run2 = queue.then(async () => {
-    const ffmpeg3 = await instance();
-    await put(ffmpeg3, file);
-    const out = "/tmp/probe.json";
-    await ensureDir2(ffmpeg3, "/tmp");
-    let probeLog = "";
-    const onLog = ({ message }) => {
-      probeLog += message + "\n";
-    };
-    ffmpeg3.on("log", onLog);
-    const code = await ffmpeg3.ffprobe(["-v", "error", "-print_format", "json", "-show_format", "-show_streams", import_path_browserify2.default.resolve("/", file), "-o", out]).catch(() => -1);
-    let json;
-    if (code === 0) json = JSON.parse(new TextDecoder().decode(await ffmpeg3.readFile(out)));
-    else {
-      stats.probeFailures = (stats.probeFailures ?? 0) + 1;
-      stats.lastProbeLog = probeLog.slice(-300);
-      let log2 = "";
-      const onDecode = ({ message }) => {
-        log2 += message + "\n";
-      };
-      ffmpeg3.on("log", onDecode);
-      await ffmpeg3.exec(["-hide_banner", "-i", import_path_browserify2.default.resolve("/", file), "-f", "null", "-"]);
-      ffmpeg3.off("log", onDecode);
-      const times = [...log2.matchAll(/(?:time=|Duration: )(\d+):(\d+):(\d+(?:\.\d+)?)/g)];
-      const t = times[times.length - 1];
-      stats.lastDecodeLog = log2.slice(-200);
-      const duration = t ? Number(t[1]) * 3600 + Number(t[2]) * 60 + Number(t[3]) : 0;
-      json = { format: { duration }, streams: [{ codec_type: "audio" }] };
-    }
-    ffmpeg3.off("log", onLog);
-    await ffmpeg3.deleteFile(out).catch(() => {
-    });
-    if (!/\.wav$/.test(file)) {
-      await ffmpeg3.deleteFile(import_path_browserify2.default.resolve("/", file)).catch(() => {
-      });
-      present.delete(import_path_browserify2.default.resolve("/", file));
-    }
-    return json;
   });
   queue = run2.catch(() => {
   });
@@ -25507,70 +25465,48 @@ var Command = class {
     for (const input of this.inputs) args.push(...input.options, "-i", input.file);
     args.push(...this.options, this.out);
     runFfmpeg(args).then(({ code, log: log2 }) => {
-      if (code === 0) this.handlers.end?.();
+      if (code === 0) this.handlers.end?.("", log2);
       else this.handlers.error?.(new Error(`ffmpeg exited ${code}: ${log2.slice(-600)}`));
     }, (error) => this.handlers.error?.(error));
   }
 };
-function wavInfo(file) {
-  const b = fs_default.readFileSync(file);
-  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
-  let offset = 12, format3;
-  while (offset + 8 <= view.byteLength) {
-    const id = String.fromCharCode(b[offset], b[offset + 1], b[offset + 2], b[offset + 3]);
-    let size = view.getUint32(offset + 4, true);
-    if (id === "fmt ") format3 = { channels: view.getUint16(offset + 10, true), sampleRate: view.getUint32(offset + 12, true), bits: view.getUint16(offset + 22, true) };
-    if (id === "data") {
-      size = Math.min(size, view.byteLength - offset - 8);
-      const bytesPerSecond = format3.sampleRate * format3.channels * format3.bits / 8;
-      return { duration: size / bytesPerSecond, format: format3 };
-    }
-    offset += 8 + size + size % 2;
-  }
-  return null;
-}
-async function probe(file) {
-  const wav2 = /\.wav$/i.test(file) ? wavInfo(file) : null;
-  if (wav2) return { format: { duration: wav2.duration, bit_rate: wav2.format.sampleRate * wav2.format.channels * wav2.format.bits }, streams: [{ codec_type: "audio", codec_name: "pcm_s16le", channels: wav2.format.channels, sample_rate: wav2.format.sampleRate }] };
-  const json = await probeFile(file);
-  json.format.duration = Number(json.format.duration);
-  return json;
-}
 function ffmpeg2() {
   return new Command();
 }
 ffmpeg2.setFfmpegPath = () => {
 };
-ffmpeg2.setFfprobePath = () => {
-};
-ffmpeg2.ffprobe = (file, callback) => {
-  probe(file).then((data) => callback(null, data), (error) => callback(error));
-};
 var ffmpeg_wasm_default = ffmpeg2;
 
 // ../convert/build/ffmpeg.js
 init_globals();
+init_fs();
+init_fs();
 var configured = false;
 async function configureFfmpeg() {
   if (configured)
     return;
   await setInstalledBinary("ffmpeg-static", "ffmpeg");
-  await setInstalledBinary("@ffprobe-installer/ffprobe", "ffprobe");
   configured = true;
 }
 async function setInstalledBinary(moduleName, binaryName) {
+  let binaryPath;
   try {
     const mod = await import(moduleName);
-    const binaryPath = mod.path ?? mod.default?.path ?? (typeof mod.default === "string" ? mod.default : void 0);
-    if (!binaryPath)
-      return;
-    if (binaryName === "ffmpeg") {
-      ffmpeg_wasm_default.setFfmpegPath(binaryPath);
-    } else {
-      ffmpeg_wasm_default.setFfprobePath(binaryPath);
-    }
+    binaryPath = typeof mod.default === "string" ? mod.default : void 0;
   } catch (err2) {
     winston_default.warn(`${moduleName} is unavailable; using ${binaryName} from PATH if available.`);
+    return;
+  }
+  if (!binaryPath)
+    return;
+  await checkInstalledBinary(moduleName, binaryName, binaryPath);
+  ffmpeg_wasm_default.setFfmpegPath(binaryPath);
+}
+async function checkInstalledBinary(moduleName, binaryName, binaryPath) {
+  try {
+    await fs_default.access(binaryPath, constants.X_OK);
+  } catch {
+    throw new Error(`${binaryName} is missing or not executable at ${binaryPath}. The ${moduleName} package's install script did not run: approve it in allowScripts in package.json, then reinstall with npm ci.`);
   }
 }
 
@@ -25638,35 +25574,83 @@ function getWithoutFrag(str) {
   const hashIndex = str.indexOf("#");
   return hashIndex === -1 ? str : str.slice(0, hashIndex);
 }
-async function getDuration(filename) {
+async function readWavHeader(filename) {
+  try {
+    const bytes2 = await fs_default.readFile(filename);
+    const view = new DataView(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength);
+    if (bytes2.byteLength < 12 || String.fromCharCode(...bytes2.subarray(0, 4)) !== "RIFF")
+      return null;
+    let offset = 12;
+    let format3 = null;
+    while (offset + 8 <= view.byteLength) {
+      const id = String.fromCharCode(...bytes2.subarray(offset, offset + 4));
+      let size = view.getUint32(offset + 4, true);
+      if (id === "fmt ")
+        format3 = { channels: view.getUint16(offset + 10, true), sampleRate: view.getUint32(offset + 12, true), bits: view.getUint16(offset + 22, true) };
+      if (id === "data") {
+        if (!format3 || !format3.sampleRate || !format3.channels || !format3.bits)
+          return null;
+        size = Math.min(size, view.byteLength - offset - 8);
+        return { ...format3, duration: size / (format3.sampleRate * format3.channels * format3.bits / 8) };
+      }
+      offset += 8 + size + size % 2;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+function parseFfmpegInputReport(stderr) {
+  const outputAt = stderr.search(/^Output #0/m);
+  const input = outputAt === -1 ? stderr : stderr.slice(0, outputAt);
+  const length = input.match(/Duration: (\d+):(\d+):(\d+(?:\.\d+)?)/);
+  const audio = input.match(/^\s*Stream #\d+:\d+.*?: Audio: ([^\s,]+).*$/m);
+  const streamKbps = audio?.[0].match(/(\d+) kb\/s/);
+  const fileKbps = input.match(/Duration: .*?bitrate: (\d+) kb\/s/);
+  return {
+    duration: length ? Number(length[1]) * 3600 + Number(length[2]) * 60 + Number(length[3]) : null,
+    bitrate: Number(streamKbps?.[1] ?? fileKbps?.[1] ?? 0) * 1e3,
+    codec: audio?.[1] ?? ""
+  };
+}
+async function runForReport(input, outputOptions, output2) {
   await configureFfmpeg();
   return new Promise((resolve, reject) => {
-    ffmpeg_wasm_default.ffprobe(filename, (err2, metadata) => {
-      if (err2) {
-        reject(err2);
-        return;
-      }
-      resolve(metadata.format.duration ?? 0);
-    });
+    ffmpeg_wasm_default({ stdoutLines: 0 }).input(input).inputOptions(["-hide_banner"]).outputOptions(outputOptions).output(output2).on("error", reject).on("end", (_stdout, stderr) => resolve(stderr ?? "")).run();
   });
 }
+var SAMPLE_COUNT = ["-af astats=measure_perchannel=none:measure_overall=Number_of_samples", "-f null"];
+async function getDuration(filename) {
+  const wav2 = await readWavHeader(filename);
+  if (wav2)
+    return wav2.duration;
+  const decoded2 = parseDecodedDuration(await runForReport(filename, SAMPLE_COUNT, "-"));
+  if (decoded2 === null)
+    throw new Error(`FFmpeg did not report the length of ${filename}`);
+  return decoded2;
+}
+function parseDecodedDuration(stderr) {
+  const samples = [...stderr.matchAll(/Number of samples: (\d+)/g)].pop();
+  const outputAt = stderr.search(/^Output #0/m);
+  const rate = (outputAt === -1 ? stderr : stderr.slice(outputAt)).match(/Stream #\d+:\d+.*?: Audio: .*?(\d+) Hz/);
+  return samples && rate ? Number(samples[1]) / Number(rate[1]) : null;
+}
 async function getAudioProperties(filename) {
-  await configureFfmpeg();
-  return new Promise((resolve, reject) => {
-    ffmpeg_wasm_default.ffprobe(filename, (err2, metadata) => {
-      if (err2) {
-        reject(err2);
-        return;
-      }
-      const stream = metadata.streams?.find((candidate) => candidate.codec_type === "audio") ?? metadata.streams?.[0];
-      resolve({
-        bitrate: Number(stream?.bit_rate ?? metadata.format.bit_rate) || 0,
-        channels: Number(stream?.channels) || 1,
-        codec: stream?.codec_name ?? "",
-        sampleRate: Number(stream?.sample_rate) || 44100
-      });
+  const dirname = tmp_default.dirSync({ unsafeCleanup: true }).name;
+  const sample = import_path.default.join(dirname, "probe.wav");
+  try {
+    const report = parseFfmpegInputReport(await runForReport(filename, ["-map 0:a:0", "-t 0.1", "-c:a pcm_s16le", "-f wav"], sample));
+    const header = await readWavHeader(sample);
+    return {
+      bitrate: report.bitrate,
+      channels: header?.channels || 1,
+      codec: report.codec,
+      sampleRate: header?.sampleRate || 44100
+    };
+  } finally {
+    await fs_default.remove(dirname).catch(() => {
     });
-  });
+  }
 }
 function toPosixPath(value) {
   return value.split(/[\\/]/).join("/");
@@ -29669,7 +29653,7 @@ async function mergeAudioSegments(mediaSegments, outFilename, encoding, cleanup 
         command.audioCodec(settings.codec);
       if (settings.extension === ".m4a")
         command.outputOptions(["-movflags", "+faststart"]);
-      command.output(outFilename).on("error", reject).on("end", resolve).run();
+      command.output(outFilename).on("error", reject).on("end", () => resolve()).run();
     });
     return findings;
   } finally {
@@ -29700,7 +29684,7 @@ async function applyClipFades(input, output2, duration, cleanup) {
     return;
   }
   await new Promise((resolve, reject) => {
-    ffmpeg_wasm_default().input(input).audioFilters(filters.join(",")).audioCodec("pcm_s16le").output(output2).on("error", reject).on("end", resolve).run();
+    ffmpeg_wasm_default().input(input).audioFilters(filters.join(",")).audioCodec("pcm_s16le").output(output2).on("error", reject).on("end", () => resolve()).run();
   });
 }
 async function decodeSourceRanges(mediaSegments, settings, tmpDirname) {
@@ -29737,30 +29721,7 @@ function cutToWav(input, begin, end, output2, settings) {
   });
 }
 async function wavDuration(filename) {
-  try {
-    const bytes2 = await fs_default.readFile(filename);
-    const view = new DataView(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength);
-    if (bytes2.byteLength < 12 || String.fromCharCode(...bytes2.subarray(0, 4)) !== "RIFF")
-      return null;
-    let offset = 12;
-    let format3 = null;
-    while (offset + 8 <= view.byteLength) {
-      const id = String.fromCharCode(...bytes2.subarray(offset, offset + 4));
-      let size = view.getUint32(offset + 4, true);
-      if (id === "fmt ")
-        format3 = { channels: view.getUint16(offset + 10, true), sampleRate: view.getUint32(offset + 12, true), bits: view.getUint16(offset + 22, true) };
-      if (id === "data") {
-        if (!format3 || !format3.sampleRate || !format3.channels || !format3.bits)
-          return null;
-        size = Math.min(size, view.byteLength - offset - 8);
-        return size / (format3.sampleRate * format3.channels * format3.bits / 8);
-      }
-      offset += 8 + size + size % 2;
-    }
-    return null;
-  } catch {
-    return null;
-  }
+  return (await readWavHeader(filename))?.duration ?? null;
 }
 async function runWithConcurrency(items, concurrency, task) {
   const workerCount = Math.min(concurrency, items.length);
