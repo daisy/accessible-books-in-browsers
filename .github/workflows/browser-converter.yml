@@ -6,7 +6,9 @@
 name: Browser converter is up to date
 
 on:
+  # main only: a release tag points at a commit main has already checked
   push:
+    branches: [main]
     paths:
       - 'convert/**'
       - 'converter/**'

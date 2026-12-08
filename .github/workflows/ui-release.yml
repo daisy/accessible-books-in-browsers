@@ -82,7 +82,6 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Publish beta reader UI $UI_VERSION ($UI_MODE)"
           gh auth setup-git
+          # The push starts the Pages build (main at /). Asking for another one
+          # as well made two builds that cancelled each other (2026-12-07).
           git push origin HEAD:main
-          # This repository serves Pages from main at /. A token-authored push
-          # does not trigger its legacy Pages build automatically.
-          gh api --method POST repos/daisy/accessible-books-in-browsers/pages/builds
