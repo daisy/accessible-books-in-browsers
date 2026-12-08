@@ -7,6 +7,7 @@
 //   package.json      name and version (the converter records its version in each book)
 //   build/index.js    the converter and every dependency it uses
 //   template/         the reader template (tests left out)
+//   files.txt         every file above, one relative path per line
 // Run it with: node build/index.js convert <epub> <output> template
 // FFmpeg isn't included: set WEBBOOK_FFMPEG to an FFmpeg 6 or later, or have ffmpeg on PATH.
 // The optional --check (Ace and axe) needs a full install from npm and isn't available here.
@@ -35,21 +36,31 @@ const result = await build({
         'const __filename = __webbookFileURLToPath(import.meta.url);',
         'const __dirname = __webbookDirname(__filename);'
     ].join('\n') },
-    // fluent-ffmpeg's index.js can load a coverage build that isn't published
-    alias: { 'fluent-ffmpeg': path.join(convertRoot, 'node_modules/fluent-ffmpeg/lib/fluent-ffmpeg.js') },
+    // fluent-ffmpeg's index.js can load a coverage build that isn't published. Node warns about its
+    // built-in punycode, which jsdom's URL code asks for, outside node_modules (as the bundle is):
+    // the npm package is the same code.
+    alias: {
+        'fluent-ffmpeg': path.join(convertRoot, 'node_modules/fluent-ffmpeg/lib/fluent-ffmpeg.js'),
+        'punycode': path.join(convertRoot, 'node_modules/punycode/punycode.js')
+    },
     // ffmpeg-static locates its download beside its own files, which a bundle doesn't have: the
     // converter imports it by name at run time and moves on to WEBBOOK_FFMPEG's or PATH's FFmpeg
     // when it's missing. jsdom uses canvas only if it's installed, and its synchronous XHR worker
     // isn't used (the converter loads no pages over the network).
     external: ['ffmpeg-static', 'canvas'],
     plugins: [{
-        name: 'jsdom-sync-xhr',
+        name: 'dependency-fixes',
         setup(b) {
-            b.onLoad({ filter: /jsdom[\\/]lib[\\/]jsdom[\\/]living[\\/]xhr[\\/]XMLHttpRequest-impl\.js$/ }, async args => ({
-                contents: (await fs.readFile(args.path, 'utf8'))
-                    .replace('require.resolve ? require.resolve("./xhr-sync-worker.js") : null', 'null'),
-                loader: 'js'
-            }));
+            const replaceIn = (filter, from, to) => b.onLoad({ filter }, async args => {
+                const source = await fs.readFile(args.path, 'utf8');
+                if (!source.includes(from)) throw new Error(`${args.path} no longer contains: ${from}`);
+                return { contents: source.replace(from, to), loader: 'js' };
+            });
+            replaceIn(/jsdom[\\/]lib[\\/]jsdom[\\/]living[\\/]xhr[\\/]XMLHttpRequest-impl\.js$/,
+                'require.resolve ? require.resolve("./xhr-sync-worker.js") : null', 'null');
+            // new Buffer(size) is deprecated, and Node warns outside node_modules; Buffer.alloc(size)
+            // gives the same zero-filled buffer (extract-zip's EPUB reading)
+            replaceIn(/fd-slicer[\\/]index\.js$/, 'new Buffer(toRead)', 'Buffer.alloc(toRead)');
         }
     }],
     metafile: true, logLevel: 'warning',
@@ -61,5 +72,18 @@ await fs.cp(path.join(convertRoot, 'template'), path.join(output, 'template'), {
     recursive: true,
     filter: source => path.relative(path.join(convertRoot, 'template'), source).split(path.sep)[0] !== 'test'
 });
+// files.txt lists every file, for a program that carries the folder inside an archive (a jar) and
+// unpacks it: one relative path per line, sorted, with / between folders
+const files = [];
+const walk = async dir => {
+    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) await walk(full);
+        else files.push(path.relative(output, full).split(path.sep).join('/'));
+    }
+};
+await walk(output);
+files.sort();
+await fs.writeFile(path.join(output, 'files.txt'), files.join('\n') + '\n');
 const bytes = Object.values(result.metafile.outputs).reduce((sum, file) => sum + file.bytes, 0);
 console.log(`Converter bundle: ${output} (build/index.js ${Math.round(bytes / 1024)} KB)`);

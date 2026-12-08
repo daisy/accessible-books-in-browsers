@@ -12,6 +12,7 @@ let ffmpegPath = 'ffmpeg';
 // 3. ffmpeg on PATH
 async function configureFfmpeg(): Promise<void> {
     if (configured) return;
+    skipCapabilityCheck();
 
     const fromEnvironment = globalThis.process?.env?.WEBBOOK_FFMPEG?.trim();
     if (fromEnvironment) {
@@ -24,6 +25,17 @@ async function configureFfmpeg(): Promise<void> {
         await useInstalledFfmpeg('ffmpeg-static');
     }
     configured = true;
+}
+
+// Before each command, fluent-ffmpeg reads FFmpeg's lists of formats and codecs to check the
+// command's are there. FFmpeg 8 added a column to the format list, which fluent-ffmpeg (no longer
+// maintained) misreads: every format looks unavailable, and narration failed with "Input format
+// concat is not available". FFmpeg reports a missing format or codec itself, so the check goes.
+function skipCapabilityCheck(): void {
+    const command = (ffmpeg as unknown as { prototype?: { _checkCapabilities?: unknown } }).prototype;
+    if (command && typeof command._checkCapabilities === 'function') {
+        command._checkCapabilities = (callback: () => void) => callback();
+    }
 }
 
 // The FFmpeg that configureFfmpeg chose, for code that starts it directly
