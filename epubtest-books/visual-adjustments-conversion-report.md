@@ -1,10 +1,10 @@
 # Conversion report
 
-READER UPDATES: this book will receive reader updates from the beta channel at https://daisy.org/webbook/ui/releases/v0/. To choose a fixed bundled copy, use --no-remote-ui. The address and releases may change; a new contract requires reconverting from the source EPUB. Keep the EPUB.
+Reader updates are on (beta): this book will load newer versions of its reading interface from https://daisy.org/webbook/ui/releases/v0/. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.
 
-Source: non-visual-reading.epub; identifier: com.github.epub-testsuite.epub30-test-0302-2.0.1; converter: 1.0.0. Keep the source EPUB for future reconversion.
+Source: visual-adjustments.epub; identifier: com.github.epub-testsuite.epub30-test-03032.0.0; converter: 1.0.0. Keep the source EPUB for future reconversion.
 
-Changes: 57. Warnings for review: 1. Optional checks: Ace not requested, axe not requested.
+Changes: 28. Warnings for review: 1. Optional checks: Ace not requested, axe not requested.
 
 ## Options used
 
@@ -24,7 +24,7 @@ Changes: 57. Warnings for review: 1. Optional checks: Ace not requested, axe not
 Counts are selector rules; shared assets are counted once in the total.
 ### Total
 
-Rules kept: 210. Frozen: 2. Unapplied: 0.
+Rules kept: 206. Frozen: 2. Unapplied: 0.
 Frozen by step: {"cleanup":2}.
 Fonts copied: 0 (0 bytes). Images copied: 0 (0 bytes).
 
@@ -46,16 +46,16 @@ Rules kept: 52. Frozen: 0. Unapplied: 0.
 Frozen by step: {}.
 Fonts copied: 0 (0 bytes). Images copied: 0 (0 bytes).
 
-### Non_Visual_Reading_Tests.html
+### visual-adjustment-tests.html
 
-Rules kept: 54. Frozen: 2. Unapplied: 0.
-Frozen by step: {"cleanup":2}.
+Rules kept: 52. Frozen: 0. Unapplied: 0.
+Frozen by step: {}.
 Fonts copied: 0 (0 bytes). Images copied: 0 (0 bytes).
 
 ### supplement.html
 
-Rules kept: 52. Frozen: 0. Unapplied: 0.
-Frozen by step: {}.
+Rules kept: 50. Frozen: 2. Unapplied: 0.
+Frozen by step: {"cleanup":2}.
 Fonts copied: 0 (0 bytes). Images copied: 0 (0 bytes).
 
 ## Audio
@@ -67,39 +67,36 @@ Cleanup: on; target -18 LUFS, true peak -1.5 dBTP.
 Filters: 5 ms fades at joins, asubcut=cutoff=90:order=10, acrossover=split=200[lo][hi];[lo]acompressor=threshold=0.015:ratio=20:attack=0.1:release=40:knee=2[loc];[loc][hi]amix=inputs=2,volume=2, equalizer=f=220:t=q:w=1:g=0.75, equalizer=f=2800:t=q:w=0.7:g=-3, equalizer=f=5200:t=q:w=1:g=-1, acompressor=threshold=0.063:ratio=2:attack=20:release=250:makeup=1.1, afftdn=nr=8:nf=-35, deesser=i=0.2:m=0.5:f=0.5, adeclick, raised to the loudness target if quieter (never lowered), peak limiter.
 Loudness range before cleanup: not measurable.
 
-## Changes (57)
+## Changes (28)
 
 ### Book styles kept as reader classes (box) (1)
 
-- Non_Visual_Reading_Tests.html: 1
+- supplement.html: 1
 
-### Book styles kept as reader classes (font-style) (18)
+### Book styles kept as reader classes (font-style) (9)
 
-- Non_Visual_Reading_Tests.html: 18
+- visual-adjustment-tests.html: 8
+- supplement.html: 1
 
-### Book styles kept as reader classes (font-weight) (18)
+### Book styles kept as reader classes (font-weight) (8)
 
-- Non_Visual_Reading_Tests.html: 18
+- visual-adjustment-tests.html: 8
 
-### Book styles kept as reader classes (margin-left) (5)
+### Book styles kept as reader classes (margin-left) (2)
 
-- Non_Visual_Reading_Tests.html: 5
+- supplement.html: 2
 
-### Book styles kept as reader classes (padding-left) (6)
+### Book styles kept as reader classes (padding-left) (3)
 
-- Non_Visual_Reading_Tests.html: 6
+- supplement.html: 3
 
-### Ineffective xml:lang attributes removed (8)
+### Ineffective xml:lang attributes removed (5)
 
 - index.html: 1
 - front.html: 1
 - introduction.html: 1
-- Non_Visual_Reading_Tests.html: 4
+- visual-adjustment-tests.html: 1
 - supplement.html: 1
-
-### Tables given responsive scrolling wrappers (1)
-
-- Non_Visual_Reading_Tests.html: 1
 
 ## Warnings (1)
 
@@ -109,6 +106,6 @@ Loudness range before cleanup: not measurable.
 
 ## Optional checks
 
-- Ace: not requested. Run with --check to request this check.
-- axe: not requested. Run with --check to request this check.
+- Ace: not requested. Available from the command line, with --check.
+- axe: not requested. Available from the command line, with --check.
 

@@ -1,6 +1,6 @@
 # Conversion report
 
-READER UPDATES: this book will receive reader updates from the beta channel at https://daisy.org/webbook/ui/releases/v0/. To choose a fixed bundled copy, use --no-remote-ui. The address and releases may change; a new contract requires reconverting from the source EPUB. Keep the EPUB.
+Reader updates are on (beta): this book will load newer versions of its reading interface from https://daisy.org/webbook/ui/releases/v0/. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.
 
 Source: moby-dick; identifier: urn:isbn:9780316000000; converter: 1.0.0. Keep the source EPUB for future reconversion.
 
@@ -1526,6 +1526,6 @@ Loudness range before cleanup: 0.9 LU.
 
 ## Optional checks
 
-- Ace: not requested. Run with --check to request this check.
-- axe: not requested. Run with --check to request this check.
+- Ace: not requested. Available from the command line, with --check.
+- axe: not requested. Available from the command line, with --check.
 

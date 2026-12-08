@@ -1,10 +1,10 @@
 # Conversion report
 
-READER UPDATES: this book will receive reader updates from the beta channel at https://daisy.org/webbook/ui/releases/v0/. To choose a fixed bundled copy, use --no-remote-ui. The address and releases may change; a new contract requires reconverting from the source EPUB. Keep the EPUB.
+Reader updates are on (beta): this book will load newer versions of its reading interface from https://daisy.org/webbook/ui/releases/v0/. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.
 
-Source: read-aloud.epub; identifier: com.github.epub-testsuite.epub30-test-0304-2.0.0; converter: 1.0.0. Keep the source EPUB for future reconversion.
+Source: non-visual-reading.epub; identifier: com.github.epub-testsuite.epub30-test-0302-2.0.1; converter: 1.0.0. Keep the source EPUB for future reconversion.
 
-Changes: 27. Warnings for review: 1. Optional checks: Ace not requested, axe not requested.
+Changes: 57. Warnings for review: 1. Optional checks: Ace not requested, axe not requested.
 
 ## Options used
 
@@ -24,8 +24,8 @@ Changes: 27. Warnings for review: 1. Optional checks: Ace not requested, axe not
 Counts are selector rules; shared assets are counted once in the total.
 ### Total
 
-Rules kept: 156. Frozen: 0. Unapplied: 0.
-Frozen by step: {}.
+Rules kept: 210. Frozen: 2. Unapplied: 0.
+Frozen by step: {"cleanup":2}.
 Fonts copied: 0 (0 bytes). Images copied: 0 (0 bytes).
 
 ### index.html
@@ -46,7 +46,13 @@ Rules kept: 52. Frozen: 0. Unapplied: 0.
 Frozen by step: {}.
 Fonts copied: 0 (0 bytes). Images copied: 0 (0 bytes).
 
-### Read_aloud_tests.html
+### Non_Visual_Reading_Tests.html
+
+Rules kept: 54. Frozen: 2. Unapplied: 0.
+Frozen by step: {"cleanup":2}.
+Fonts copied: 0 (0 bytes). Images copied: 0 (0 bytes).
+
+### supplement.html
 
 Rules kept: 52. Frozen: 0. Unapplied: 0.
 Frozen by step: {}.
@@ -61,30 +67,39 @@ Cleanup: on; target -18 LUFS, true peak -1.5 dBTP.
 Filters: 5 ms fades at joins, asubcut=cutoff=90:order=10, acrossover=split=200[lo][hi];[lo]acompressor=threshold=0.015:ratio=20:attack=0.1:release=40:knee=2[loc];[loc][hi]amix=inputs=2,volume=2, equalizer=f=220:t=q:w=1:g=0.75, equalizer=f=2800:t=q:w=0.7:g=-3, equalizer=f=5200:t=q:w=1:g=-1, acompressor=threshold=0.063:ratio=2:attack=20:release=250:makeup=1.1, afftdn=nr=8:nf=-35, deesser=i=0.2:m=0.5:f=0.5, adeclick, raised to the loudness target if quieter (never lowered), peak limiter.
 Loudness range before cleanup: not measurable.
 
-## Changes (27)
+## Changes (57)
 
-### Book styles kept as reader classes (font-style) (9)
+### Book styles kept as reader classes (box) (1)
 
-- Read_aloud_tests.html: 9
+- Non_Visual_Reading_Tests.html: 1
 
-### Book styles kept as reader classes (font-weight) (10)
+### Book styles kept as reader classes (font-style) (18)
 
-- Read_aloud_tests.html: 10
+- Non_Visual_Reading_Tests.html: 18
 
-### Book styles kept as reader classes (margin-left) (2)
+### Book styles kept as reader classes (font-weight) (18)
 
-- Read_aloud_tests.html: 2
+- Non_Visual_Reading_Tests.html: 18
 
-### Book styles kept as reader classes (padding-left) (2)
+### Book styles kept as reader classes (margin-left) (5)
 
-- Read_aloud_tests.html: 2
+- Non_Visual_Reading_Tests.html: 5
 
-### Ineffective xml:lang attributes removed (4)
+### Book styles kept as reader classes (padding-left) (6)
+
+- Non_Visual_Reading_Tests.html: 6
+
+### Ineffective xml:lang attributes removed (8)
 
 - index.html: 1
 - front.html: 1
 - introduction.html: 1
-- Read_aloud_tests.html: 1
+- Non_Visual_Reading_Tests.html: 4
+- supplement.html: 1
+
+### Tables given responsive scrolling wrappers (1)
+
+- Non_Visual_Reading_Tests.html: 1
 
 ## Warnings (1)
 
@@ -94,6 +109,6 @@ Loudness range before cleanup: not measurable.
 
 ## Optional checks
 
-- Ace: not requested. Run with --check to request this check.
-- axe: not requested. Run with --check to request this check.
+- Ace: not requested. Available from the command line, with --check.
+- axe: not requested. Available from the command line, with --check.
 
