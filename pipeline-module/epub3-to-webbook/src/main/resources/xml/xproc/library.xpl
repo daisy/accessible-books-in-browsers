@@ -4,9 +4,10 @@
            xmlns:px="http://www.daisy.org/ns/pipeline/xproc"
            xmlns:pxi="http://www.daisy.org/ns/pipeline/xproc/internal">
 
-    <p:declare-step type="px:epub-to-webbook" name="main">
+    <p:declare-step type="px:epub3-to-webbook" name="main">
         <p:option name="source" required="true"/>
         <p:option name="result" required="true"/>
+        <p:option name="report" required="true"/>
         <p:option name="remote-ui" required="true"/>
         <p:option name="ui-base-url" required="true"/>
         <p:option name="small-audio" required="true"/>
@@ -19,11 +20,13 @@
         <p:option name="identifier" required="true"/>
         <p:option name="language" required="true"/>
 
-        <!-- The module's Java step (EpubToWebbookProvider): it passes every option but source and
-             result to the converter, as described by options.txt in the bundled converter -->
-        <p:declare-step type="pxi:epub-to-webbook">
+        <!-- The module's Java step (Epub3ToWebbookProvider): it passes every option but source, result
+             and report to the converter, as described by options.txt in the bundled converter, and
+             moves the conversion report out of the web book into report -->
+        <p:declare-step type="pxi:epub3-to-webbook">
             <p:option name="source" required="true"/>
             <p:option name="result" required="true"/>
+            <p:option name="report" required="true"/>
             <p:option name="remote-ui" required="true"/>
             <p:option name="ui-base-url" required="true"/>
             <p:option name="small-audio" required="true"/>
@@ -37,9 +40,10 @@
             <p:option name="language" required="true"/>
         </p:declare-step>
 
-        <pxi:epub-to-webbook>
+        <pxi:epub3-to-webbook>
             <p:with-option name="source" select="$source"/>
             <p:with-option name="result" select="$result"/>
+            <p:with-option name="report" select="$report"/>
             <p:with-option name="remote-ui" select="$remote-ui"/>
             <p:with-option name="ui-base-url" select="$ui-base-url"/>
             <p:with-option name="small-audio" select="$small-audio"/>
@@ -51,6 +55,6 @@
             <p:with-option name="include-non-linear" select="$include-non-linear"/>
             <p:with-option name="identifier" select="$identifier"/>
             <p:with-option name="language" select="$language"/>
-        </pxi:epub-to-webbook>
+        </pxi:epub3-to-webbook>
     </p:declare-step>
 </p:library>

@@ -1,4 +1,4 @@
-package org.daisy.pipeline.epub_to_webbook;
+package org.daisy.pipeline.epub3_to_webbook;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -18,8 +18,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import org.daisy.common.messaging.MessageAppender;
 import org.daisy.common.shell.BinaryFinder;
 import org.daisy.common.shell.CommandRunner;
 
@@ -32,29 +35,29 @@ import org.slf4j.LoggerFactory;
  * folder and run with Node.
  *
  * Settings, each a system property or an environment variable:
- * - epub-to-webbook.node / WEBBOOK_NODE: the Node to run it with, else node on PATH. An Electron
+ * - epub3-to-webbook.node / WEBBOOK_NODE: the Node to run it with, else node on PATH. An Electron
  *   app can name its own executable here and set ELECTRON_RUN_AS_NODE=1 in the engine's environment.
  * - WEBBOOK_FFMPEG (environment only, read by the converter): an FFmpeg 6 or later, else ffmpeg on PATH.
- * - epub-to-webbook.converter-script / WEBBOOK_CONVERTER_SCRIPT and epub-to-webbook.template /
+ * - epub3-to-webbook.converter-script / WEBBOOK_CONVERTER_SCRIPT and epub3-to-webbook.template /
  *   WEBBOOK_CONVERTER_TEMPLATE: a converter to use instead of the bundled one (development).
  */
-public final class EpubToWebbookRunner {
+public final class Epub3ToWebbookRunner {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(EpubToWebbookRunner.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(Epub3ToWebbookRunner.class);
 	private static final String BUNDLE = "webbook-converter/";
 
 	private final File node;
 	private File converterScript;
 	private File template;
 
-	public EpubToWebbookRunner() {
-		String configuredNode = setting("epub-to-webbook.node", "WEBBOOK_NODE");
+	public Epub3ToWebbookRunner() {
+		String configuredNode = setting("epub3-to-webbook.node", "WEBBOOK_NODE");
 		node = configuredNode != null
 			? new File(configuredNode)
 			: new File(BinaryFinder.find("node").orElseThrow(
 				() -> new NoSuchElementException("Node.js was not found on PATH; set WEBBOOK_NODE")));
-		String script = setting("epub-to-webbook.converter-script", "WEBBOOK_CONVERTER_SCRIPT");
-		String templateDir = setting("epub-to-webbook.template", "WEBBOOK_CONVERTER_TEMPLATE");
+		String script = setting("epub3-to-webbook.converter-script", "WEBBOOK_CONVERTER_SCRIPT");
+		String templateDir = setting("epub3-to-webbook.template", "WEBBOOK_CONVERTER_TEMPLATE");
 		if (script != null || templateDir != null) {
 			if (script == null || templateDir == null)
 				throw new IllegalStateException("Set both WEBBOOK_CONVERTER_SCRIPT and WEBBOOK_CONVERTER_TEMPLATE, or neither");
@@ -64,12 +67,13 @@ public final class EpubToWebbookRunner {
 	}
 
 	// The script's options, from the bundled converter's options.txt (convert/scripts/pipeline-script.mjs):
-	// name, kind (boolean or string), flag, negation flag
+	// name, kind (boolean or string), flag, negation flag, default
 	private static final class Option {
-		final String name, kind, flag, negation;
+		final String name, kind, flag, negation, defaultValue;
 		Option(String[] fields) {
 			name = fields[0]; kind = fields[1];
 			flag = fields.length > 2 ? fields[2] : ""; negation = fields.length > 3 ? fields[3] : "";
+			defaultValue = fields.length > 4 ? fields[4] : "";
 		}
 	}
 	private List<Option> options;
@@ -93,11 +97,12 @@ public final class EpubToWebbookRunner {
 	}
 
 	/**
-	 * Converts source into the folder result. values holds the script's options by name: a boolean
+	 * Converts source into the folder result, and moves the conversion report into the folder report:
+	 * it describes the conversion and isn't part of the web book. values holds the script's options by name: a boolean
 	 * passes its flag when true and its negation when false, a string its flag and value when it
-	 * isn't empty.
+	 * isn't empty and differs from its default (the converter applies the default itself).
 	 */
-	public void convert(File source, File result, Map<String,String> values) throws Throwable {
+	public void convert(File source, File result, File report, Map<String,String> values) throws Throwable {
 		if (converterScript == null) unpackBundledConverter();
 		List<String> command = new ArrayList<>();
 		command.add(node.getAbsolutePath());
@@ -112,12 +117,63 @@ public final class EpubToWebbookRunner {
 				boolean on = "true".equals(value) || "1".equals(value);
 				String flag = on ? option.flag : option.negation;
 				if (!value.isEmpty() && !flag.isEmpty()) command.add(flag);
-			} else if (!value.isEmpty() && !option.flag.isEmpty()) {
+			} else if (!value.isEmpty() && !value.equals(option.defaultValue) && !option.flag.isEmpty()) {
 				command.add(option.flag);
 				command.add(value);
 			}
 		}
-		new CommandRunner(command).consumeError(LOGGER).run();
+		// The converter says why it failed on its error output, which goes to the job's messages, and
+		// exits with a non-zero code; the job then fails instead of reporting success
+		// Pipeline adds a log call to the job's messages only on the job's own thread, and the
+		// converter's output is read on others: its lines go to the job's active message block instead
+		MessageAppender block = MessageAppender.getActiveBlock();
+		Logger messages = block != null ? block.asLogger() : LOGGER;
+		int exitCode = new CommandRunner(command)
+			.consumeOutput(output -> logConverterOutput(output, messages))
+			.consumeError(errors -> logConverterErrors(errors, messages))
+			.run();
+		if (exitCode != 0)
+			throw new RuntimeException("The conversion failed (exit code " + exitCode + "). The messages above say why.");
+		// The converter writes its report and log beside the book's folder (result-conversion-report.md,
+		// result-conversion.log). The report becomes the job's Conversion report result; the log repeats
+		// the job's messages, which Pipeline keeps in the job's log.
+		Path folder = result.toPath().toAbsolutePath();
+		Files.deleteIfExists(folder.resolveSibling(folder.getFileName() + "-conversion.log"));
+		Files.createDirectories(report.toPath());
+		Path conversionReport = folder.resolveSibling(folder.getFileName() + "-conversion-report.md");
+		if (Files.exists(conversionReport))
+			Files.move(conversionReport, report.toPath().resolve("conversion-report.md"), StandardCopyOption.REPLACE_EXISTING);
+	}
+
+	// The converter logs one "level: message" line per message on its standard output. Each becomes a
+	// job message at that level, so progress shows as progress and warnings as warnings; a line
+	// without a level (part of a longer message) keeps the level before it.
+	// What the converter writes to its error output (why a conversion failed): one error message
+	// per line
+	private static void logConverterErrors(InputStream errors, Logger messages) throws IOException {
+		BufferedReader lines = new BufferedReader(new InputStreamReader(errors, StandardCharsets.UTF_8));
+		for (String line; (line = lines.readLine()) != null; )
+			if (!line.trim().isEmpty()) messages.error(line.trim());
+	}
+
+	private static final Pattern LOG_LINE = Pattern.compile("^(error|warn|info|verbose|debug|silly): ?(.*)$");
+
+	private static void logConverterOutput(InputStream output, Logger messages) throws IOException {
+		BufferedReader lines = new BufferedReader(new InputStreamReader(output, StandardCharsets.UTF_8));
+		String level = "info";
+		for (String line; (line = lines.readLine()) != null; ) {
+			line = line.replaceAll("\u001B\\[[0-9;]*m", "");
+			Matcher m = LOG_LINE.matcher(line);
+			String message = line;
+			if (m.matches()) { level = m.group(1); message = m.group(2); }
+			if (message.trim().isEmpty()) continue;
+			switch (level) {
+				case "error": messages.error(message); break;
+				case "warn": messages.warn(message); break;
+				case "info": messages.info(message); break;
+				default: messages.debug(message);
+			}
+		}
 	}
 
 	// The folder is named by a hash of files.txt and of every file it lists, so a new converter
@@ -183,7 +239,7 @@ public final class EpubToWebbookRunner {
 	}
 
 	private static InputStream resource(String file) throws IOException {
-		InputStream in = EpubToWebbookRunner.class.getClassLoader().getResourceAsStream(BUNDLE + file);
+		InputStream in = Epub3ToWebbookRunner.class.getClassLoader().getResourceAsStream(BUNDLE + file);
 		if (in == null) throw new IOException("The jar has no bundled converter file " + BUNDLE + file);
 		return in;
 	}

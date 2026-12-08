@@ -1,6 +1,6 @@
 # EPUB to web book: DAISY Pipeline 2 module
 
-The `epub-to-webbook` script converts an EPUB into a web book. The jar carries the converter (a
+The `epub3-to-webbook` script converts an EPUB into a web book. The jar carries the converter (a
 single-file Node build plus the reader template) under `webbook-converter/` and unpacks it on first
 use, once per version, into the temporary folder.
 
@@ -12,7 +12,7 @@ plus the reader update channel. They're generated from the converter's options l
 `src/main/resources/xml/xproc/`: change the list, not those files, then run
 
 ```sh
-node convert/scripts/pipeline-script.mjs pipeline-module/epub-to-webbook
+node convert/scripts/pipeline-script.mjs pipeline-module/epub3-to-webbook
 ```
 
 The converter's tests fail when the XProc files and the list disagree. The bundled converter
@@ -21,7 +21,7 @@ change.
 
 ## Needs
 
-- **Node.js 20 or later:** `WEBBOOK_NODE` (or `-Depub-to-webbook.node`), else `node` on PATH. An
+- **Node.js 20 or later:** `WEBBOOK_NODE` (or `-Depub3-to-webbook.node`), else `node` on PATH. An
   Electron app can name its own executable and set `ELECTRON_RUN_AS_NODE=1` in the engine's
   environment.
 - **FFmpeg 6 or later,** for narrated books: `WEBBOOK_FFMPEG` in the engine's environment, else
@@ -36,9 +36,9 @@ run a converter from a checkout instead of the bundled one.
 cd convert
 npm ci
 npm run build
-node scripts/build-node-bundle.mjs ../pipeline-module/epub-to-webbook/build/webbook-converter
+node scripts/build-node-bundle.mjs ../pipeline-module/epub3-to-webbook/build/webbook-converter
 
-cd ../pipeline-module/epub-to-webbook
+cd ../pipeline-module/epub3-to-webbook
 mvn --settings settings.xml clean package -DskipTests
 ```
 
@@ -60,11 +60,14 @@ some older Pipeline POMs name repositories over `http://`, which Maven 3.8 and l
 
 ## Install
 
-Copy `target/epub-to-webbook-<version>.jar` into the Pipeline distribution's `modules/` folder, then
+A job has two results: Web book, the book's folder, and Conversion report, with
+`conversion-report.md`. The converter's log becomes the job's messages.
+
+Copy `target/epub3-to-webbook-<version>.jar` into the Pipeline distribution's `modules/` folder, then
 run, for example:
 
 ```sh
-cli/dp2 epub-to-webbook --data data.zip --source book.epub --output out
+cli/dp2 epub3-to-webbook --data data.zip --source book.epub --output out
 ```
 
 Releases are tagged `pipeline-module-v<version>`, with the jar attached.
