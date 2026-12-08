@@ -2,7 +2,7 @@
 
 Reader updates are on (beta): this book will load newer versions of its reading interface from https://daisy.org/webbook/ui/releases/v0/. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.
 
-Source: valentin-hauy; identifier: C1093a; converter: 1.0.0. Keep the source EPUB for future reconversion.
+Source: valentin-hauy; identifier: C1093a; converter: 0.1.0. Keep the source EPUB for future reconversion.
 
 Changes: 1612. Warnings for review: 13. Optional checks: Ace not requested, axe not requested.
 

@@ -2,7 +2,7 @@
 
 Reader updates are on (beta): this book will load newer versions of its reading interface from https://daisy.org/webbook/ui/releases/v0/. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.
 
-Source: notes-test; identifier: urn:uuid:6f1c2a52-8d0e-4b7a-9a7e-2f5d3c1b9e40; converter: 1.0.0. Keep the source EPUB for future reconversion.
+Source: notes-test; identifier: urn:uuid:6f1c2a52-8d0e-4b7a-9a7e-2f5d3c1b9e40; converter: 0.1.0. Keep the source EPUB for future reconversion.
 
 Changes: 4. Warnings for review: 0. Optional checks: Ace not requested, axe not requested.
 

@@ -2,7 +2,7 @@
 
 Reader updates are on (beta): this book will load newer versions of its reading interface from https://daisy.org/webbook/ui/releases/v0/. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.
 
-Source: real-mother-goose; identifier: urn:uuid:c66e5bc6-f0ff-4435-bef6-376a6196ca81; converter: 1.0.0. Keep the source EPUB for future reconversion.
+Source: real-mother-goose; identifier: urn:uuid:c66e5bc6-f0ff-4435-bef6-376a6196ca81; converter: 0.1.0. Keep the source EPUB for future reconversion.
 
 Changes: 15772. Warnings for review: 1. Optional checks: Ace not requested, axe not requested.
 

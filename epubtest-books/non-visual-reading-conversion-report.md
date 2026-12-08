@@ -2,7 +2,7 @@
 
 Reader updates are on (beta): this book will load newer versions of its reading interface from https://daisy.org/webbook/ui/releases/v0/. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.
 
-Source: non-visual-reading.epub; identifier: com.github.epub-testsuite.epub30-test-0302-2.0.1; converter: 1.0.0. Keep the source EPUB for future reconversion.
+Source: non-visual-reading.epub; identifier: com.github.epub-testsuite.epub30-test-0302-2.0.1; converter: 0.1.0. Keep the source EPUB for future reconversion.
 
 Changes: 57. Warnings for review: 1. Optional checks: Ace not requested, axe not requested.
 

@@ -311,8 +311,11 @@ self.WebbookOfflineWorker = { protocol: 1, version: '1', start(options = {}) {
     self.addEventListener('fetch', event => {
         const request = event.request;
         if (!['GET', 'HEAD'].includes(request.method) || request.headers.get('X-Webbook-Offline-Network') === '1') return;
+        // Requests the saved book doesn't answer go to the network outside the catch
+        // below, so their failures stay network errors instead of a made-up 503.
+        const network = Symbol('network');
         event.respondWith((async () => {
-            let row; try { row = await state(); } catch { return fetch(request); }
+            let row; try { row = await state(); } catch { return network; }
             // Keep the management page usable after its hosting book is removed.
             const libraryPage = new URL('src/offline-books.html', scope).href;
             const source = event.clientId && await self.clients.get(event.clientId);
@@ -321,7 +324,7 @@ self.WebbookOfflineWorker = { protocol: 1, version: '1', start(options = {}) {
                 const cached = await shell.match(canonical(request.url));
                 if (cached) return cached;
             }
-            if (!row.active) return fetch(request);
+            if (!row.active) return network;
             const url = canonical(request.url);
             let generation = row.active;
             if (request.mode === 'navigate') {
@@ -331,11 +334,11 @@ self.WebbookOfflineWorker = { protocol: 1, version: '1', start(options = {}) {
                 generation = await db('pins', scope + '|' + event.clientId) || row.active;
                 await db('pins', scope + '|' + event.clientId, generation);
             }
-            if (generation === 'network') return fetch(request);
+            if (generation === 'network') return network;
             const snapshot = await db('snapshots', generation);
-            if (!snapshot && !localURL(url)) return fetch(request);
+            if (!snapshot && !localURL(url)) return network;
             if (!snapshot) return missing(request);
-            if (!localURL(url) && !snapshot.files.some(file => file.url === url)) return fetch(request);
+            if (!localURL(url) && !snapshot.files.some(file => file.url === url)) return network;
             if (!await caches.has(generation)) { await broadcast({ incomplete: true }); return missing(request); }
             const cache = await caches.open(generation);
             if (request.mode === 'navigate' && localURL(url)) { const cached = new Set((await cache.keys()).map(key => key.url)); if (!snapshot.files.every(file => cached.has(file.url))) return missing(request); }
@@ -343,6 +346,7 @@ self.WebbookOfflineWorker = { protocol: 1, version: '1', start(options = {}) {
             if (!response) { await broadcast({ incomplete: true }); return missing(request); }
             if (request.headers.has('Range') || request.method === 'HEAD') return self.WebbookOfflineRange(request, response);
             return response;
-        })().catch(() => new Response('This book is unavailable offline. Reconnect and try again.', { status: 503 })));
+        })().then(response => response === network ? fetch(request) : response,
+            () => new Response('This book is unavailable offline. Reconnect and try again.', { status: 503 })));
     });
 } };

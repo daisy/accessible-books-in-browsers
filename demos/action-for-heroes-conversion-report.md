@@ -2,7 +2,7 @@
 
 Reader updates are on (beta): this book will load newer versions of its reading interface from https://daisy.org/webbook/ui/releases/v0/. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.
 
-Source: action-for-heroes; identifier: AUTO-UID-4754997194290171790; converter: 1.0.0. Keep the source EPUB for future reconversion.
+Source: action-for-heroes; identifier: AUTO-UID-4754997194290171790; converter: 0.1.0. Keep the source EPUB for future reconversion.
 
 Changes: 7064. Warnings for review: 1. Optional checks: Ace not requested, axe not requested.
 

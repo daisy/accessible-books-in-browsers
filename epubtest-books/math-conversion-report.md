@@ -2,7 +2,7 @@
 
 Reader updates are on (beta): this book will load newer versions of its reading interface from https://daisy.org/webbook/ui/releases/v0/. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.
 
-Source: math.epub; identifier: daisy.diagram.mathMLRecommendation; converter: 1.0.0. Keep the source EPUB for future reconversion.
+Source: math.epub; identifier: daisy.diagram.mathMLRecommendation; converter: 0.1.0. Keep the source EPUB for future reconversion.
 
 Changes: 6. Warnings for review: 0. Optional checks: Ace not requested, axe not requested.
 

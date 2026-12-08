@@ -6,7 +6,7 @@
   var validOverride = (value) => ["local", "remote", "auto"].includes(value) || value?.startsWith("release:") && validVersion(value.slice(8));
   function overrideDecision(parameter, stored) {
     if (!validOverride(parameter)) return { value: stored || null, changed: false };
-    return { value: parameter === "auto" ? null : parameter, changed: true, persistent: parameter === "local" };
+    return { value: parameter === "auto" ? null : parameter, changed: true };
   }
   function validateManifest(data, { contract, channel, local }) {
     if (!data || data.contract !== contract) throw new Error("Wrong UI contract");
@@ -114,7 +114,7 @@
       } catch {
       }
     };
-    const described = (error, what) => error?.webbookReason || (error?.name === "TimeoutError" || error?.name === "AbortError" ? `${what} took too long to arrive (timed out)` : error instanceof TypeError ? `${what} couldn't be downloaded (network error)` : `${what} failed (${error?.message || error})`);
+    const described = (error, what) => error?.webbookReason || (error?.name === "TimeoutError" || error?.name === "AbortError" ? `${what} took too long to arrive (timed out)` : error instanceof TypeError ? `${what} couldn't be downloaded` : `${what} failed (${error?.message || error})`);
     const reasonError = (text) => Object.assign(new Error(text), { webbookReason: text });
     const entryURL = new URL(location.href);
     if (entryURL.searchParams.get("webbook-ui") === "auto") {
@@ -147,9 +147,9 @@
             referrerPolicy: "no-referrer"
           });
         } catch (error) {
-          throw reasonError(error?.name === "AbortError" ? "the update service didn't respond in time (no answer within 1.5 s)" : "the update service couldn't be reached (network error)");
+          throw reasonError(error?.name === "AbortError" ? "the update service didn't respond in time (no answer within 1.5 s)" : "the update service couldn't be reached");
         }
-        if (!response.ok) throw reasonError(`the update service isn't available right now (HTTP ${response.status})`);
+        if (!response.ok) throw reasonError(`the update service isn't available (HTTP ${response.status})`);
         try {
           data = await response.json();
         } catch {
@@ -171,13 +171,13 @@
         clearTimeout(timer);
       }
     }
-    let override = read(sessionStorageSafe, key + ":override") || read(localStorageSafe, key + ":override");
+    write(localStorageSafe, key + ":override", null);
+    let override = read(sessionStorageSafe, key + ":override");
     const url = new URL(location.href), parameter = url.searchParams.get("webbook-ui");
     const overrideChange = overrideDecision(parameter, override);
     if (overrideChange.changed) {
       override = overrideChange.value;
-      write(localStorageSafe, key + ":override", overrideChange.persistent ? override : null);
-      write(sessionStorageSafe, key + ":override", overrideChange.persistent ? null : override);
+      write(sessionStorageSafe, key + ":override", override);
       url.searchParams.delete("webbook-ui");
       if (parameter === "auto") {
         url.searchParams.delete("webbook-ui-fallback");
@@ -227,7 +227,7 @@
       }
       const forceLocal = read(sessionStorageSafe, key + ":force-local") || entryURL.searchParams.get("webbook-ui-fallback") === "local";
       const decision = selectionDecision({ channel, override, saved, cached, local, forceLocal });
-      if (override === "local") because("you chose this book's own reader");
+      if (override === "local") because("?webbook-ui=local is in the address of this tab");
       else if (forceLocal) because("a reader release failed to start in this tab");
       else if (saved && !decision.version) because(saved.unknown ? "the saved copy didn't say which reader it has" : "the saved copy has this book's own reader");
       try {

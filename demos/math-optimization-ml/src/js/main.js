@@ -51,7 +51,7 @@ import {
   syncPositionUrl,
   viewportLength,
   writeSetting
-} from "./chunk-ZD2325DD.js";
+} from "./chunk-F4MLFOYM.js";
 import {
   cacheCueElements,
   cueForElement,
@@ -426,7 +426,7 @@ function initReaderUpdates() {
       return null;
     }
   };
-  override = read("sessionStorage") || read("localStorage");
+  override = read("sessionStorage");
   const section = document.createElement("section");
   section.id = "webbook-reader-updates";
   const heading = document.createElement("h3");
@@ -434,7 +434,7 @@ function initReaderUpdates() {
   const status2 = document.createElement("p");
   status2.id = "webbook-reader-updates-state";
   const channel = document.querySelector('meta[name="webbook-ui-channel"]')?.content;
-  const [state, detail] = !channel ? ["Off", "This book keeps the reader it was converted with; it doesn't get updates."] : override === "local" ? ["Off for this book", "You chose the book's own reader, so this page uses it."] : override?.startsWith("release:") ? ["On, pinned for this tab", `This tab is pinned to reader release ${override.slice(8)}.`] : override === "remote" ? ["On", `This tab checks for a new reader on every page load. ${runningReader()}`.trim()] : ["On", runningReader()];
+  const [state, detail] = !channel ? ["Off", "This book keeps the reader it was converted with; it doesn't get updates."] : override === "local" ? ["Off for this tab", "Turned off by ?webbook-ui=local in the address, so this tab uses the reader the book was converted with. A new tab gets updates again."] : override?.startsWith("release:") ? ["On, pinned for this tab", `This tab is pinned to reader release ${override.slice(8)}.`] : override === "remote" ? ["On", `This tab checks for a new reader on every page load. ${runningReader()}`.trim()] : ["On", runningReader()];
   status2.textContent = state;
   const more = document.createElement("details");
   const summary = document.createElement("summary");
@@ -1107,12 +1107,16 @@ function initOfflineReading() {
     if (error2.name === "AbortError") report("Download canceled.");
     else report(error2.message || "Offline reading is unavailable.");
   }
+  function recordedSize() {
+    const value = Number(document.getElementById("webbook-info")?.dataset.webbookDownloadSize);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  }
   function render() {
     const operating = busy || remoteBusy, focused = document.activeElement;
     indicator.hidden = serverReachable !== false;
     indicator.setAttribute("aria-label", `Book server unavailable. ${snapshot2 ? "Reading the saved copy." : "This book isn't saved."} Open offline reading.`);
     save.hidden = Boolean(snapshot2) || pending;
-    inspect.hidden = Boolean(snapshot2) || pending;
+    inspect.hidden = Boolean(snapshot2) || pending || Boolean(recordedSize());
     check.hidden = update.hidden = !snapshot2 || pending;
     use.hidden = !pending;
     remove.hidden = !savedRecord && !pending;
@@ -1159,7 +1163,7 @@ function initOfflineReading() {
     else if (result2.pendingIncomplete) report("The downloaded update is incomplete. Refresh the saved copy to download it again; your working copy is kept.");
     else if (pending) report("Update ready. Use the update and reload when you are ready.");
     else if (serverReachable === false) report(`Book server unavailable. ${snapshot2 ? "You are reading the saved copy." : "This book isn't saved for offline reading."}`);
-    else report(snapshot2 ? `Saved for offline reading, ${bytesText(snapshot2.bytes)}.` : "This book is not saved for offline reading.");
+    else report(snapshot2 ? `Saved for offline reading, ${bytesText(snapshot2.bytes)}.` : recordedSize() ? `This book is not saved for offline reading. Download size: ${bytesText(recordedSize())}.` : "This book is not saved for offline reading.");
     render();
   }
   async function estimate() {
@@ -3637,7 +3641,7 @@ async function init() {
   initReaderActionNotice();
   initInPlaceNavigation();
   document.documentElement.setAttribute("data-webbook-ready", "");
-  import("./chunk-3VORXSMR.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
+  import("./chunk-FAN364HJ.js").then(({ initMediaSessionControls }) => initMediaSessionControls()).catch((error2) => console.warn("Media Session controls unavailable.", error2));
 }
 function initSearchOnDemand() {
   const panel = document.getElementById("webbook-search");

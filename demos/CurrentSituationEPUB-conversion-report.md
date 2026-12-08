@@ -2,7 +2,7 @@
 
 Reader updates are on (beta): this book will load newer versions of its reading interface from https://daisy.org/webbook/ui/releases/v0/. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.
 
-Source: CurrentSituationEPUB; identifier: 8472da2e-c54d-4809-9627-5d24869f988b; converter: 1.0.0. Keep the source EPUB for future reconversion.
+Source: CurrentSituationEPUB; identifier: 8472da2e-c54d-4809-9627-5d24869f988b; converter: 0.1.0. Keep the source EPUB for future reconversion.
 
 Changes: 104. Warnings for review: 42. Optional checks: Ace not requested, axe not requested.
 

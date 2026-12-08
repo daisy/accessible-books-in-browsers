@@ -2,7 +2,7 @@
 
 Reader updates are on (beta): this book will load newer versions of its reading interface from https://daisy.org/webbook/ui/releases/v0/. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.
 
-Source: EnglishForTodayEPUB; identifier: 664feee6-fc43-4ace-af04-5efffd7bdc04; converter: 1.0.0. Keep the source EPUB for future reconversion.
+Source: EnglishForTodayEPUB; identifier: 664feee6-fc43-4ace-af04-5efffd7bdc04; converter: 0.1.0. Keep the source EPUB for future reconversion.
 
 Changes: 3823. Warnings for review: 678. Optional checks: Ace not requested, axe not requested.
 

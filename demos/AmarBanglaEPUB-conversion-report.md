@@ -2,7 +2,7 @@
 
 Reader updates are on (beta): this book will load newer versions of its reading interface from https://daisy.org/webbook/ui/releases/v0/. To keep the reading interface it was converted with, turn Reader updates off (--no-remote-ui). Keep the EPUB: a future reading interface may need the book converted again.
 
-Source: AmarBanglaEPUB; identifier: 7239a599-3299-4bb1-a727-47464bdaf383; converter: 1.0.0. Keep the source EPUB for future reconversion.
+Source: AmarBanglaEPUB; identifier: 7239a599-3299-4bb1-a727-47464bdaf383; converter: 0.1.0. Keep the source EPUB for future reconversion.
 
 Changes: 6193. Warnings for review: 100. Optional checks: Ace not requested, axe not requested.
 
