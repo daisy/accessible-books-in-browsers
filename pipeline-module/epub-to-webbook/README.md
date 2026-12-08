@@ -4,6 +4,21 @@ The `epub-to-webbook` script converts an EPUB into a web book. The jar carries t
 single-file Node build plus the reader template) under `webbook-converter/` and unpacks it on first
 use, once per version, into the temporary folder.
 
+## Options
+
+The script offers the same options as the browser converter, with the same defaults and wording,
+plus the reader update channel. They're generated from the converter's options list
+(`convert/src/options.ts`) by `convert/scripts/pipeline-script.mjs`, which writes
+`src/main/resources/xml/xproc/`: change the list, not those files, then run
+
+```sh
+node convert/scripts/pipeline-script.mjs pipeline-module/epub-to-webbook
+```
+
+The converter's tests fail when the XProc files and the list disagree. The bundled converter
+carries `options.txt`, from which the Java builds the command line, so a new option needs no Java
+change.
+
 ## Needs
 
 - **Node.js 20 or later:** `WEBBOOK_NODE` (or `-Depub-to-webbook.node`), else `node` on PATH. An

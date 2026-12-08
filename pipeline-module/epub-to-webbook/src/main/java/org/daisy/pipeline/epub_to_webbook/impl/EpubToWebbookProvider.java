@@ -2,6 +2,7 @@ package org.daisy.pipeline.epub_to_webbook.impl;
 
 import java.io.File;
 import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import com.xmlcalabash.core.XProcRuntime;
@@ -43,10 +44,6 @@ public class EpubToWebbookProvider implements XProcStepProvider {
 
 		private static final QName _source = new QName("source");
 		private static final QName _result = new QName("result");
-		private static final QName _includeNonLinear = new QName("include-non-linear");
-		private static final QName _remoteUi = new QName("remote-ui");
-		private static final QName _uiBaseUrl = new QName("ui-base-url");
-		private static final QName _identifier = new QName("identifier");
 
 		private final EpubToWebbookRunner converter;
 
@@ -67,9 +64,11 @@ public class EpubToWebbookProvider implements XProcStepProvider {
 			try {
 				File source = new File(new URI(getOption(_source).getString()));
 				File result = new File(new URI(getOption(_result).getString()));
-				boolean includeNonLinear = getOption(_includeNonLinear).getBoolean();
-				String identifier = getOption(_identifier, "");
-				converter.convert(source, result, includeNonLinear, identifier, getOption(_remoteUi).getBoolean(), getOption(_uiBaseUrl, ""));
+				// Every other option is one of the converter's, as its options.txt lists them
+				Map<String,String> options = new LinkedHashMap<>();
+				for (String name : converter.optionNames())
+					options.put(name, getOption(new QName(name), ""));
+				converter.convert(source, result, options);
 			} catch (Throwable e) {
 				throw XProcStep.raiseError(e, step);
 			}

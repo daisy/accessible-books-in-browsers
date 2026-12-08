@@ -16,6 +16,7 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 
@@ -62,7 +63,41 @@ public final class EpubToWebbookRunner {
 		}
 	}
 
-	public void convert(File source, File result, boolean includeNonLinear, String identifier, boolean remoteUi, String uiBaseUrl) throws Throwable {
+	// The script's options, from the bundled converter's options.txt (convert/scripts/pipeline-script.mjs):
+	// name, kind (boolean or string), flag, negation flag
+	private static final class Option {
+		final String name, kind, flag, negation;
+		Option(String[] fields) {
+			name = fields[0]; kind = fields[1];
+			flag = fields.length > 2 ? fields[2] : ""; negation = fields.length > 3 ? fields[3] : "";
+		}
+	}
+	private List<Option> options;
+
+	public synchronized List<String> optionNames() throws IOException {
+		List<String> names = new ArrayList<>();
+		for (Option option : options()) names.add(option.name);
+		return names;
+	}
+
+	private synchronized List<Option> options() throws IOException {
+		if (options == null) {
+			List<Option> read = new ArrayList<>();
+			try (BufferedReader lines = new BufferedReader(new InputStreamReader(resource("options.txt"), StandardCharsets.UTF_8))) {
+				for (String line; (line = lines.readLine()) != null; )
+					if (!line.isEmpty()) read.add(new Option(line.split("\t", -1)));
+			}
+			options = read;
+		}
+		return options;
+	}
+
+	/**
+	 * Converts source into the folder result. values holds the script's options by name: a boolean
+	 * passes its flag when true and its negation when false, a string its flag and value when it
+	 * isn't empty.
+	 */
+	public void convert(File source, File result, Map<String,String> values) throws Throwable {
 		if (converterScript == null) unpackBundledConverter();
 		List<String> command = new ArrayList<>();
 		command.add(node.getAbsolutePath());
@@ -71,14 +106,17 @@ public final class EpubToWebbookRunner {
 		command.add(source.getAbsolutePath());
 		command.add(result.getAbsolutePath());
 		command.add(template.getAbsolutePath());
-		if (includeNonLinear)
-			command.add("--include-non-linear");
-		if (identifier != null && !identifier.trim().isEmpty()) {
-			command.add("--identifier");
-			command.add(identifier.trim());
+		for (Option option : options()) {
+			String value = values.getOrDefault(option.name, "").trim();
+			if ("boolean".equals(option.kind)) {
+				boolean on = "true".equals(value) || "1".equals(value);
+				String flag = on ? option.flag : option.negation;
+				if (!value.isEmpty() && !flag.isEmpty()) command.add(flag);
+			} else if (!value.isEmpty() && !option.flag.isEmpty()) {
+				command.add(option.flag);
+				command.add(value);
+			}
 		}
-		command.add(remoteUi ? "--remote-ui" : "--no-remote-ui");
-		if (uiBaseUrl != null && !uiBaseUrl.trim().isEmpty()) { command.add("--ui-base-url"); command.add(uiBaseUrl.trim()); }
 		new CommandRunner(command).consumeError(LOGGER).run();
 	}
 
