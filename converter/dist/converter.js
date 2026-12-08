@@ -25482,31 +25482,45 @@ init_globals();
 init_fs();
 init_fs();
 var configured = false;
+var ffmpegPath = "ffmpeg";
 async function configureFfmpeg() {
   if (configured)
     return;
-  await setInstalledBinary("ffmpeg-static", "ffmpeg");
+  const fromEnvironment = globalThis.process?.env?.WEBBOOK_FFMPEG?.trim();
+  if (fromEnvironment) {
+    await checkBinary(fromEnvironment, "WEBBOOK_FFMPEG names a file that is missing or not executable");
+    useFfmpeg(fromEnvironment);
+  } else {
+    await useInstalledFfmpeg("ffmpeg-static");
+  }
   configured = true;
 }
-async function setInstalledBinary(moduleName, binaryName) {
+function configuredFfmpegPath() {
+  return ffmpegPath;
+}
+function useFfmpeg(binaryPath) {
+  ffmpegPath = binaryPath;
+  ffmpeg_wasm_default.setFfmpegPath(binaryPath);
+}
+async function useInstalledFfmpeg(moduleName) {
   let binaryPath;
   try {
     const mod = await import(moduleName);
     binaryPath = typeof mod.default === "string" ? mod.default : void 0;
   } catch (err2) {
-    winston_default.warn(`${moduleName} is unavailable; using ${binaryName} from PATH if available.`);
+    winston_default.warn(`${moduleName} is unavailable; using ffmpeg from PATH if available.`);
     return;
   }
   if (!binaryPath)
     return;
-  await checkInstalledBinary(moduleName, binaryName, binaryPath);
-  ffmpeg_wasm_default.setFfmpegPath(binaryPath);
+  await checkBinary(binaryPath, `The ${moduleName} package's install script did not run: approve it in allowScripts in package.json, then reinstall with npm ci. The FFmpeg it should have downloaded is missing or not executable`);
+  useFfmpeg(binaryPath);
 }
-async function checkInstalledBinary(moduleName, binaryName, binaryPath) {
+async function checkBinary(binaryPath, problem) {
   try {
     await fs_default.access(binaryPath, constants.X_OK);
   } catch {
-    throw new Error(`${binaryName} is missing or not executable at ${binaryPath}. The ${moduleName} package's install script did not run: approve it in allowScripts in package.json, then reinstall with npm ci.`);
+    throw new Error(`${problem}: ${binaryPath}`);
   }
 }
 
@@ -29351,8 +29365,6 @@ function spawn2(_binary, args) {
 }
 
 // ../convert/build/audio-cleanup.js
-init_node_stubs();
-var FFMPEG_PATH = node_stubs_default ?? "ffmpeg";
 function audioCleanupSettings(enabled, enhancements) {
   return {
     enabled,
@@ -29441,9 +29453,10 @@ function matchNumber(value, pattern) {
   const number = Number(match);
   return Number.isFinite(number) ? number : null;
 }
-function runFfmpeg2(args) {
+async function runFfmpeg2(args) {
+  await configureFfmpeg();
   return new Promise((resolve, reject) => {
-    const child = spawn2(FFMPEG_PATH, args, { stdio: ["ignore", "ignore", "pipe"] });
+    const child = spawn2(configuredFfmpegPath(), args, { stdio: ["ignore", "ignore", "pipe"] });
     let stderr = "";
     child.stderr.setEncoding("utf8");
     child.stderr.on("data", (chunk) => {
