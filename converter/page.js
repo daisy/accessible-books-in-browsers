@@ -153,6 +153,26 @@ function readOptions() {
     return result;
 }
 
+// Every option, for telemetry (user, 2026-12-11), as options.<name>.value and .is_default (OpenPanel
+// flattens nested properties to dotted names; keyed by name, not a list, so each one can be filtered).
+// On/off options as true or false, lists as their chosen values ("none" when empty). Free-text
+// options only as "set" or "empty", never what was typed: the book ID can identify the book.
+function usageOptions(chosen) {
+    const options = {};
+    for (const option of OPTIONS) {
+        const web = option.web;
+        if ('omitted' in web) continue;
+        const value = chosen[option.key];
+        if (web.kind === 'checkbox' || web.kind === 'choice')
+            options[option.key] = { value, is_default: value === (option.defaultValue === true) };
+        else if (web.kind === 'text')
+            options[option.key] = { value: value ? 'set' : 'empty', is_default: !value };
+        else if (web.kind === 'list')
+            options[option.key] = { value: value.length ? value.join(',') : 'none', is_default: value.length === web.items.length };
+    }
+    return { options };
+}
+
 function initPage() {
     const $ = id => document.getElementById(id);
     buildOptionForm($('option-groups'));
@@ -265,7 +285,8 @@ function initPage() {
         const short = $('preview-short').checked && chapter.seconds > PREVIEW_NARRATION;
         const share = short ? PREVIEW_NARRATION / chapter.seconds : 1;
         const converted = await run({ title: `“${chapter.title}”`, bytes: chapterEpub(book.bytes, book.check.book.opfPath, chapter.idref, short ? { narrationLimit: PREVIEW_NARRATION } : {}),
-            options: { ...chosen, identifier }, narration: chapter.seconds * share, clips: Math.ceil(chapter.clips * share), pages: chapter.narrated ? 1 : 0 });
+            options: { ...chosen, identifier }, narration: chapter.seconds * share, clips: Math.ceil(chapter.clips * share), pages: chapter.narrated ? 1 : 0,
+            usage: { ...usageOptions(chosen), narrated: chapter.narrated, shortNarration: short } });
         if (!converted) return;
         const url = await showPreview(converted.files);
         previewFrame.src = url + '?preview=' + Date.now();
@@ -282,7 +303,8 @@ function initPage() {
         const chosen = ready();
         if (!chosen) return;
         const converted = await run({ title: book.check.book.title, bytes: book.bytes, options: chosen, narration: book.check.book.narrationSeconds,
-            clips: book.check.book.narrationClips, pages: book.check.book.chapters.filter(chapter => chapter.narrated).length, whole: true });
+            clips: book.check.book.narrationClips, pages: book.check.book.chapters.filter(chapter => chapter.narrated).length, whole: true,
+            usage: { ...usageOptions(chosen), narrated: book.check.book.narrationSeconds > 0 } });
         if (!converted) return;
         const out = converted.files;
         // The zip holds the book's folder, and beside it the conversion report, which isn't part of
@@ -303,7 +325,9 @@ function initPage() {
     });
 
     // Converts with progress; returns { files, report }, or null after showing the error
-    async function run({ title, bytes, options: chosen, narration, clips, pages, whole = false }) {
+    // usage: the options, whether the book (or previewed chapter) is narrated, and for a preview
+    // shortNarration, sent with the outcome
+    async function run({ title, bytes, options: chosen, narration, clips, pages, whole = false, usage = {} }) {
         form.hidden = true; result.hidden = true; progressSection.hidden = false;
         $('progress-what').textContent = whole ? `The whole book, ${title}.` : `A preview of ${title}.`;
         $('progress-heading').focus();
@@ -327,12 +351,12 @@ function initPage() {
         const seconds = () => Math.round((performance.now() - started) / 1000);
         try {
             const converted = await convertBytes(bytes, chosen, book.file.name);
-            track('conversion_succeeded', { whole, seconds: seconds(), estimatedSeconds: Math.round(expected),
+            track('conversion_succeeded', { ...usage, whole, seconds: seconds(), estimatedSeconds: Math.round(expected),
                 warningCount: converted.report?.warnings?.length ?? 0 });
             return converted;
         } catch (e) {
             console.error(e);
-            track('conversion_failed', { whole, errorName: e?.name ?? 'unknown', seconds: seconds() });
+            track('conversion_failed', { ...usage, whole, errorName: e?.name ?? 'unknown', seconds: seconds() });
             fail(`The book couldn’t be converted: ${e.message}`);
             status.textContent = 'The book couldn’t be converted.';
             errorBox.setAttribute('tabindex', '-1'); errorBox.focus();
