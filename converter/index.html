@@ -26,6 +26,12 @@
       <li><strong>Preview first.</strong> Convert one of the book’s content documents and read and listen to it here, then convert the whole book. The result is a zip of the web book’s files, to put on any website.</li>
       <li><strong>Use a computer.</strong> Narrated books need more memory than phones and tablets have.</li>
     </ul>
+    <div class="check">
+      <input type="checkbox" id="telemetry-ok" checked aria-describedby="telemetry-hint telemetry-gpc">
+      <label for="telemetry-ok">Share usage data</label>
+      <p class="hint" id="telemetry-hint">Help improve the converter by sharing usage data. Content from your files is never shared.</p>
+      <p class="hint" id="telemetry-gpc" hidden>Unchecked in accordance with your browser’s privacy control setting.</p>
+    </div>
   </div>
 
   <form id="convert-form" novalidate>
@@ -109,7 +115,6 @@
 </main>
 <footer>
   <p>Part of <a href="../">accessible books in browsers</a>. Converted books follow the EPUB’s own accessibility; this converter doesn’t repair inaccessible books, and its report may include things to review. Not a replacement for running <a href="https://www.w3.org/publishing/epubcheck/">EPUBCheck</a> or the <a href="https://github.com/daisy/ace-gui/releases">Ace app</a>.</p>
-  <p>This page counts conversions and failures, with <a href="https://openpanel.dev/">OpenPanel</a>, to help improve the converter. It never sends your book’s title, contents or file name, and sets no cookies.</p>
 </footer>
 <script type="module" src="page.js"></script>
 </body>

@@ -26,6 +26,7 @@ a { color: var(--accent); }
 .notice h2 { font-size: 1.05rem; margin-bottom: .4rem; }
 .notice ul { margin: 0; padding-left: 1.2rem; }
 .notice li + li { margin-top: .35rem; }
+.notice .check { margin: .9rem 0 0; }
 .notice.warning { background: var(--warn-bg); border-left: 4px solid var(--warn-border); }
 section { background: var(--surface); border: 1px solid var(--border); border-radius: .75rem; padding: 1.25rem; margin: 1.25rem 0; }
 .step { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--accent); color: var(--accent-fg); font-size: .95rem; flex: none; }

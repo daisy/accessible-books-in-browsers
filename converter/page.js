@@ -23,9 +23,20 @@ const telemetry = OPENPANEL_CLIENT_ID && location.hostname === 'daisy.github.io'
         return panel;
     }).catch(() => null)
     : Promise.resolve(null);
-// Never waits on or fails the conversion: a blocked or unreachable OpenPanel just drops the event
+// Sends only while the page's "Share usage data" box is checked, read at each event, so unticking it stops
+// sending straight away. Never waits on or fails the conversion: a blocked or unreachable OpenPanel
+// just drops the event.
 function track(name, properties = {}) {
+    if (!document.getElementById('telemetry-ok')?.checked) return;
     telemetry.then(panel => panel?.track(name, properties)).catch(() => {});
+}
+// The box starts ticked, unless the browser sends Global Privacy Control (user, 2026-12-11): a box
+// ticked by default isn't the person's choice, so GPC wins over it. Ticking it then is their choice.
+function initTelemetryChoice() {
+    const box = document.getElementById('telemetry-ok');
+    if (!box || !navigator.globalPrivacyControl) return;
+    box.checked = false;
+    document.getElementById('telemetry-gpc').hidden = false;
 }
 
 let templateLoaded;
@@ -79,6 +90,7 @@ globalThis.convertBytes = convertBytes;
 
 // --- The page (skipped by the test harnesses' pages, which have no form) ---
 const form = document.getElementById('convert-form');
+initTelemetryChoice();
 if (form) initPage();
 
 // The option controls, built from the options list: fieldsets with legends, labeled checkboxes,
