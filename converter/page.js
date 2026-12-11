@@ -184,7 +184,7 @@ function initPage() {
     const confirmBox = $('confirm-valid'), confirmError = $('confirm-error');
     const language = $('language'), languageError = $('language-error');
     const chapterSelect = $('chapter'), previewArea = $('preview-area'), previewFrame = $('preview-frame');
-    let book = null;   // { file, bytes, check }
+    let book = null;   // { file, bytes, check, previews: finished previews of this book, for telemetry }
 
     // Remove what earlier versions of this page kept in the browser, and any old preview
     cleanUp().catch(() => {});
@@ -227,7 +227,7 @@ function initPage() {
             track('epub_rejected', { errorCount: check.errors.length });
             return;
         }
-        book = { file, bytes, check };
+        book = { file, bytes, check, previews: 0 };
         const rows = [['Title', check.book.title], ['Language', check.book.language],
             ['Narration', check.book.narrationSeconds ? minutesText(check.book.narrationSeconds) : 'none'],
             ['Conversion time', `${estimateText(check.book.narrationSeconds)} on a recent computer`]];
@@ -288,6 +288,7 @@ function initPage() {
             options: { ...chosen, identifier }, narration: chapter.seconds * share, clips: Math.ceil(chapter.clips * share), pages: chapter.narrated ? 1 : 0,
             usage: { ...usageOptions(chosen), narrated: chapter.narrated, shortNarration: short } });
         if (!converted) return;
+        book.previews++;
         const url = await showPreview(converted.files);
         previewFrame.src = url + '?preview=' + Date.now();
         $('preview-open').href = url;
@@ -304,7 +305,7 @@ function initPage() {
         if (!chosen) return;
         const converted = await run({ title: book.check.book.title, bytes: book.bytes, options: chosen, narration: book.check.book.narrationSeconds,
             clips: book.check.book.narrationClips, pages: book.check.book.chapters.filter(chapter => chapter.narrated).length, whole: true,
-            usage: { ...usageOptions(chosen), narrated: book.check.book.narrationSeconds > 0 } });
+            usage: { ...usageOptions(chosen), narrated: book.check.book.narrationSeconds > 0, previewsBefore: book.previews } });
         if (!converted) return;
         const out = converted.files;
         // The zip holds the book's folder, and beside it the conversion report, which isn't part of
