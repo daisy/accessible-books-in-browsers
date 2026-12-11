@@ -55,4 +55,11 @@ for (const name of fs.readdirSync(path.join(modules, '@ffmpeg/ffmpeg/dist/esm'))
     if (name.endsWith('.js') || name.endsWith('.mjs')) copy(path.join(modules, '@ffmpeg/ffmpeg/dist/esm', name), path.join(here, 'vendor/ffmpeg', name));
 }
 for (const name of ['ffmpeg-core.js', 'ffmpeg-core.wasm']) copy(path.join(modules, '@ffmpeg/core/dist/esm', name), path.join(here, 'vendor/ffmpeg-core', name));
+// OpenPanel's base SDK, for the page's telemetry (page.js; user, 2026-12-11). Not @openpanel/web:
+// it bundles session-replay code the page doesn't use.
+await esbuild.build({
+    stdin: { contents: "export { OpenPanel } from '@openpanel/sdk';", resolveDir: here },
+    bundle: true, format: 'esm', platform: 'browser', target: 'es2022', minify: true,
+    outfile: path.join(here, 'vendor/openpanel.js'), logLevel: 'error'
+});
 console.log('vendor files copied');

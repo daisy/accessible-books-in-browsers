@@ -10,6 +10,24 @@ import { checkEpub } from './epub-check.js';
 import { chapterEpub, showPreview, previewAvailable, cleanUp } from './preview.js';
 const { convert, vfs, releaseAll } = globalThis.spike;
 
+// Telemetry, on this page only and never in the command-line converter (user, 2026-12-11). It sends
+// outcomes and counts, never the book's title, file name, identifier or error messages (they can
+// hold file names). Only the published site sends: not localhost, abacus.local or the CI check.
+// The Client ID is public by design; OpenPanel's project settings limit it to daisy.github.io.
+const OPENPANEL_CLIENT_ID = '3d89d94e-c207-4d81-861b-3727291e660e';
+const telemetry = OPENPANEL_CLIENT_ID && location.hostname === 'daisy.github.io'
+    ? import('./vendor/openpanel.js').then(async ({ OpenPanel }) => {
+        const panel = new OpenPanel({ clientId: OPENPANEL_CLIENT_ID });
+        const { version } = await fetch('dist/converter-package.json').then(r => r.json());
+        panel.setGlobalProperties({ converterVersion: version });
+        return panel;
+    }).catch(() => null)
+    : Promise.resolve(null);
+// Never waits on or fails the conversion: a blocked or unreachable OpenPanel just drops the event
+function track(name, properties = {}) {
+    telemetry.then(panel => panel?.track(name, properties)).catch(() => {});
+}
+
 let templateLoaded;
 function loadTemplate() {
     templateLoaded ??= Promise.all([
@@ -174,6 +192,7 @@ function initPage() {
             const list = document.createElement('ul');
             for (const message of check.errors) { const li = document.createElement('li'); li.textContent = message; list.append(li); }
             checkErrors.append(intro, list);
+            track('epub_rejected', { errorCount: check.errors.length });
             return;
         }
         book = { file, bytes, check };
@@ -186,6 +205,8 @@ function initPage() {
         for (const message of check.warnings) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = message; info.append(p); }
         info.hidden = false;
         const narrated = check.book.narrationSeconds > 0;
+        track('epub_accepted', { narrated, narrationMinutes: Math.round(check.book.narrationSeconds / 60),
+            chapterCount: check.book.chapters.length, warningCount: check.warnings.length });
         $('no-narration').hidden = narrated;
         for (const element of $('group-narration').querySelectorAll('input')) element.disabled = !narrated || (element.closest('#audioEnhance-items') && !cleanup.checked);
         // The chapters to preview: the first narrated one is chosen, so a narrated book previews its narration
@@ -261,6 +282,7 @@ function initPage() {
         if (download.href) URL.revokeObjectURL(download.href);
         download.href = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));
         download.download = book.file.name.replace(/\.epub$/i, '') + '-web.zip';
+        download.dataset.sizeMb = String(Math.round(zip.byteLength / 1e6));
         showReport(converted.report, `${base}-conversion-report.md`);
         $('result-summary').textContent = `${Object.keys(out).length} files, ${(zip.byteLength / 1e6).toFixed(1)} MB.`;
         form.hidden = true; result.hidden = false;
@@ -290,10 +312,15 @@ function initPage() {
         }, 1000);
         // Screen readers hear the progress once a minute, not every second
         const announce = setInterval(() => { if (narration) status.textContent = progressDetail.textContent; }, 60000);
+        const seconds = () => Math.round((performance.now() - started) / 1000);
         try {
-            return await convertBytes(bytes, chosen, book.file.name);
+            const converted = await convertBytes(bytes, chosen, book.file.name);
+            track('conversion_succeeded', { whole, seconds: seconds(), estimatedSeconds: Math.round(expected),
+                warningCount: converted.report?.warnings?.length ?? 0 });
+            return converted;
         } catch (e) {
             console.error(e);
+            track('conversion_failed', { whole, errorName: e?.name ?? 'unknown', seconds: seconds() });
             fail(`The book couldn’t be converted: ${e.message}`);
             status.textContent = 'The book couldn’t be converted.';
             errorBox.setAttribute('tabindex', '-1'); errorBox.focus();
@@ -329,6 +356,8 @@ function initPage() {
             }
         }
     }
+
+    download.addEventListener('click', () => track('zip_downloaded', { sizeMB: Number(download.dataset.sizeMb) }));
 
     $('again').addEventListener('click', () => {
         result.hidden = true; form.hidden = false; fileInput.value = ''; info.hidden = true; book = null; confirmBox.checked = false;
