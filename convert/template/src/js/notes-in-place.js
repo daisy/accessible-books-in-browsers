@@ -1,7 +1,7 @@
 // Saved preferences must also be listed in settings-file.js (export, import and reset).
 import { readingEnd, readingScroll, readingStart, scrollToReading, viewportLength } from './reading-axis.js';
 import { appendSetting, settingsSection } from './settings-sections.js';
-import { fetchPage, navigateTo } from './in-place-navigation.js';
+import { fetchPage, mainLinkIndex, navigateTo } from './in-place-navigation.js';
 import { cueForElement, elmForCue } from './cue-selector.js';
 import { registerAction } from './reader-actions.js';
 import { allowPlaybackOf, clearPlaybackException, cancelSkipPreroll, canPlay } from './skippability.js';
@@ -116,7 +116,7 @@ function goToEntry(reference, origin) {
     const id = decodeURIComponent(url.hash.slice(1));
     const samePage = url.pathname === new URL(window.location.href).pathname;
     if (!samePage) document.addEventListener('webbook:pagechange', () => markLanding(id), { once: true });
-    navigateTo(url.href, { state: { webbookNoteReturn: origin }, moveFocus: true });
+    navigateTo(url.href, { state: { webbookNoteReturn: origin }, moveFocus: true, followedLink: origin.linkIndex });
     if (samePage) markLanding(id);
     setTimeout(showBackToText, 0);
 }
@@ -178,9 +178,9 @@ function returnRecord(reference) {
         scrollY: readingScroll(),
         audioTime: notePause ? notePause.resumeAt : playing ? audio?.currentTime : referenceTime(reference, audio),
         autoplay: playing,
-        // A reference without an id (glossary and bibliography links often have none) is found
-        // again by its place among the page's links, so Back to text can return focus to it
-        referenceIndex: reference.id ? undefined : Array.from(document.querySelectorAll('main a[href]')).indexOf(reference)
+        // Many references have no id (glossary and bibliography links often), so the reference is
+        // found again by its place among the page's links, and focus returns to it
+        linkIndex: mainLinkIndex(reference)
     };
 }
 
@@ -207,14 +207,15 @@ function openNote(url, origin) {
     const audio = pageAudio();
     const samePage = url.pathname === new URL(window.location.href).pathname;
     if (samePage) {
-        navigateTo(url.href, { state: { webbookNoteReturn: origin }, autoplay: false });
+        navigateTo(url.href, { state: { webbookNoteReturn: origin }, autoplay: false, followedLink: origin.linkIndex });
         markLanding(origin.noteId);
         if (origin.autoplay) readNoteThenReturn();
     } else {
         // The note's page starts its narration at the note (the address's #id) and keeps playing
         // if narration was; readNoteThenReturn runs when it has loaded
         document.addEventListener('webbook:pagechange', () => markLanding(origin.noteId), { once: true });
-        navigateTo(url.href, { state: { webbookNoteReturn: origin }, autoplay: origin.autoplay, moveFocus: true });
+        navigateTo(url.href, { state: { webbookNoteReturn: origin }, autoplay: origin.autoplay, moveFocus: true,
+            followedLink: origin.linkIndex });
         if (origin.autoplay) document.addEventListener('webbook:pagechange', () => readNoteThenReturn(), { once: true });
     }
     if (!origin.autoplay) audio?.pause();
@@ -385,6 +386,18 @@ function showBackToText() {
     refreshCurrentEscape();
 }
 
+// The keys for Back to text work after any other link in the text too. There's no button for those,
+// and nothing of the reader's own to return with: it's the browser's Back, which puts focus on the
+// link (in-place-navigation.js).
+function cameFromLink() {
+    return Boolean(history.state?.webbookFromLink);
+}
+
+function goBack() {
+    if (currentReturn()) return backToText();
+    history.back();
+}
+
 function dismissReturn() {
     autoReturn = null;
     followQueue = [];
@@ -414,11 +427,8 @@ async function backToText({ keepPlaying = false, continueNotes = false } = {}) {
     followQueue = [];
     clearLanding();
     await navigateTo(origin.href, { push: false, replace: true, moveFocus: true, scrollY: origin.scrollY,
-        audioTime: origin.audioTime, autoplay: origin.autoplay, state: null });
+        audioTime: origin.audioTime, autoplay: origin.autoplay, state: null, focusLink: origin.linkIndex });
     lastNoteReturn = null;
-    if (origin.referenceIndex >= 0 && !new URL(origin.href).hash) {
-        document.querySelectorAll('main a[href]')[origin.referenceIndex]?.focus({ preventScroll: true });
-    }
     showBackToText();
     return true;
 }
@@ -603,6 +613,9 @@ async function handleNoteClick(e, capturing) {
     if (e.defaultPrevented) return;
     const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
     if (!link || link.closest('#webbook-note-menu')) return;
+    // Opening a link in a new tab or window, or downloading it, leaves this page as it is
+    if (e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey
+        || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
     if (link.matches(BACKLINK_SELECTOR) && currentReturn()) {
         if (!capturing) return;
         e.preventDefault();
@@ -616,18 +629,20 @@ async function handleNoteClick(e, capturing) {
     const semantic = link.matches('.epubtype_noteref, [role="doc-noteref"]');
     const local = noteUrl(link);
     const here = new URL(location.href);
-    const sameBookHash = local && local.origin === here.origin && local.hash
+    // A place in this book: one with an #id, or another page as a whole
+    const inBook = local && local.origin === here.origin
+        && (local.hash || (local.pathname !== here.pathname && /\.html?$/i.test(local.pathname)))
         && local.pathname.slice(0, local.pathname.lastIndexOf('/')) === here.pathname.slice(0, here.pathname.lastIndexOf('/'));
-    const localNote = sameBookHash && local.pathname === here.pathname && noteFromDocument(document, local);
+    const localNote = inBook && local.pathname === here.pathname && noteFromDocument(document, local);
     const clearlyNote = semantic || Boolean(localNote);
     if (capturing) {
         clearLanding();
         // Where the reader is, before the player (between the two phases) moves narration to a
         // same-page link's place: a glossary or bibliography entry returns here
-        pendingOrigin = sameBookHash && !clearlyNote ? { link, record: returnRecord(link) } : null;
+        pendingOrigin = inBook && !clearlyNote ? { link, record: returnRecord(link) } : null;
     }
     if (capturing !== clearlyNote) return;
-    if (!sameBookHash) {
+    if (!inBook) {
         if (currentReturn()) dismissReturn();
         return;
     }
@@ -645,7 +660,7 @@ async function handleNoteClick(e, capturing) {
     if (currentReturn()) dismissReturn();
     if (await resolveNote(link)) goToNote(link);
     else if (link.matches(ENTRY_REFERENCE_SELECTOR) || await resolveEntry(link)) goToEntry(link, origin);
-    else navigateTo(link.href);
+    else navigateTo(link.href, { state: { webbookFromLink: true }, followedLink: origin.linkIndex, leftAt: origin });
 }
 
 export function initNotesInPlace() {
@@ -720,6 +735,6 @@ export function initNotesInPlace() {
     registerAction({ id: 'go-to-phrase-note', label: 'Go to note in this phrase', group: 'Narration',
         defaultKeys: [{ code: 'KeyE', alt: true, shift: true }], run: openPhraseNotes, isAvailable: () => phraseReferences.length > 0 });
     registerAction({ id: 'back-to-text', label: 'Back to text', group: 'Navigation',
-        defaultKeys: [{ code: 'Backspace', alt: true, shift: true }], run: backToText, isAvailable: () => Boolean(currentReturn()) });
+        defaultKeys: [{ code: 'Backspace', alt: true, shift: true }], run: goBack, isAvailable: () => Boolean(currentReturn()) || cameFromLink() });
     showBackToText();
 }

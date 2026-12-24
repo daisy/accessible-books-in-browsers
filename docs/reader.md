@@ -155,6 +155,9 @@ though. Converting with different options can change page names.
 
 Following a note reference shows the note, and Back to text takes you back exactly. During
 narration, notes are read, skipped or paused at, depending on your settings.
+
+After any other link in the text, the browser's Back returns to the link that was followed, with
+keyboard focus on it. The shortcut for Back to text does the same. There's no button for these links.
 [`notes-in-place.js`](../convert/template/src/js/notes-in-place.js),
 [`notes-in-place.css`](../convert/template/src/css/notes-in-place.css).
 

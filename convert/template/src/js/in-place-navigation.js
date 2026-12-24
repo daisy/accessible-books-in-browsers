@@ -26,6 +26,27 @@ const pageCache = new Map();
 let currentPage = '';
 let navigationCount = 0;
 
+// The link a reader followed, by its place among the page's links, since most have no id. It's kept
+// with the history entry being left, so going back to it can put focus on that link again.
+export function mainLinkIndex(link) {
+    const index = Array.from(document.querySelectorAll('main a[href]')).indexOf(link);
+    return index >= 0 ? index : undefined;
+}
+
+function mainLinkAt(index) {
+    return typeof index === 'number' ? document.querySelectorAll('main a[href]')[index] : null;
+}
+
+// Always written, so a link followed earlier from the same entry isn't mistaken for this one
+function rememberFollowedLink(index, leftAt) {
+    history.replaceState({
+        ...history.state,
+        webbookFollowedLink: index,
+        webbookScrollY: leftAt?.scrollY,
+        webbookAudioTime: leftAt?.audioTime
+    }, '');
+}
+
 export function initInPlaceNavigation() {
     if (!window.fetch || !window.DOMParser || !history.pushState) return;
     currentPage = pagePath(window.location.href);
@@ -37,24 +58,39 @@ export function initInPlaceNavigation() {
                 moveFocus: true,
                 scrollY: e.state?.webbookScrollY,
                 audioTime: e.state?.webbookAudioTime,
-                autoplay: e.state?.webbookWasPlaying === true
+                autoplay: e.state?.webbookWasPlaying === true,
+                focusLink: e.state?.webbookFollowedLink
             });
+        } else if (typeof e.state?.webbookFollowedLink === 'number') {
+            // After the browser has put the page back where it was
+            setTimeout(() => {
+                if (document.querySelector('main')?.getAttribute('aria-hidden') === 'true') return;
+                mainLinkAt(e.state.webbookFollowedLink)?.focus({ preventScroll: true });
+                if (typeof e.state.webbookScrollY === 'number') scrollToReading(e.state.webbookScrollY);
+                const audio = document.querySelector('#webbook-toolbar audio');
+                if (audio && typeof e.state.webbookAudioTime === 'number') audio.currentTime = e.state.webbookAudioTime;
+            }, 0);
         }
     });
     prefetchNextPage();
 }
 
-// Go to a URL in this book, loading it in place where possible
+// Go to a URL in this book, loading it in place where possible. followedLink is the link that led
+// there and focusLink the one to put focus on after arriving, both as mainLinkIndex gives them.
+// leftAt is where the reader and narration were when a link on this page was clicked.
 export function navigateTo(href, { push = true, moveFocus = true, audioTime, autoplay = false,
-    scrollY, state = null, replace = false } = {}) {
+    scrollY, state = null, replace = false, followedLink, focusLink, leftAt } = {}) {
     let url;
     try { url = new URL(href, window.location.href); } catch { return; }
     if (currentPage && pagePath(url.href) === currentPage) {
         const audio = document.querySelector('#webbook-toolbar audio');
         if (audio && typeof audioTime === 'number') audio.currentTime = audioTime;
-        if (push) history.pushState(state, '', url.href);
-        else history.replaceState(state, '', url.href);
-        const target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
+        if (push) {
+            rememberFollowedLink(followedLink, leftAt);
+            history.pushState(state, '', url.href);
+        } else history.replaceState(state, '', url.href);
+        const target = mainLinkAt(focusLink)
+            || (url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null);
         if (typeof scrollY === 'number') scrollToReading(scrollY);
         else target?.scrollIntoView();
         if (moveFocus && target) {
@@ -70,7 +106,7 @@ export function navigateTo(href, { push = true, moveFocus = true, audioTime, aut
         window.location.href = url.href;
         return;
     }
-    return loadInPlace(url, { push, moveFocus, audioTime, scrollY, state, replace, autoplay });
+    return loadInPlace(url, { push, moveFocus, audioTime, scrollY, state, replace, autoplay, followedLink, focusLink });
 }
 
 // Registered after the other click handlers, so they have seen the click (and asked for playback
@@ -87,7 +123,12 @@ function handleLinkClick(e) {
     if (url.hash && currentPage && pagePath(url.href) === currentPage
         && url.origin === window.location.origin && url.search !== window.location.search) {
         e.preventDefault();
-        navigateTo(url.href, { moveFocus: e.isTrusted });
+        navigateTo(url.href, { moveFocus: e.isTrusted, followedLink: mainLinkIndex(link) });
+        return;
+    }
+    // The browser follows any other link to a place on this page
+    if (url.hash && currentPage && pagePath(url.href) === currentPage && url.origin === window.location.origin) {
+        rememberFollowedLink(mainLinkIndex(link));
         return;
     }
     if (!isOtherPageOfBook(url)) return;
@@ -95,7 +136,7 @@ function handleLinkClick(e) {
     e.preventDefault();
     // A click the reader made moves focus to where they're going. One made by the reader itself,
     // when narration reaches the end of a page or steps past it, leaves focus where it is.
-    loadInPlace(url, { push: true, moveFocus: e.isTrusted });
+    loadInPlace(url, { push: true, moveFocus: e.isTrusted, followedLink: mainLinkIndex(link) });
 }
 
 function isOtherPageOfBook(url) {
@@ -115,7 +156,8 @@ function pagePath(href) {
     }
 }
 
-async function loadInPlace(url, { push, moveFocus, scrollY, audioTime, state = null, replace = false, autoplay = false }) {
+async function loadInPlace(url, { push, moveFocus, scrollY, audioTime, state = null, replace = false, autoplay = false,
+    followedLink, focusLink }) {
     const navigation = ++navigationCount;
     stopSpeechForNavigation();
     let doc;
@@ -154,7 +196,8 @@ async function loadInPlace(url, { push, moveFocus, scrollY, audioTime, state = n
             ...history.state,
             webbookScrollY: readingScroll(),
             webbookAudioTime: narrated ? (playing ? audio.currentTime : readingPositionTime(audio)) : undefined,
-            webbookWasPlaying: playing
+            webbookWasPlaying: playing,
+            webbookFollowedLink: followedLink
         }, '');
     }
     if (autoplay) requestAutoplayForLink({ href: url.href });
@@ -163,7 +206,7 @@ async function loadInPlace(url, { push, moveFocus, scrollY, audioTime, state = n
     else if (replace) history.replaceState(state, '', url.href);
     currentPage = pagePath(url.href);
     startPage({ audioTime });
-    placeReader(url.hash, moveFocus || focusWasInContent, scrollY);
+    placeReader(url.hash, moveFocus || focusWasInContent, scrollY, mainLinkAt(focusLink));
     document.dispatchEvent(new CustomEvent('webbook:pagechange', { detail: { url: url.href } }));
     prefetchNextPage();
 }
@@ -364,8 +407,9 @@ function keepScrollWhileImagesLoad(scrollY) {
     }
 }
 
-// Where a newly loaded page would put the reader: at the link's target, or at the top
-function placeReader(hash, moveFocus, scrollY) {
+// Where a newly loaded page would put the reader: at the link's target, or at the top. Going back,
+// focus goes to the link they had followed from here.
+function placeReader(hash, moveFocus, scrollY, returnLink = null) {
     const id = hash ? decodeURIComponent(hash.slice(1)) : '';
     const target = id ? document.getElementById(id) : null;
     if (typeof scrollY === 'number') {
@@ -382,7 +426,7 @@ function placeReader(hash, moveFocus, scrollY) {
 
     // Focus goes where the page starts, as a page load would put a screen reader there: the link's
     // target, or the first heading, so the new page is announced by name
-    const focusTarget = target || main?.querySelector('h1, h2, h3, h4, h5, h6') || main;
+    const focusTarget = returnLink || target || main?.querySelector('h1, h2, h3, h4, h5, h6') || main;
     if (!focusTarget) return;
     if (!focusTarget.matches('a[href], button, input, select, textarea, [tabindex]')) {
         focusTarget.setAttribute('tabindex', '-1');
