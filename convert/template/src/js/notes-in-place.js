@@ -6,6 +6,7 @@ import { cueForElement, elmForCue } from './cue-selector.js';
 import { registerAction } from './reader-actions.js';
 import { allowPlaybackOf, clearPlaybackException, cancelSkipPreroll, canPlay } from './skippability.js';
 import { pageAudio } from './dom-utils.js';
+import { speechPosition } from './speech-player.js';
 import { initStructureSounds, keepSoundsForSeek, pausedForSound, soundForNarratedPhrase, playNoteWaitSound } from './structure-sounds.js';
 import { showShortcutHint } from './keyboard-shortcuts.js';
 import { refreshCurrentEscape } from './escapability.js';
@@ -180,7 +181,8 @@ function returnRecord(reference) {
         autoplay: playing,
         // Many references have no id (glossary and bibliography links often), so the reference is
         // found again by its place among the page's links, and focus returns to it
-        linkIndex: mainLinkIndex(reference)
+        linkIndex: mainLinkIndex(reference),
+        speechPosition: speechPosition()
     };
 }
 
@@ -427,7 +429,9 @@ async function backToText({ keepPlaying = false, continueNotes = false } = {}) {
     followQueue = [];
     clearLanding();
     await navigateTo(origin.href, { push: false, replace: true, moveFocus: true, scrollY: origin.scrollY,
-        audioTime: origin.audioTime, autoplay: origin.autoplay, state: null, focusLink: origin.linkIndex });
+        audioTime: origin.audioTime, autoplay: origin.autoplay, state: null, focusLink: origin.linkIndex,
+        // Following a note leaves read aloud where it is; a glossary or bibliography entry moves it
+        speechPosition: origin.noteId ? undefined : origin.speechPosition });
     lastNoteReturn = null;
     showBackToText();
     return true;

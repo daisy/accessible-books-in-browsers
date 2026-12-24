@@ -13,7 +13,7 @@ import { initBookTimeline, hasBookTimeline, resetBookTimeline, updateBookTimelin
 import { pageAudio } from './dom-utils.js';
 import { startsReadingFrom } from './contents-autoplay.js';
 import { watchNarrationLoading, watchTimingLoading, playAfterFailure } from './narration-loading.js';
-import { SPEECH_PAGE_MARKER, canStepSpeech, highlightCurrentSpeechPiece, initSpeechPlayer, isMacFirefox, isSpeechPiece, pauseSpeech, playSpeech, playSpeechAt, playSpeechFromHere, resetSpeechPage, setSpeechHash, speechAvailable, speechPlaying, startSpeechPage, stepSpeech } from './speech-player.js';
+import { SPEECH_PAGE_MARKER, canStepSpeech, followSpeechLink, highlightCurrentSpeechPiece, initSpeechPlayer, isMacFirefox, isSpeechPiece, pauseSpeech, playSpeech, playSpeechAt, playSpeechFromHere, resetSpeechPage, setSpeechHash, speechAvailable, speechPlaying, startSpeechPage, stepSpeech } from './speech-player.js';
 
 const PLAY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>`;
 const PAUSE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/></svg>`;
@@ -250,9 +250,11 @@ function initDocumentListeners() {
         // reader's for the browser; on another, when it arrives
         const startReading = startsReadingFrom(link);
         if (speechControls) {
-            if (url.hash && samePage) setSpeechHash(url.hash);
+            if (url.hash && samePage) followSpeechLink(url.hash);
             if (startReading && samePage) playSpeech();
-            else if (startReading) requestAutoplayForLink(link);
+            else if (!samePage && (startReading || (speechPlaying() && !link.matches('#webbook-spine-nav a[rel=prev]')))) {
+                requestAutoplayForLink(link);
+            }
             return;
         }
         if (!audio) return;

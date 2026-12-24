@@ -515,3 +515,57 @@ test('recorded narration keeps its audio and timeline, and older conversions sta
     assert.equal(controls().hidden, true);
     assert.equal(runAction('play-pause'), false);
 });
+
+const contentsPage = `<p>First sentence. Second sentence.</p><p id="third">Third sentence.</p>
+    <p><a id="here" href="#third">Third</a> <a id="there" href="chapter.html#later">Chapter</a></p>`;
+const arrived = () => new Promise(resolve => setTimeout(resolve, 80));
+// In-place navigation remembers the page an earlier test ended on, so this goes back to the first one
+async function setupContents() {
+    const options = { page: { main: contentsPage }, routes: {
+        'index.html': html({ main: contentsPage }),
+        'chapter.html': html({ main: '<p>Chapter start.</p><p id="later">Later on.</p>' })
+    } };
+    setup(options);
+    window.Element.prototype.scrollIntoView = () => {};
+    window.dispatchEvent(new window.PopStateEvent('popstate'));
+    await arrived();
+    return setup(options);
+}
+const follow = id => document.getElementById(id)
+    .dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+
+test('a link followed while reading moves reading there; while paused, Play starts there', async () => {
+    let player = await setupContents();
+    play().click();
+    assert.equal(player.last().text, 'First sentence.');
+    follow('here');
+    assert.equal(player.last().text, 'Third sentence.');
+    // Read on, then the same link again
+    player.last().onend();
+    assert.notEqual(player.last().text, 'Third sentence.');
+    follow('here');
+    assert.equal(player.last().text, 'Third sentence.');
+
+    player = await setupContents();
+    play().click();
+    play().click();
+    const spoken = player.spoken.length;
+    follow('here');
+    assert.equal(player.spoken.length, spoken, 'a link does not start reading by itself');
+    play().click();
+    assert.equal(player.last().text, 'Third sentence.');
+});
+
+test('a link to a place on another page keeps reading, from that place, and Back returns', async () => {
+    const player = await setupContents();
+    play().click();
+    player.last().onend();
+    assert.equal(player.last().text, 'Second sentence.');
+    follow('there');
+    await arrived();
+    assert.equal(player.last().text, 'Later on.');
+    history.back();
+    await arrived();
+    await arrived();
+    assert.equal(player.last().text, 'Second sentence.');
+});

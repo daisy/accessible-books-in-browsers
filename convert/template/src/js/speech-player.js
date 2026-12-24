@@ -130,7 +130,7 @@ function refreshPage() {
         queueMicrotask(() => {
             if (page !== arriving || !page.autoplay || page.leaving) return;
             page.autoplay = false;
-            if (page.pieces.length) speakPiece(page.pieces[0]);
+            if (page.pieces.length) speakPiece(page.current ?? pieceAtHash() ?? page.pieces[0]);
             else if (hasPageVoice && !captionMode) finishPage();
         });
     }
@@ -167,13 +167,63 @@ export function playSpeech() {
     return speakPiece(page.current ?? defaultPiece());
 }
 
+// The address changed to another place on this page: reading goes there, and carries on if it was
+// playing
 export function setSpeechHash(hash) {
-    if (!page || page.leaving || speechPlaying()) return;
-    if (page.hash === hash) return;
+    if (!page || page.leaving || page.hash === hash) return;
+    moveToHash(hash);
+}
+
+// The same for a link the reader followed, even one to the place the address already has
+let positionLeft;
+export function followSpeechLink(hash) {
+    positionLeft = undefined;
+    if (!page || page.leaving) return;
+    const position = speechPosition();
+    if (moveToHash(hash)) positionLeft = position;
+}
+
+function moveToHash(hash) {
     page.hash = hash;
+    if (speechPlaying()) {
+        const piece = pieceAtHash();
+        return piece ? speakPiece(piece) : false;
+    }
     page.current = null;
     clearNarrationHighlight();
     onChange();
+    return true;
+}
+
+// Where reading is, kept with the history entry being left (in-place-navigation.js) so that going
+// back returns reading there too
+export function speechPosition() {
+    const index = page?.pieces.indexOf(page.current) ?? -1;
+    return index >= 0 ? index : undefined;
+}
+
+// Where reading was before the link just followed moved it; nothing if the link didn't, as with notes
+export function takeSpeechPositionLeft() {
+    const position = positionLeft;
+    positionLeft = undefined;
+    return position;
+}
+
+export function returnSpeechTo(position) {
+    const piece = page && !page.leaving ? page.pieces[position] : null;
+    if (!piece) return;
+    page.hash = window.location.hash;
+    if (speechPlaying()) {
+        speakPiece(piece);
+        return;
+    }
+    page.current = piece;
+    clearNarrationHighlight();
+    onChange();
+}
+
+function pieceAtHash() {
+    try { return pieceAtPoint(document.getElementById(decodeURIComponent(page.hash.slice(1)))); } catch { return null; }
 }
 
 function pieceAtPoint(node, offset = 0) {
@@ -185,10 +235,8 @@ function pieceAtPoint(node, offset = 0) {
 }
 
 function defaultPiece() {
-    let anchor;
-    try { anchor = document.getElementById(decodeURIComponent(page.hash.slice(1))); } catch {}
     const line = readingLine();
-    return pieceAtPoint(anchor)
+    return pieceAtHash()
         ?? page.pieces.find(piece => {
             const rect = rangeBounds(piece.ranges);
             return rect && readingEnd(rect) > line;

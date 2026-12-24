@@ -9,7 +9,7 @@ import { clearNarrationHighlight, readingPositionTime } from './narration-positi
 import { recordPageVisit } from './resume-position.js';
 import { resetPageEntry } from './page-entry.js';
 import { requestAutoplayForLink } from './autoplay.js';
-import { SPEECH_PAGE_MARKER, stopSpeechForNavigation } from './speech-player.js';
+import { returnSpeechTo, SPEECH_PAGE_MARKER, speechPlaying, speechPosition, stopSpeechForNavigation, takeSpeechPositionLeft } from './speech-player.js';
 import { isContentsPage } from './dom-utils.js';
 
 // Moving to another page of the book swaps that page's content into this one instead of loading
@@ -43,7 +43,8 @@ function rememberFollowedLink(index, leftAt) {
         ...history.state,
         webbookFollowedLink: index,
         webbookScrollY: leftAt?.scrollY,
-        webbookAudioTime: leftAt?.audioTime
+        webbookAudioTime: leftAt?.audioTime,
+        webbookSpeechPosition: takeSpeechPositionLeft()
     }, '');
 }
 
@@ -59,9 +60,14 @@ export function initInPlaceNavigation() {
                 scrollY: e.state?.webbookScrollY,
                 audioTime: e.state?.webbookAudioTime,
                 autoplay: e.state?.webbookWasPlaying === true,
-                focusLink: e.state?.webbookFollowedLink
+                focusLink: e.state?.webbookFollowedLink,
+                speechPosition: e.state?.webbookSpeechPosition
             });
-        } else if (typeof e.state?.webbookFollowedLink === 'number') {
+            return;
+        }
+        // Before hashchange, which would move reading to the address's place instead
+        returnSpeechTo(e.state?.webbookSpeechPosition);
+        if (typeof e.state?.webbookFollowedLink === 'number') {
             // After the browser has put the page back where it was
             setTimeout(() => {
                 if (document.querySelector('main')?.getAttribute('aria-hidden') === 'true') return;
@@ -79,7 +85,8 @@ export function initInPlaceNavigation() {
 // there and focusLink the one to put focus on after arriving, both as mainLinkIndex gives them.
 // leftAt is where the reader and narration were when a link on this page was clicked.
 export function navigateTo(href, { push = true, moveFocus = true, audioTime, autoplay = false,
-    scrollY, state = null, replace = false, followedLink, focusLink, leftAt } = {}) {
+    scrollY, state = null, replace = false, followedLink, focusLink, leftAt,
+    speechPosition: speechReturn } = {}) {
     let url;
     try { url = new URL(href, window.location.href); } catch { return; }
     if (currentPage && pagePath(url.href) === currentPage) {
@@ -98,6 +105,7 @@ export function navigateTo(href, { push = true, moveFocus = true, audioTime, aut
             target.focus({ preventScroll: true });
         }
         if (autoplay && audio?.paused) audio.play().catch(() => {});
+        returnSpeechTo(speechReturn);
         return;
     }
     if (autoplay) requestAutoplayForLink({ href: url.href });
@@ -106,7 +114,8 @@ export function navigateTo(href, { push = true, moveFocus = true, audioTime, aut
         window.location.href = url.href;
         return;
     }
-    return loadInPlace(url, { push, moveFocus, audioTime, scrollY, state, replace, autoplay, followedLink, focusLink });
+    return loadInPlace(url, { push, moveFocus, audioTime, scrollY, state, replace, autoplay, followedLink, focusLink,
+        speechPosition: speechReturn });
 }
 
 // Registered after the other click handlers, so they have seen the click (and asked for playback
@@ -157,8 +166,10 @@ function pagePath(href) {
 }
 
 async function loadInPlace(url, { push, moveFocus, scrollY, audioTime, state = null, replace = false, autoplay = false,
-    followedLink, focusLink }) {
+    followedLink, focusLink, speechPosition: speechReturn }) {
     const navigation = ++navigationCount;
+    const speechWasPlaying = speechPlaying();
+    const speechLeft = speechPosition();
     stopSpeechForNavigation();
     let doc;
     try {
@@ -191,13 +202,14 @@ async function loadInPlace(url, { push, moveFocus, scrollY, audioTime, state = n
     if (push) {
         const audio = document.querySelector('#webbook-toolbar audio');
         const narrated = audio?.getAttribute('src') || audio?.querySelector('source[src]');
-        const playing = narrated ? !audio.paused : false;
+        const playing = narrated ? !audio.paused : speechWasPlaying;
         history.replaceState({
             ...history.state,
             webbookScrollY: readingScroll(),
             webbookAudioTime: narrated ? (playing ? audio.currentTime : readingPositionTime(audio)) : undefined,
             webbookWasPlaying: playing,
-            webbookFollowedLink: followedLink
+            webbookFollowedLink: followedLink,
+            webbookSpeechPosition: speechLeft
         }, '');
     }
     if (autoplay) requestAutoplayForLink({ href: url.href });
@@ -206,6 +218,7 @@ async function loadInPlace(url, { push, moveFocus, scrollY, audioTime, state = n
     else if (replace) history.replaceState(state, '', url.href);
     currentPage = pagePath(url.href);
     startPage({ audioTime });
+    returnSpeechTo(speechReturn);
     placeReader(url.hash, moveFocus || focusWasInContent, scrollY, mainLinkAt(focusLink));
     document.dispatchEvent(new CustomEvent('webbook:pagechange', { detail: { url: url.href } }));
     prefetchNextPage();
