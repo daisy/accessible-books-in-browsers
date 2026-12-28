@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Getting Git on a Server – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch04-git-on-the-server-3.html">
+    <meta name="webbook-page-number" content="29">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Getting Git on a Server">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-10-2">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch04-git-on-the-server-2.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch04-git-on-the-server-4.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Getting Git on a Server" id="section-1">
+<h2 id="_getting_git_on_a_server" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Getting Git on a Server<a href="#_getting_git_on_a_server" rel="bookmark" class="webbook" title="Link to Getting Git on a Server" aria-label="Link to Getting Git on a Server" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now we’ll cover setting up a Git service running these protocols on your own server.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Here we’ll be demonstrating the commands and steps needed to do basic, simplified installations on a Linux-based server, though it’s also possible to run these services on macOS or Windows servers.
+Actually setting up a production server within your infrastructure will certainly entail differences in security measures or operating system tools, but hopefully this will give you the general idea of what’s involved.</p>
+</div>
+</aside>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In order to initially set up any Git server, you have to export an existing repository into a new bare repository — a repository that doesn’t contain a working directory.
+This is generally straightforward to do.
+In order to clone your repository to create a new bare repository, you run the clone command with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--bare</code> option.
+By convention, bare repository directory names end with the suffix <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git</code>, like so:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git clone --bare my_project my_project.git
+Cloning into bare repository 'my_project.git'...
+done.</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You should now have a copy of the Git directory data in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">my_project.git</code> directory.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is roughly equivalent to something like:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ cp -Rf my_project/.git my_project.git</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There are a couple of minor differences in the configuration file but, for your purpose, this is close to the same thing.
+It takes the Git repository by itself, without a working directory, and creates a directory specifically for it alone.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Putting the Bare Repository on a Server" id="section-2">
+<h3 id="_bare_repo" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Putting the Bare Repository on a Server<a href="#_bare_repo" rel="bookmark" class="webbook" title="Link to Putting the Bare Repository on a Server" aria-label="Link to Putting the Bare Repository on a Server" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now that you have a bare copy of your repository, all you need to do is put it on a server and set up your protocols.
+Let’s say you’ve set up a server called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git.example.com</code> to which you have SSH access, and you want to store all your Git repositories under the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/srv/git</code> directory.
+Assuming that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/srv/git</code> exists on that server, you can set up your new repository by copying your bare repository over:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ scp -r my_project.git user@git.example.com:/srv/git</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">At this point, other users who have SSH-based read access to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/srv/git</code> directory on that server can clone your repository by running:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git clone user@git.example.com:/srv/git/my_project.git</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If a user SSHs into a server and has write access to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/srv/git/my_project.git</code> directory, they will also automatically have push access.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git will automatically add group write permissions to a repository properly if you run the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git init</code> command with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--shared</code> option.
+Note that by running this command, you will not destroy any commits, refs, etc. in the process.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ ssh user@git.example.com
+$ cd /srv/git/my_project.git
+$ git init --bare --shared</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You see how easy it is to take a Git repository, create a bare version, and place it on a server to which you and your collaborators have SSH access.
+Now you’re ready to collaborate on the same project.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s important to note that this is literally all you need to do to run a useful Git server to which several people have access — just add SSH-able accounts on a server, and stick a bare repository somewhere that all those users have read and write access to.
+You’re ready to go — nothing else needed.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In the next few sections, you’ll see how to expand to more sophisticated setups.
+This discussion will include not having to create user accounts for each user, adding public read access to repositories, setting up web UIs and more.
+However, keep in mind that to collaborate with a couple of people on a private project, all you <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">need</em> is an SSH server and a bare repository.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Small Setups" id="section-3">
+<h3 id="_small_setups" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Small Setups<a href="#_small_setups" rel="bookmark" class="webbook" title="Link to Small Setups" aria-label="Link to Small Setups" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you’re a small outfit or are just trying out Git in your organization and have only a few developers, things can be simple for you.
+One of the most complicated aspects of setting up a Git server is user management.
+If you want some repositories to be read-only for certain users and read/write for others, access and permissions can be a bit more difficult to arrange.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="SSH Access" id="section-4">
+<h4 id="_ssh_access" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">SSH Access<a href="#_ssh_access" rel="bookmark" class="webbook" title="Link to SSH Access" aria-label="Link to SSH Access" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+If you have a server to which all your developers already have SSH access, it’s generally easiest to set up your first repository there, because you have to do almost no work (as we covered in the last section).
+If you want more complex access control type permissions on your repositories, you can handle them with the normal filesystem permissions of your server’s operating system.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want to place your repositories on a server that doesn’t have accounts for everyone on your team for whom you want to grant write access, then you must set up SSH access for them.
+We assume that if you have a server with which to do this, you already have an SSH server installed, and that’s how you’re accessing the server.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There are a few ways you can give access to everyone on your team.
+The first is to set up accounts for everybody, which is straightforward but can be cumbersome.
+You may not want to run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">adduser</code> (or the possible alternative <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">useradd</code>) and have to set temporary passwords for every new user.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A second method is to create a single 'git' user account on the machine, ask every user who is to have write access to send you an SSH public key, and add that key to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">~/.ssh/authorized_keys</code> file of that new 'git' account.
+At that point, everyone will be able to access that machine via the 'git' account.
+This doesn’t affect the commit data in any way — the SSH user you connect as doesn’t affect the commits you’ve recorded.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Another way to do it is to have your SSH server authenticate from an LDAP server or some other centralized authentication source that you may already have set up.
+As long as each user can get shell access on the machine, any SSH authentication mechanism you can think of should work.</p>
+</section>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch04-git-on-the-server-2.html" rel="prev" title="Previous: The Protocols" aria-label="Previous: The Protocols">Previous</a>
+        <a id="webbook-next-document" href="ch04-git-on-the-server-4.html" title="Next: Generating Your SSH Public Key" aria-label="Next: Generating Your SSH Public Key" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

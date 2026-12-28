@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Revision Selection – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-facd0ce0fc75f6fbc99f.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch07-git-tools-2.html">
+    <meta name="webbook-page-number" content="51">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Revision Selection">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-13-1">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch07-git-tools.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch07-git-tools-3.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Revision Selection" id="section-1">
+<h2 id="_revision_selection" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Revision Selection<a href="#_revision_selection" rel="bookmark" class="webbook" title="Link to Revision Selection" aria-label="Link to Revision Selection" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git allows you to refer to a single commit, set of commits, or range of commits in a number of ways.
+They aren’t necessarily obvious but are helpful to know.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Single Revisions" id="section-2">
+<h3 id="_single_revisions" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Single Revisions<a href="#_single_revisions" rel="bookmark" class="webbook" title="Link to Single Revisions" aria-label="Link to Single Revisions" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can obviously refer to any single commit by its full, 40-character SHA-1 hash, but there are more human-friendly ways to refer to commits as well.
+This section outlines the various ways you can refer to any commit.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Short SHA-1" id="section-3">
+<h3 id="_short_sha_1" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Short SHA-1<a href="#_short_sha_1" rel="bookmark" class="webbook" title="Link to Short SHA-1" aria-label="Link to Short SHA-1" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git is smart enough to figure out what commit you’re referring to if you provide the first few characters of the SHA-1 hash, as long as that partial hash is at least four characters long and unambiguous; that is, no other object in the object database can have a hash that begins with the same prefix.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For example, to examine a specific commit where you know you added certain functionality, you might first run the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> command to locate the commit:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log
+commit 734713bc047d87bf7eac9674765ae793478c50d3
+Author: Scott Chacon &lt;schacon@gmail.com&gt;
+Date:   Fri Jan 2 18:32:33 2009 -0800
+
+    Fix refs handling, add gc auto, update tests
+
+commit d921970aadf03b3cf0e71becdaab3147ba71cdef
+Merge: 1c002dd... 35cfb2b...
+Author: Scott Chacon &lt;schacon@gmail.com&gt;
+Date:   Thu Dec 11 15:08:43 2008 -0800
+
+    Merge commit 'phedders/rdocs'
+
+commit 1c002dd4b536e7479fe34593e72e6c6c1819e53b
+Author: Scott Chacon &lt;schacon@gmail.com&gt;
+Date:   Thu Dec 11 14:58:32 2008 -0800
+
+    Add some blame and merge stuff</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In this case, say you’re interested in the commit whose hash begins with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">1c002dd…​</code>.
+You can inspect that commit with any of the following variations of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git show</code> (assuming the shorter versions are unambiguous):</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git show 1c002dd4b536e7479fe34593e72e6c6c1819e53b
+$ git show 1c002dd4b536e7479f
+$ git show 1c002d</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git can figure out a short, unique abbreviation for your SHA-1 values.
+If you pass <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--abbrev-commit</code> to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> command, the output will use shorter values but keep them unique; it defaults to using seven characters but makes them longer if necessary to keep the SHA-1 unambiguous:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log --abbrev-commit --pretty=oneline
+ca82a6d Change the version number
+085bb3b Remove unnecessary test code
+a11bef0 Initial commit</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Generally, eight to ten characters are more than enough to be unique within a project.
+For example, as of February 2019, the Linux kernel (which is a fairly sizable project) has over 875,000 commits and almost seven million objects in its object database, with no two objects whose SHA-1s are identical in the first 12 characters.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 webbook-box epubtype_notice" title="Note: A SHORT NOTE ABOUT SHA-1" data-webbook-epub-type="notice" id="sidebar-1">
+<h2 class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-center" id="h-4" tabindex="-1">A SHORT NOTE ABOUT SHA-1<a href="#h-4" rel="bookmark" class="webbook" title="Link to A SHORT NOTE ABOUT SHA-1" aria-label="Link to A SHORT NOTE ABOUT SHA-1" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A lot of people become concerned at some point that they will, by random happenstance, have two distinct objects in their repository that hash to the same SHA-1 value.
+What then?</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you do happen to commit an object that hashes to the same SHA-1 value as a previous <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">different</em> object in your repository, Git will see the previous object already in your Git database, assume it was already written and simply reuse it.
+If you try to check out that object again at some point, you’ll always get the data of the first object.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">However, you should be aware of how ridiculously unlikely this scenario is.
+The SHA-1 digest is 20 bytes or 160 bits.
+The number of randomly hashed objects needed to ensure a 50% probability of a single collision is about 2<sup class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">80</sup> (the formula for determining collision probability is <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">p = (n(n-1)/2) * (1/2^160)</code>).
+2<sup class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">80</sup> is 1.2 x 10<sup class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">24</sup> or 1 million billion billion.
+That’s 1,200 times the number of grains of sand on the earth.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Here’s an example to give you an idea of what it would take to get a SHA-1 collision.
+If all 6.5 billion humans on Earth were programming, and every second, each one was producing code that was the equivalent of the entire Linux kernel history (6.5 million Git objects) and pushing it into one enormous Git repository, it would take roughly 2 years until that repository contained enough objects to have a 50% probability of a single SHA-1 object collision.
+Thus, an organic SHA-1 collision is less likely than every member of your programming team being attacked and killed by wolves in unrelated incidents on the same night.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you dedicate several thousands of dollars' worth of computing power to it, it is possible to synthesize two files with the same hash, as proven on <a href="https://shattered.io/" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">https://shattered.io/</a> in February 2017.
+Git is moving towards using SHA256 as the default hashing algorithm, which is much more resilient to collision attacks, and has code in place to help mitigate this attack (although it cannot completely eliminate it).</p>
+</div>
+</aside>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Branch References" id="section-4">
+<h3 id="_branch_references" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Branch References<a href="#_branch_references" rel="bookmark" class="webbook" title="Link to Branch References" aria-label="Link to Branch References" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">One straightforward way to refer to a particular commit is if it’s the commit at the tip of a branch; in that case, you can simply use the branch name in any Git command that expects a reference to a commit.
+For instance, if you want to examine the last commit object on a branch, the following commands are equivalent, assuming that the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">topic1</code> branch points to commit <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ca82a6d…​</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git show ca82a6dff817ec66f44342007202690a93763949
+$ git show topic1</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want to see which specific SHA-1 a branch points to, or if you want to see what any of these examples boils down to in terms of SHA-1s, you can use a Git plumbing tool called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">rev-parse</code>.
+You can see <a href="ch10-git-internals.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Internals</a> for more information about plumbing tools; basically, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">rev-parse</code> exists for lower-level operations and isn’t designed to be used in day-to-day operations.
+However, it can be helpful sometimes when you need to see what’s really going on.
+Here you can run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">rev-parse</code> on your branch.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git rev-parse topic1
+ca82a6dff817ec66f44342007202690a93763949</code></pre>
+</figure>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="RefLog Shortnames" id="section-5">
+<h3 id="_git_reflog" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">RefLog Shortnames<a href="#_git_reflog" rel="bookmark" class="webbook" title="Link to RefLog Shortnames" aria-label="Link to RefLog Shortnames" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">One of the things Git does in the background while you’re working away is keep a “reflog” — a log of where your HEAD and branch references have been for the last few months.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can see your reflog by using <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reflog</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git reflog
+734713b HEAD@{0}: commit: Fix refs handling, add gc auto, update tests
+d921970 HEAD@{1}: merge phedders/rdocs: Merge made by the 'recursive' strategy.
+1c002dd HEAD@{2}: commit: Add some blame and merge stuff
+1c36188 HEAD@{3}: rebase -i (squash): updating HEAD
+95df984 HEAD@{4}: commit: # This is a combination of two commits.
+1c36188 HEAD@{5}: rebase -i (squash): updating HEAD
+7e05da5 HEAD@{6}: rebase -i (pick): updating HEAD</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Every time your branch tip is updated for any reason, Git stores that information for you in this temporary history.
+You can use your reflog data to refer to older commits as well.
+For example, if you want to see the fifth prior value of the HEAD of your repository, you can use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">@{5}</code> reference that you see in the reflog output:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git show HEAD@{5}</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can also use this syntax to see where a branch was some specific amount of time ago.
+For instance, to see where your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch was yesterday, you can type:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git show master@{yesterday}</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">That would show you where the tip of your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch was yesterday.
+This technique only works for data that’s still in your reflog, so you can’t use it to look for commits older than a few months.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To see reflog information formatted like the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> output, you can run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log -g</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log -g master
+commit 734713bc047d87bf7eac9674765ae793478c50d3
+Reflog: master@{0} (Scott Chacon &lt;schacon@gmail.com&gt;)
+Reflog message: commit: Fix refs handling, add gc auto, update tests
+Author: Scott Chacon &lt;schacon@gmail.com&gt;
+Date:   Fri Jan 2 18:32:33 2009 -0800
+
+    Fix refs handling, add gc auto, update tests
+
+commit d921970aadf03b3cf0e71becdaab3147ba71cdef
+Reflog: master@{1} (Scott Chacon &lt;schacon@gmail.com&gt;)
+Reflog message: merge phedders/rdocs: Merge made by recursive.
+Author: Scott Chacon &lt;schacon@gmail.com&gt;
+Date:   Thu Dec 11 15:08:43 2008 -0800
+
+    Merge commit 'phedders/rdocs'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s important to note that reflog information is strictly local — it’s a log only of what <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">you’ve</em> done in <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">your</em> repository.
+The references won’t be the same on someone else’s copy of the repository; also, right after you initially clone a repository, you’ll have an empty reflog, as no activity has occurred yet in your repository.
+Running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git show HEAD@{2.months.ago}</code> will show you the matching commit only if you cloned the project at least two months ago — if you cloned it any more recently than that, you’ll see only your first local commit.</p>
+<aside class="admonition tip webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 webbook-box epubtype_tip" title="Tip: Think of the reflog as Git’s version of shell history" data-webbook-epub-type="tip" id="sidebar-2">
+<h2 class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-center" id="h-7" tabindex="-1">Think of the reflog as Git’s version of shell history<a href="#h-7" rel="bookmark" class="webbook" title="Link to Think of the reflog as Git’s version of shell history" aria-label="Link to Think of the reflog as Git’s version of shell history" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you have a UNIX or Linux background, you can think of the reflog as Git’s version of shell history, which emphasizes that what’s there is clearly relevant only for you and your “session”, and has nothing to do with anyone else who might be working on the same machine.</p>
+</div>
+</aside>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 webbook-box epubtype_notice" title="Note: Escaping braces in PowerShell" data-webbook-epub-type="notice" id="sidebar-3">
+<h2 class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-center" id="h-8" tabindex="-1">Escaping braces in PowerShell<a href="#h-8" rel="bookmark" class="webbook" title="Link to Escaping braces in PowerShell" aria-label="Link to Escaping braces in PowerShell" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When using PowerShell, braces like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">{</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">}</code> are special characters and must be escaped.
+You can escape them with a backtick ` or put the commit reference in quotes:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git show HEAD@{0}     # will NOT work
+$ git show HEAD@`{0`}   # OK
+$ git show "HEAD@{0}"   # OK</code></pre>
+</figure>
+</div>
+</aside>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Ancestry References" id="section-6">
+<h3 id="_ancestry_references" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Ancestry References<a href="#_ancestry_references" rel="bookmark" class="webbook" title="Link to Ancestry References" aria-label="Link to Ancestry References" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The other main way to specify a commit is via its ancestry.
+If you place a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">^</code> (caret) at the end of a reference, Git resolves it to mean the parent of that commit.
+Suppose you look at the history of your project:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-11">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log --pretty=format:'%h %s' --graph
+* 734713b Fix refs handling, add gc auto, update tests
+*   d921970 Merge commit 'phedders/rdocs'
+|\
+| * 35cfb2b Some rdoc changes
+* | 1c002dd Add some blame and merge stuff
+|/
+* 1c36188 Ignore *.gem
+* 9b29157 Add open3_detach to gemspec file list</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Then, you can see the previous commit by specifying <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD^</code>, which means “the parent of HEAD”:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-12">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git show HEAD^
+commit d921970aadf03b3cf0e71becdaab3147ba71cdef
+Merge: 1c002dd... 35cfb2b...
+Author: Scott Chacon &lt;schacon@gmail.com&gt;
+Date:   Thu Dec 11 15:08:43 2008 -0800
+
+    Merge commit 'phedders/rdocs'</code></pre>
+</figure>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 webbook-box epubtype_notice" title="Note: Escaping the caret on Windows" data-webbook-epub-type="notice" id="sidebar-4">
+<h2 class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-center" id="h-10" tabindex="-1">Escaping the caret on Windows<a href="#h-10" rel="bookmark" class="webbook" title="Link to Escaping the caret on Windows" aria-label="Link to Escaping the caret on Windows" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">On Windows in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">cmd.exe</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">^</code> is a special character and needs to be treated differently.
+You can either double it or put the commit reference in quotes:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-13">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git show HEAD^     # will NOT work on Windows
+$ git show HEAD^^    # OK
+$ git show "HEAD^"   # OK</code></pre>
+</figure>
+</div>
+</aside>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can also specify a number after the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">^</code> to identify <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">which</em> parent you want; for example, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">d921970^2</code> means “the second parent of d921970.”
+This syntax is useful only for merge commits, which have more than one parent — the <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">first</em> parent of a merge commit is from the branch you were on when you merged (frequently <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>), while the <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">second</em> parent of a merge commit is from the branch that was merged (say, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">topic</code>):</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-14">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git show d921970^
+commit 1c002dd4b536e7479fe34593e72e6c6c1819e53b
+Author: Scott Chacon &lt;schacon@gmail.com&gt;
+Date:   Thu Dec 11 14:58:32 2008 -0800
+
+    Add some blame and merge stuff
+
+$ git show d921970^2
+commit 35cfb2b795a55793d7cc56a6cc2060b4bb732548
+Author: Paul Hedderly &lt;paul+git@mjr.org&gt;
+Date:   Wed Dec 10 22:22:03 2008 +0000
+
+    Some rdoc changes</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The other main ancestry specification is the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">~</code> (tilde).
+This also refers to the first parent, so <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD~</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD^</code> are equivalent.
+The difference becomes apparent when you specify a number.
+<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD~2</code> means “the first parent of the first parent,” or “the grandparent” — it traverses the first parents the number of times you specify.
+For example, in the history listed earlier, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD~3</code> would be:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-15">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git show HEAD~3
+commit 1c3618887afb5fbcbea25b7c013f4e2114448b8d
+Author: Tom Preston-Werner &lt;tom@mojombo.com&gt;
+Date:   Fri Nov 7 13:47:59 2008 -0500
+
+    Ignore *.gem</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This can also be written <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD~~~</code>, which again is the first parent of the first parent of the first parent:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-16">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git show HEAD~~~
+commit 1c3618887afb5fbcbea25b7c013f4e2114448b8d
+Author: Tom Preston-Werner &lt;tom@mojombo.com&gt;
+Date:   Fri Nov 7 13:47:59 2008 -0500
+
+    Ignore *.gem</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can also combine these syntaxes — you can get the second parent of the previous reference (assuming it was a merge commit) by using <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD~3^2</code>, and so on.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Commit Ranges" id="section-7">
+<h3 id="_commit_ranges" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Commit Ranges<a href="#_commit_ranges" rel="bookmark" class="webbook" title="Link to Commit Ranges" aria-label="Link to Commit Ranges" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now that you can specify individual commits, let’s see how to specify ranges of commits.
+This is particularly useful for managing your branches — if you have a lot of branches, you can use range specifications to answer questions such as, “What work is on this branch that I haven’t yet merged into my main branch?”</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Double Dot" id="section-8">
+<h4 id="_double_dot" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Double Dot<a href="#_double_dot" rel="bookmark" class="webbook" title="Link to Double Dot" aria-label="Link to Double Dot" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The most common range specification is the double-dot syntax.
+This basically asks Git to resolve a range of commits that are reachable from one commit but aren’t reachable from another.
+For example, say you have a commit history that looks like <a href="#double_dot" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Example history for range selection</a>.</p>
+<figure id="double_dot" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/double-dot.png" alt="Example history for range selection" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 136. Example history for range selection</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Say you want to see what is in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">experiment</code> branch that hasn’t yet been merged into your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.
+You can ask Git to show you a log of just those commits with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master..experiment</code> — that means “all commits reachable from <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">experiment</code> that aren’t reachable from <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>.”
+For the sake of brevity and clarity in these examples, the letters of the commit objects from the diagram are used in place of the actual log output in the order that they would display:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-17">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log master..experiment
+D
+C</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If, on the other hand, you want to see the opposite — all commits in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> that aren’t in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">experiment</code> — you can reverse the branch names.
+<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">experiment..master</code> shows you everything in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> not reachable from <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">experiment</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-18">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log experiment..master
+F
+E</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is useful if you want to keep the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">experiment</code> branch up to date and preview what you’re about to merge.
+Another frequent use of this syntax is to see what you’re about to push to a remote:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-19">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log origin/master..HEAD</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This command shows you any commits in your current branch that aren’t in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch on your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin</code> remote.
+If you run a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git push</code> and your current branch is tracking <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/master</code>, the commits listed by <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log origin/master..HEAD</code> are the commits that will be transferred to the server.
+You can also leave off one side of the syntax to have Git assume <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD</code>.
+For example, you can get the same results as in the previous example by typing <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log origin/master..</code> — Git substitutes <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD</code> if one side is missing.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Multiple Points" id="section-9">
+<h4 id="_multiple_points" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Multiple Points<a href="#_multiple_points" rel="bookmark" class="webbook" title="Link to Multiple Points" aria-label="Link to Multiple Points" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The double-dot syntax is useful as a shorthand, but perhaps you want to specify more than two branches to indicate your revision, such as seeing what commits are in any of several branches that aren’t in the branch you’re currently on.
+Git allows you to do this by using either the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">^</code> character or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--not</code> before any reference from which you don’t want to see reachable commits.
+Thus, the following three commands are equivalent:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-20">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log refA..refB
+$ git log ^refA refB
+$ git log refB --not refA</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is nice because with this syntax you can specify more than two references in your query, which you cannot do with the double-dot syntax.
+For instance, if you want to see all commits that are reachable from <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refA</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refB</code> but not from <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refC</code>, you can use either of:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-21">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log refA refB ^refC
+$ git log refA refB --not refC</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This makes for a very powerful revision query system that should help you figure out what is in your branches.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Triple Dot" id="section-10">
+<h4 id="_triple_dot" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Triple Dot<a href="#_triple_dot" rel="bookmark" class="webbook" title="Link to Triple Dot" aria-label="Link to Triple Dot" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The last major range-selection syntax is the triple-dot syntax, which specifies all the commits that are reachable by <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">either</em> of two references but not by both of them.
+Look back at the example commit history in <a href="#double_dot" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Example history for range selection</a>.
+If you want to see what is in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">experiment</code> but not any common references, you can run:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-22">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log master...experiment
+F
+E
+D
+C</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Again, this gives you normal <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">log</code> output but shows you only the commit information for those four commits, appearing in the traditional commit date ordering.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A common switch to use with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">log</code> command in this case is <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--left-right</code>, which shows you which side of the range each commit is in.
+This helps make the output more useful:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-23">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log --left-right master...experiment
+&lt; F
+&lt; E
+&gt; D
+&gt; C</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">With these tools, you can much more easily let Git know what commit or commits you want to inspect.</p>
+</section>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch07-git-tools.html" rel="prev" title="Previous: Git Tools" aria-label="Previous: Git Tools">Previous</a>
+        <a id="webbook-next-document" href="ch07-git-tools-3.html" title="Next: Interactive Staging" aria-label="Next: Interactive Staging" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

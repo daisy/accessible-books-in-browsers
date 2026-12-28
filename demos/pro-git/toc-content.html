@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="toc-content.html">
+    <meta name="webbook-page-number" content="2">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Pro Git">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html">Contents</a>
+      <a href="about.html">About</a>
+      <a href="index.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="_license.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<section class="chapter webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="section-1">
+<header class="chapter-header webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<h1 class="chapter-title webbook-style-not-italic webbook-style-no-small-caps webbook-style-left webbook-style-uppercase" id="h-0" tabindex="-1"><small class="subtitle webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Table of Contents</small><a href="#h-0" rel="bookmark" class="webbook" title="Link to Table of Contents" aria-label="Link to Table of Contents" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h1>
+</header>
+<nav id="toc" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps epubtype_toc" data-webbook-epub-type="toc">
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-1">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="_license.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">License</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="_preface_by_scott_chacon.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Preface by Scott Chacon</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="_preface_by_ben_straub.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Preface by Ben Straub</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="_dedications.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Dedications</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="_contributors.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Contributors</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="_introduction.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Introduction</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting Started</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-2">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_about_version_control" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">About Version Control</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-3">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_local_version_control_systems" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Local Version Control Systems</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_centralized_version_control_systems" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Centralized Version Control Systems</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_distributed_version_control_systems" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Distributed Version Control Systems</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_a_short_history_of_git" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A Short History of Git</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#what_is_git_section" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">What is Git?</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-4">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_snapshots_not_differences" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Snapshots, Not Differences</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_nearly_every_operation_is_local" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Nearly Every Operation Is Local</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_git_has_integrity" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Has Integrity</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_git_generally_only_adds_data" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Generally Only Adds Data</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_the_three_states" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Three States</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_the_command_line" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Command Line</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_installing_git" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Installing Git</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-5">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_installing_on_linux" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Installing on Linux</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_installing_on_macos" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Installing on macOS</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_installing_on_windows" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Installing on Windows</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_installing_from_source" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Installing from Source</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_first_time" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">First-Time Git Setup</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-6">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_your_identity" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Your Identity</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_editor" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Your Editor</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_new_default_branch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Your default branch name</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_checking_your_settings" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Checking Your Settings</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_git_help" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting Help</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch01-getting-started.html#_summary" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Basics</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-7">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-2.html#_getting_a_repo" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting a Git Repository</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-8">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-2.html#_initializing_a_repository_in_an_existing_directory" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Initializing a Repository in an Existing Directory</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-2.html#_git_cloning" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Cloning an Existing Repository</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-3.html#_recording_changes_to_the_repository" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Recording Changes to the Repository</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-9">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-3.html#_checking_status" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Checking the Status of Your Files</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-3.html#_tracking_files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Tracking New Files</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-3.html#_staging_modified_files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Staging Modified Files</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-3.html#_short_status" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Short Status</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-3.html#_ignoring" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Ignoring Files</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-3.html#_git_diff_staged" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Viewing Your Staged and Unstaged Changes</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-3.html#_committing_changes" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Committing Your Changes</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-3.html#_skipping_the_staging_area" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Skipping the Staging Area</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-3.html#_removing_files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Removing Files</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-3.html#_git_mv" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Moving Files</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-4.html#_viewing_history" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Viewing the Commit History</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-10">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-4.html#_limiting_log_output" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Limiting Log Output</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-5.html#_undoing" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Undoing Things</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-11">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-5.html#_unstaging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Unstaging a Staged File</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-5.html#_unmodifying_a_modified_file" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Unmodifying a Modified File</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-5.html#undoing_git_restore" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Undoing things with git restore</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-6.html#_remote_repos" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Working with Remotes</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-12">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-6.html#_showing_your_remotes" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Showing Your Remotes</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-6.html#_adding_remote_repositories" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Adding Remote Repositories</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-6.html#_fetching_and_pulling" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Fetching and Pulling from Your Remotes</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-6.html#_pushing_remotes" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Pushing to Your Remotes</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-6.html#_inspecting_remote" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Inspecting a Remote</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-6.html#_renaming_and_removing_remotes" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Renaming and Removing Remotes</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-7.html#_git_tagging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Tagging</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-13">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-7.html#_listing_your_tags" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Listing Your Tags</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-7.html#_creating_tags" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Creating Tags</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-7.html#_annotated_tags" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Annotated Tags</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-7.html#_lightweight_tags" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Lightweight Tags</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-7.html#_tagging_later" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Tagging Later</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-7.html#_sharing_tags" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Sharing Tags</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-7.html#_deleting_tags" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Deleting Tags</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-7.html#_checking_out_tags" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Checking out Tags</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-8.html#_git_aliases" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Aliases</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch02-git-basics-chapter-9.html#_summary_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Branching</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-14">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-2.html#_git_branches_overview" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Branches in a Nutshell</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-15">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-2.html#_create_new_branch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Creating a New Branch</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-2.html#_switching_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Switching Branches</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-3.html#_basic_branching_and_merging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Basic Branching and Merging</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-16">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-3.html#_basic_branching" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Basic Branching</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-3.html#_basic_merging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Basic Merging</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-3.html#_basic_merge_conflicts" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Basic Merge Conflicts</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-4.html#_branch_management" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Branch Management</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-17">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-4.html#_changing_a_branch_name" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Changing a branch name</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-5.html#_branching_workflows" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Branching Workflows</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-18">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-5.html#_long_running_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Long-Running Branches</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-5.html#_topic_branch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Topic Branches</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-6.html#_remote_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Remote Branches</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-19">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-6.html#_pushing_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Pushing</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-6.html#_tracking_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Tracking Branches</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-6.html#_pulling" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Pulling</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-6.html#_delete_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Deleting Remote Branches</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-7.html#_rebasing" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Rebasing</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-20">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-7.html#_the_basic_rebase" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Basic Rebase</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-7.html#_more_interesting_rebases" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">More Interesting Rebases</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-7.html#_rebase_peril" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Perils of Rebasing</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-7.html#_rebase_rebase" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Rebase When You Rebase</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-7.html#_rebase_vs_merge" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Rebase vs. Merge</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch03-git-branching-8.html#_summary_3" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git on the Server</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-21">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-2.html#_the_protocols" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Protocols</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-22">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-2.html#_local_protocol" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Local Protocol</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-2.html#_the_http_protocols" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The HTTP Protocols</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-2.html#_the_ssh_protocol" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The SSH Protocol</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-2.html#_the_git_protocol" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Git Protocol</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-3.html#_getting_git_on_a_server" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting Git on a Server</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-23">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-3.html#_bare_repo" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Putting the Bare Repository on a Server</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-3.html#_small_setups" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Small Setups</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-4.html#_generate_ssh_key" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Generating Your SSH Public Key</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-5.html#_setting_up_server" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Setting Up the Server</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-6.html#_git_daemon" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Daemon</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-7.html#_smart_http_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Smart HTTP</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-8.html#_gitweb" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GitWeb</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-9.html#_gitlab" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GitLab</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-24">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-9.html#_installation" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Installation</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-9.html#_administration" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Administration</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-9.html#_basic_usage" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Basic Usage</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-9.html#_working_together" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Working Together</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-10.html#_third_party_hosted_options" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Third Party Hosted Options</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch04-git-on-the-server-11.html#_summary_4" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Distributed Git</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-25">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-2.html#_distributed_workflows" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Distributed Workflows</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-26">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-2.html#_centralized_workflow" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Centralized Workflow</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-2.html#_integration_manager" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Integration-Manager Workflow</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-2.html#_dictator_and_lieutenants_workflow" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Dictator and Lieutenants Workflow</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-2.html#_patterns_for_managing_source_code_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Patterns for Managing Source Code Branches</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-2.html#_workflows_summary" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Workflows Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-3.html#_contributing_project" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Contributing to a Project</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-27">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-3.html#_commit_guidelines" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Commit Guidelines</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-3.html#_private_team" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Private Small Team</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-3.html#_private_managed_team" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Private Managed Team</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-3.html#_public_project" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Forked Public Project</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-3.html#_project_over_email" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Public Project over Email</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-3.html#_summary_5" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-4.html#_maintaining_a_project" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Maintaining a Project</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-28">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-4.html#_working_in_topic_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Working in Topic Branches</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-4.html#_patches_from_email" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Applying Patches from Email</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-4.html#_checking_out_remotes" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Checking Out Remote Branches</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-4.html#_what_is_introduced" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Determining What Is Introduced</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-4.html#_integrating_contributed_work" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Integrating Contributed Work</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-4.html#_tagging_releases" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Tagging Your Releases</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-4.html#_build_number" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Generating a Build Number</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-4.html#_preparing_release" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Preparing a Release</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-4.html#_the_shortlog" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Shortlog</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch05-distributed-git-5.html#_summary_6" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GitHub</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-29">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-2.html#_account_setup_and_configuration" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Account Setup and Configuration</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-30">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-2.html#_ssh_access_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">SSH Access</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-2.html#_personal_avatar" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Your Avatar</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-2.html#_your_email_addresses" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Your Email Addresses</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-2.html#_two_factor_authentication" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Two Factor Authentication</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-3.html#_contributing_to_a_project" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Contributing to a Project</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-31">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-3.html#_forking_projects" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Forking Projects</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-3.html#ch06-github_flow" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The GitHub Flow</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-3.html#_advanced_pull_requests" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Advanced Pull Requests</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-3.html#_github_flavored_markdown" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GitHub Flavored Markdown</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-3.html#_fetch_and_push_on_different_repositories" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Keep your GitHub public repository up-to-date</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-4.html#_maintaining_gh_project" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Maintaining a Project</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-32">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-4.html#_creating_a_new_repository" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Creating a New Repository</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-4.html#_adding_collaborators" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Adding Collaborators</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-4.html#_managing_pull_requests" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Managing Pull Requests</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-4.html#_mentions_and_notifications" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Mentions and Notifications</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-4.html#_special_files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Special Files</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-4.html#_readme" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-4.html#_contributing" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-4.html#_project_administration" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Project Administration</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-5.html#ch06-github_orgs" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Managing an organization</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-33">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-5.html#_organization_basics" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Organization Basics</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-5.html#_teams" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Teams</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-5.html#_audit_log" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Audit Log</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-6.html#_scripting_github" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Scripting GitHub</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-34">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-6.html#_services_and_hooks" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Services and Hooks</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-6.html#_the_github_api" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The GitHub API</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-6.html#_basic_usage_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Basic Usage</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-6.html#_commenting_on_an_issue" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Commenting on an Issue</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-6.html#_changing_the_status_of_a_pull_request" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Changing the Status of a Pull Request</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-6.html#_octokit" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Octokit</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch06-github-7.html#_summary_7" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Tools</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-35">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-2.html#_revision_selection" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Revision Selection</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-36">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-2.html#_single_revisions" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Single Revisions</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-2.html#_short_sha_1" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Short SHA-1</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-2.html#_branch_references" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Branch References</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-2.html#_git_reflog" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">RefLog Shortnames</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-2.html#_ancestry_references" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Ancestry References</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-2.html#_commit_ranges" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Commit Ranges</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-3.html#_interactive_staging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Interactive Staging</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-37">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-3.html#_staging_and_unstaging_files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Staging and Unstaging Files</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-3.html#_staging_patches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Staging Patches</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-4.html#_git_stashing" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Stashing and Cleaning</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-38">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-4.html#_stashing_your_work" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Stashing Your Work</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-4.html#_creative_stashing" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Creative Stashing</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-4.html#_creating_a_branch_from_a_stash" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Creating a Branch from a Stash</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-4.html#_git_clean" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Cleaning your Working Directory</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-5.html#_signing" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Signing Your Work</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-39">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-5.html#_gpg_introduction" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GPG Introduction</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-5.html#_signing_tags" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Signing Tags</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-5.html#_verifying_tags" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Verifying Tags</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-5.html#_signing_commits" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Signing Commits</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-5.html#_everyone_must_sign" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Everyone Must Sign</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-6.html#_searching" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Searching</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-40">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-6.html#_git_grep" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Grep</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-6.html#_git_log_searching" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Log Searching</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-7.html#_rewriting_history" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Rewriting History</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-41">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-7.html#_git_amend" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Changing the Last Commit</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-7.html#_changing_multiple" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Changing Multiple Commit Messages</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-7.html#_reordering_commits" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Reordering Commits</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-7.html#_squashing" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Squashing Commits</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-7.html#_splitting_a_commit" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Splitting a Commit</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-7.html#_deleting_a_commit" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Deleting a commit</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-7.html#_the_nuclear_option_filter_branch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Nuclear Option: filter-branch</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-8.html#_git_reset" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Reset Demystified</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-42">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-8.html#_the_three_trees" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Three Trees</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-8.html#_the_workflow" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Workflow</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-8.html#_the_role_of_reset" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Role of Reset</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-8.html#_reset_with_a_path" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Reset With a Path</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-8.html#_squashing_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Squashing</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-8.html#_check_it_out" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Check It Out</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-8.html#_summary_8" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-9.html#_advanced_merging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Advanced Merging</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-43">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-9.html#_merge_conflicts" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Merge Conflicts</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-9.html#_undoing_merges" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Undoing Merges</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-9.html#_other_types_of_merges" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Other Types of Merges</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-10.html#ref_rerere" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Rerere</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-11.html#_debugging_with_git" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Debugging with Git</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-44">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-11.html#_file_annotation" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">File Annotation</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-11.html#_binary_search" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Binary Search</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-12.html#_git_submodules" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Submodules</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-45">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-12.html#_starting_submodules" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Starting with Submodules</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-12.html#_cloning_submodules" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Cloning a Project with Submodules</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-12.html#_working_on_a_project_with_submodules" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Working on a Project with Submodules</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-12.html#_submodule_tips" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Submodule Tips</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-12.html#_issues_with_submodules" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Issues with Submodules</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-13.html#_bundling" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Bundling</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-14.html#_replace" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Replace</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-15.html#_credential_caching" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Credential Storage</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-46">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-15.html#_under_the_hood" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Under the Hood</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-15.html#_a_custom_credential_cache" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A Custom Credential Cache</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch07-git-tools-16.html#_summary_9" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Customizing Git</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-47">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-2.html#_git_config" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Configuration</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-48">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-2.html#_basic_client_configuration" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Basic Client Configuration</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-2.html#_colors_in_git" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Colors in Git</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-2.html#_external_merge_tools" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">External Merge and Diff Tools</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-2.html#_formatting_and_whitespace" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Formatting and Whitespace</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-2.html#_server_configuration" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Server Configuration</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-3.html#_git_attributes" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Attributes</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-49">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-3.html#_binary_files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Binary Files</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-3.html#_keyword_expansion" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Keyword Expansion</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-3.html#_exporting_your_repository" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Exporting Your Repository</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-3.html#_merge_strategies" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Merge Strategies</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-4.html#_git_hooks" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Hooks</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-50">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-4.html#_installing_a_hook" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Installing a Hook</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-4.html#_client_side_hooks" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Client-Side Hooks</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-4.html#_server_side_hooks" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Server-Side Hooks</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-5.html#_an_example_git_enforced_policy" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">An Example Git-Enforced Policy</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-51">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-5.html#_server_side_hook" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Server-Side Hook</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-5.html#_client_side_hooks_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Client-Side Hooks</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch08-customizing-git-6.html#_summary_10" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch09-git-and-other-systems.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git and Other Systems</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-52">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch09-git-and-other-systems-2.html#_git_as_a_client" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git as a Client</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-53">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch09-git-and-other-systems-2.html#_git_svn" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git and Subversion</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch09-git-and-other-systems-2.html#_git_and_mercurial" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git and Mercurial</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch09-git-and-other-systems-2.html#_git_and_perforce" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git and Perforce</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch09-git-and-other-systems-3.html#_migrating" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Migrating to Git</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-54">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch09-git-and-other-systems-3.html#_subversion" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Subversion</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch09-git-and-other-systems-3.html#_mercurial" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Mercurial</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch09-git-and-other-systems-3.html#_perforce_import" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Perforce</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch09-git-and-other-systems-3.html#_custom_importer" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A Custom Importer</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch09-git-and-other-systems-4.html#_summary_11" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Internals</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-55">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-2.html#_plumbing_porcelain" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Plumbing and Porcelain</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-3.html#_objects" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Objects</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-56">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-3.html#_tree_objects" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Tree Objects</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-3.html#_git_commit_objects" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Commit Objects</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-3.html#_object_storage" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Object Storage</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-4.html#_git_refs" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git References</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-57">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-4.html#ref_the_ref" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The HEAD</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-4.html#_tags" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Tags</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-4.html#_remotes" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Remotes</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-5.html#_packfiles" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Packfiles</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-6.html#_refspec" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Refspec</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-58">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-6.html#_pushing_refspecs" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Pushing Refspecs</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-6.html#_deleting_references" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Deleting References</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-7.html#_transfer_protocols" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Transfer Protocols</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-59">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-7.html#_the_dumb_protocol" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Dumb Protocol</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-7.html#_the_smart_protocol" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Smart Protocol</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-7.html#_protocols_summary" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Protocols Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-8.html#_maintenance_and_data_recovery" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Maintenance and Data Recovery</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-60">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-8.html#_git_gc" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Maintenance</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-8.html#_data_recovery" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Data Recovery</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-8.html#_removing_objects" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Removing Objects</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-9.html#_environment_variables" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Environment Variables</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-61">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-9.html#_global_behavior" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Global Behavior</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-9.html#_repository_locations" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Repository Locations</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-9.html#_pathspecs" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Pathspecs</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-9.html#_committing" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Committing</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-9.html#_networking" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Networking</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-9.html#_diffing_and_merging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Diffing and Merging</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-9.html#_debugging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Debugging</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-9.html#_miscellaneous" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Miscellaneous</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="ch10-git-internals-10.html#_summary_12" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Appendix A: Git in Other Environments</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-62">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_graphical_interfaces" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Graphical Interfaces</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-63">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_gitk_and_git_gui" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">gitk</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git-gui</code></a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_github_for_macos_and_windows" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GitHub for macOS and Windows</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_other_guis" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Other GUIs</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_git_in_visual_studio" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git in Visual Studio</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_git_in_visual_studio_code" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git in Visual Studio Code</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_git_in_intellij_pycharm_webstorm_phpstorm_rubymine" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git in IntelliJ / PyCharm / WebStorm / PhpStorm / RubyMine</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_git_in_sublime_text" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git in Sublime Text</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_git_in_bash" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git in Bash</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_git_in_zsh" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git in Zsh</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_git_powershell" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git in PowerShell</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-64">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_installation_3" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Installation</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="A-git-in-other-environments.html#_summary_14" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Summary</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Appendix B: Embedding Git in your Applications</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-65">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_command_line_git" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Command-line Git</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_libgit2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Libgit2</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-66">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_advanced_functionality" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Advanced Functionality</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_libgit2_bindings" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Other Bindings</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_further_reading" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Further Reading</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_jgit" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">JGit</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-67">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_getting_set_up" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting Set Up</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_plumbing" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Plumbing</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_porcelain" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Porcelain</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_further_reading_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Further Reading</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_go_git" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">go-git</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-68">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_advanced_functionality_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Advanced Functionality</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_further_reading_3" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Further Reading</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_dulwich" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Dulwich</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-69">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="B-embedding-git-in-your-applications.html#_further_reading_4" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Further Reading</a></li>
+</ol>
+</li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands.html" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Appendix C: Git Commands</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-70">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-2.html#_setup_and_config" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Setup and Config</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-71">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-2.html#_git_config_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git config</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-2.html#ch_core_editor" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git config core.editor commands</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-2.html#_git_help_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git help</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-3.html#_getting_and_creating_projects" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting and Creating Projects</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-72">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-3.html#_git_init" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git init</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-3.html#_git_clone" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clone</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-4.html#_basic_snapshotting" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Basic Snapshotting</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-73">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-4.html#_git_add" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-4.html#_git_status" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-4.html#_git_diff" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-4.html#_git_difftool" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git difftool</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-4.html#_git_commit" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-4.html#_git_reset_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-4.html#_git_rm" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git rm</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-4.html#_git_mv_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git mv</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-4.html#_git_clean_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clean</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-5.html#_branching_and_merging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Branching and Merging</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-74">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-5.html#_git_branch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git branch</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-5.html#_git_checkout" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-5.html#_git_merge" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git merge</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-5.html#_git_mergetool" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git mergetool</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-5.html#_git_log" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-5.html#_git_stash" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git stash</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-5.html#_git_tag" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git tag</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-6.html#_sharing_and_updating_projects" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Sharing and Updating Projects</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-75">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-6.html#_git_fetch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fetch</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-6.html#_git_pull" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git pull</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-6.html#_git_push" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git push</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-6.html#_git_remote" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git remote</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-6.html#_git_archive" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git archive</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-6.html#_git_submodule" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git submodule</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-7.html#_inspection_and_comparison" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Inspection and Comparison</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-76">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-7.html#_git_show" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git show</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-7.html#_git_shortlog" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git shortlog</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-7.html#_git_describe" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git describe</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-8.html#_debugging_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Debugging</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-77">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-8.html#_git_bisect" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git bisect</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-8.html#_git_blame" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git blame</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-8.html#_git_grep_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git grep</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-9.html#_patching" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Patching</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-78">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-9.html#_git_cherry_pick" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git cherry-pick</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-9.html#_git_rebase" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git rebase</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-9.html#_git_revert" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git revert</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-10.html#_email" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Email</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-79">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-10.html#_git_apply" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git apply</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-10.html#_git_am_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git am</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-10.html#_git_format_patch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git format-patch</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-10.html#_git_imap_send" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git imap-send</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-10.html#_git_send_email" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git send-email</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-10.html#_git_request_pull" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git request-pull</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-11.html#_external_systems" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">External Systems</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-80">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-11.html#_git_svn_3" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git svn</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-11.html#_git_fast_import" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fast-import</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-12.html#_administration_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Administration</a>
+<ol class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-none" id="list-81">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-12.html#_git_gc_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git gc</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-12.html#_git_fsck" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fsck</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-12.html#_git_reflog_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reflog</a></li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-12.html#_git_filter_branch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git filter-branch</a></li>
+</ol>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="C-git-commands-13.html#_plumbing_commands" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Plumbing Commands</a></li>
+</ol>
+</li>
+</ol>
+</nav>
+
+</section>
+
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="index.html" rel="prev" title="Previous: Pro Git" aria-label="Previous: Pro Git">Previous</a>
+        <a id="webbook-next-document" href="_license.html" title="Next: License" aria-label="Next: License" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

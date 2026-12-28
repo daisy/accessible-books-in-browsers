@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>The Protocols – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch04-git-on-the-server-2.html">
+    <meta name="webbook-page-number" content="28">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: The Protocols">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-10-1">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch04-git-on-the-server.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch04-git-on-the-server-3.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Protocols" id="section-1">
+<h2 id="_the_protocols" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Protocols<a href="#_the_protocols" rel="bookmark" class="webbook" title="Link to The Protocols" aria-label="Link to The Protocols" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git can use four distinct protocols to transfer data: Local, HTTP, Secure Shell (SSH) and Git.
+Here we’ll discuss what they are and in what basic circumstances you would want (or not want) to use them.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Local Protocol" id="section-2">
+<h3 id="_local_protocol" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Local Protocol<a href="#_local_protocol" rel="bookmark" class="webbook" title="Link to Local Protocol" aria-label="Link to Local Protocol" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+The most basic is the <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">Local protocol</em>, in which the remote repository is in another directory on the same host.
+This is often used if everyone on your team has access to a shared filesystem such as an <a href="https://en.wikipedia.org/wiki/Network_File_System" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">NFS</a> mount, or in the less likely case that everyone logs in to the same computer.
+The latter wouldn’t be ideal, because all your code repository instances would reside on the same computer, making a catastrophic loss much more likely.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you have a shared mounted filesystem, then you can clone, push to, and pull from a local file-based repository.
+To clone a repository like this, or to add one as a remote to an existing project, use the path to the repository as the URL.
+For example, to clone a local repository, you can run something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git clone /srv/git/project.git</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Or you can do this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git clone file:///srv/git/project.git</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git operates slightly differently if you explicitly specify <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">file://</code> at the beginning of the URL.
+If you just specify the path, Git tries to use hardlinks or directly copy the files it needs.
+If you specify <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">file://</code>, Git fires up the processes that it normally uses to transfer data over a network, which is generally much less efficient.
+The main reason to specify the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">file://</code> prefix is if you want a clean copy of the repository with extraneous references or objects left out — generally after an import from another VCS or something similar (see <a href="ch10-git-internals.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Internals</a> for maintenance tasks).
+We’ll use the normal path here because doing so is almost always faster.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To add a local repository to an existing Git project, you can run something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git remote add local_proj /srv/git/project.git</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Then, you can push to and pull from that remote via your new remote name <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">local_proj</code> as though you were doing so over a network.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Pros" id="section-3">
+<h4 id="_the_pros" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Pros<a href="#_the_pros" rel="bookmark" class="webbook" title="Link to The Pros" aria-label="Link to The Pros" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The pros of file-based repositories are that they’re simple and they use existing file permissions and network access.
+If you already have a shared filesystem to which your whole team has access, setting up a repository is very easy.
+You stick the bare repository copy somewhere everyone has shared access to and set the read/write permissions as you would for any other shared directory.
+We’ll discuss how to export a bare repository copy for this purpose in <a href="ch04-git-on-the-server-3.html#_getting_git_on_a_server" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting Git on a Server</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is also a nice option for quickly grabbing work from someone else’s working repository.
+If you and a co-worker are working on the same project and they want you to check something out, running a command like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git pull /home/john/project</code> is often easier than them pushing to a remote server and you subsequently fetching from it.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Cons" id="section-4">
+<h4 id="_the_cons" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Cons<a href="#_the_cons" rel="bookmark" class="webbook" title="Link to The Cons" aria-label="Link to The Cons" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The cons of this method are that shared access is generally more difficult to set up and reach from multiple locations than basic network access.
+If you want to push from your laptop when you’re at home, you have to mount the remote disk, which can be difficult and slow compared to network-based access.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s important to mention that this isn’t necessarily the fastest option if you’re using a shared mount of some kind.
+A local repository is fast only if you have fast access to the data.
+A repository on NFS is often slower than the repository over SSH on the same server, allowing Git to run off local disks on each system.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Finally, this protocol does not protect the repository against accidental damage.
+Every user has full shell access to the “remote” directory, and there is nothing preventing them from changing or removing internal Git files and corrupting the repository.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The HTTP Protocols" id="section-5">
+<h3 id="_the_http_protocols" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">The HTTP Protocols<a href="#_the_http_protocols" rel="bookmark" class="webbook" title="Link to The HTTP Protocols" aria-label="Link to The HTTP Protocols" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git can communicate over HTTP using two different modes.
+Prior to Git 1.6.6, there was only one way it could do this which was very simple and generally read-only.
+In version 1.6.6, a new, smarter protocol was introduced that involved Git being able to intelligently negotiate data transfer in a manner similar to how it does over SSH.
+In the last few years, this new HTTP protocol has become very popular since it’s simpler for the user and smarter about how it communicates.
+The newer version is often referred to as the <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">Smart</em> HTTP protocol and the older way as <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">Dumb</em> HTTP.
+We’ll cover the newer Smart HTTP protocol first.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Smart HTTP" id="section-6">
+<h4 id="_smart_http" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Smart HTTP<a href="#_smart_http" rel="bookmark" class="webbook" title="Link to Smart HTTP" aria-label="Link to Smart HTTP" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Smart HTTP operates very similarly to the SSH or Git protocols but runs over standard HTTPS ports and can use various HTTP authentication mechanisms, meaning it’s often easier on the user than something like SSH, since you can use things like username/password authentication rather than having to set up SSH keys.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It has probably become the most popular way to use Git now, since it can be set up to both serve anonymously like the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git://</code> protocol, and can also be pushed over with authentication and encryption like the SSH protocol.
+Instead of having to set up different URLs for these things, you can now use a single URL for both.
+If you try to push and the repository requires authentication (which it normally should), the server can prompt for a username and password.
+The same goes for read access.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In fact, for services like GitHub, the URL you use to view the repository online (for example, <a href="https://github.com/schacon/simplegit" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">https://github.com/schacon/simplegit</a>) is the same URL you can use to clone and, if you have access, push over.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Dumb HTTP" id="section-7">
+<h4 id="_dumb_http" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Dumb HTTP<a href="#_dumb_http" rel="bookmark" class="webbook" title="Link to Dumb HTTP" aria-label="Link to Dumb HTTP" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+If the server does not respond with a Git HTTP smart service, the Git client will try to fall back to the simpler <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">Dumb</em> HTTP protocol.
+The Dumb protocol expects the bare Git repository to be served like normal files from the web server.
+The beauty of Dumb HTTP is the simplicity of setting it up.
+Basically, all you have to do is put a bare Git repository under your HTTP document root and set up a specific <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">post-update</code> hook, and you’re done (see <a href="ch08-customizing-git-4.html#_git_hooks" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Hooks</a>).
+At that point, anyone who can access the web server under which you put the repository can also clone your repository.
+To allow read access to your repository over HTTP, do something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ cd /var/www/htdocs/
+$ git clone --bare /path/to/git_project gitproject.git
+$ cd gitproject.git
+$ mv hooks/post-update.sample hooks/post-update
+$ chmod a+x hooks/post-update</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">That’s all.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">post-update</code> hook that comes with Git by default runs the appropriate command (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git update-server-info</code>) to make HTTP fetching and cloning work properly.
+This command is run when you push to this repository (over SSH perhaps); then, other people can clone via something like:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git clone https://example.com/gitproject.git</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In this particular case, we’re using the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/var/www/htdocs</code> path that is common for Apache setups, but you can use any static web server — just put the bare repository in its path.
+The Git data is served as basic static files (see the <a href="ch10-git-internals.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Internals</a> chapter for details about exactly how it’s served).</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Generally you would either choose to run a read/write Smart HTTP server or simply have the files accessible as read-only in the Dumb manner.
+It’s rare to run a mix of the two services.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Pros" id="section-8">
+<h4 id="_the_pros_2" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Pros<a href="#_the_pros_2" rel="bookmark" class="webbook" title="Link to The Pros" aria-label="Link to The Pros" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We’ll concentrate on the pros of the Smart version of the HTTP protocol.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The simplicity of having a single URL for all types of access and having the server prompt only when authentication is needed makes things very easy for the end user.
+Being able to authenticate with a username and password is also a big advantage over SSH, since users don’t have to generate SSH keys locally and upload their public key to the server before being able to interact with it.
+For less sophisticated users, or users on systems where SSH is less common, this is a major advantage in usability.
+It is also a very fast and efficient protocol, similar to the SSH one.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can also serve your repositories read-only over HTTPS, which means you can encrypt the content transfer; or you can go so far as to make the clients use specific signed SSL certificates.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Another nice thing is that HTTP and HTTPS are such commonly used protocols that corporate firewalls are often set up to allow traffic through their ports.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Cons" id="section-9">
+<h4 id="_the_cons_2" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Cons<a href="#_the_cons_2" rel="bookmark" class="webbook" title="Link to The Cons" aria-label="Link to The Cons" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git over HTTPS can be a little more tricky to set up compared to SSH on some servers.
+Other than that, there is very little advantage that other protocols have over Smart HTTP for serving Git content.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you’re using HTTP for authenticated pushing, providing your credentials is sometimes more complicated than using keys over SSH.
+There are, however, several credential caching tools you can use, including Keychain access on macOS and Credential Manager on Windows, to make this pretty painless.
+Read <a href="ch07-git-tools-15.html#_credential_caching" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Credential Storage</a> to see how to set up secure HTTP password caching on your system.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The SSH Protocol" id="section-10">
+<h3 id="_the_ssh_protocol" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">The SSH Protocol<a href="#_the_ssh_protocol" rel="bookmark" class="webbook" title="Link to The SSH Protocol" aria-label="Link to The SSH Protocol" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+A common transport protocol for Git when self-hosting is over SSH.
+This is because SSH access to servers is already set up in most places — and if it isn’t, it’s easy to do.
+SSH is also an authenticated network protocol and, because it’s ubiquitous, it’s generally easy to set up and use.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To clone a Git repository over SSH, you can specify an <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ssh://</code> URL like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git clone ssh://[user@]server/project.git</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Or you can use the shorter scp-like syntax for the SSH protocol:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git clone [user@]server:project.git</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In both cases above, if you don’t specify the optional username, Git assumes the user you’re currently logged in as.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Pros" id="section-11">
+<h4 id="_the_pros_3" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Pros<a href="#_the_pros_3" rel="bookmark" class="webbook" title="Link to The Pros" aria-label="Link to The Pros" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The pros of using SSH are many.
+First, SSH is relatively easy to set up — SSH daemons are commonplace, many network admins have experience with them, and many OS distributions are set up with them or have tools to manage them.
+Next, access over SSH is secure — all data transfer is encrypted and authenticated.
+Last, like the HTTPS, Git and Local protocols, SSH is efficient, making the data as compact as possible before transferring it.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Cons" id="section-12">
+<h4 id="_the_cons_3" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Cons<a href="#_the_cons_3" rel="bookmark" class="webbook" title="Link to The Cons" aria-label="Link to The Cons" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The negative aspect of SSH is that it doesn’t support anonymous access to your Git repository.
+If you’re using SSH, people <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">must</em> have SSH access to your machine, even in a read-only capacity, which doesn’t make SSH conducive to open source projects for which people might simply want to clone your repository to examine it.
+If you’re using it only within your corporate network, SSH may be the only protocol you need to deal with.
+If you want to allow anonymous read-only access to your projects and also want to use SSH, you’ll have to set up SSH for you to push over but something else for others to fetch from.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Git Protocol" id="section-13">
+<h3 id="_the_git_protocol" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Git Protocol<a href="#_the_git_protocol" rel="bookmark" class="webbook" title="Link to The Git Protocol" aria-label="Link to The Git Protocol" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Finally, we have the Git protocol.
+This is a special daemon that comes packaged with Git; it listens on a dedicated port (9418) that provides a service similar to the SSH protocol, but with absolutely no authentication or cryptography.
+In order for a repository to be served over the Git protocol, you must create a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git-daemon-export-ok</code> file — the daemon won’t serve a repository without that file in it — but, other than that, there is no security.
+Either the Git repository is available for everyone to clone, or it isn’t.
+This means that there is generally no pushing over this protocol.
+You can enable push access but, given the lack of authentication, anyone on the internet who finds your project’s URL could push to that project.
+Suffice it to say that this is rare.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Pros" id="section-14">
+<h4 id="_the_pros_4" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Pros<a href="#_the_pros_4" rel="bookmark" class="webbook" title="Link to The Pros" aria-label="Link to The Pros" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Git protocol is often the fastest network transfer protocol available.
+If you’re serving a lot of traffic for a public project or serving a very large project that doesn’t require user authentication for read access, it’s likely that you’ll want to set up a Git daemon to serve your project.
+It uses the same data-transfer mechanism as the SSH protocol but without the encryption and authentication overhead.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Cons" id="section-15">
+<h4 id="_the_cons_4" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Cons<a href="#_the_cons_4" rel="bookmark" class="webbook" title="Link to The Cons" aria-label="Link to The Cons" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Due to the lack of TLS or other cryptography, cloning over <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git://</code> might lead to an arbitrary code execution vulnerability, and should therefore be avoided unless you know what you are doing.</p>
+<div class="itemized-list webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<ul class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="list-1">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clone git://example.com/project.git</code>, an attacker who controls e.g your router can modify the repo you just cloned, inserting malicious code into it.
+If you then compile/run the code you just cloned, you will execute the malicious code.
+Running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clone <a href="http://example.com/project.git" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">http://example.com/project.git</a></code> should be avoided for the same reason.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clone <a href="https://example.com/project.git" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">https://example.com/project.git</a></code> does not suffer from the same problem (unless the attacker can provide a TLS certificate for example.com).
+Running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clone <a href="mailto:git@example.com" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git@example.com</a>:project.git</code> only suffers from this problem if you accept a wrong SSH key fingerprint.</span>
+</li>
+</ul>
+</div>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It also has no authentication, i.e. anyone can clone the repo (although this is often exactly what you want).
+It’s also probably the most difficult protocol to set up.
+It must run its own daemon, which requires <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">xinetd</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">systemd</code> configuration or the like, which isn’t always a walk in the park.
+It also requires firewall access to port 9418, which isn’t a standard port that corporate firewalls always allow.
+Behind big corporate firewalls, this obscure port is commonly blocked.</p>
+</section>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch04-git-on-the-server.html" rel="prev" title="Previous: Git on the Server" aria-label="Previous: Git on the Server">Previous</a>
+        <a id="webbook-next-document" href="ch04-git-on-the-server-3.html" title="Next: Getting Git on a Server" aria-label="Next: Getting Git on a Server" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

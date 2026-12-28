@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Scripting GitHub – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch06-github-6.html">
+    <meta name="webbook-page-number" content="48">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Scripting GitHub">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-12-5">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch06-github-5.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch06-github-7.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Scripting GitHub" id="section-1">
+<h2 id="_scripting_github" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Scripting GitHub<a href="#_scripting_github" rel="bookmark" class="webbook" title="Link to Scripting GitHub" aria-label="Link to Scripting GitHub" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">So now we’ve covered all of the major features and workflows of GitHub, but any large group or project will have customizations they may want to make or external services they may want to integrate.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Luckily for us, GitHub is really quite hackable in many ways.
+In this section we’ll cover how to use the GitHub hooks system and its API to make GitHub work how we want it to.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Services and Hooks" id="section-2">
+<h3 id="_services_and_hooks" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Services and Hooks<a href="#_services_and_hooks" rel="bookmark" class="webbook" title="Link to Services and Hooks" aria-label="Link to Services and Hooks" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Hooks and Services section of GitHub repository administration is the easiest way to have GitHub interact with external systems.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Services" id="section-3">
+<h4 id="_services" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Services<a href="#_services" rel="bookmark" class="webbook" title="Link to Services" aria-label="Link to Services" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">First we’ll take a look at Services.
+Both the Hooks and Services integrations can be found in the Settings section of your repository, where we previously looked at adding Collaborators and changing the default branch of your project.
+Under the “Webhooks and Services” tab you will see something like <a href="#_services_hooks" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Services and Hooks configuration section</a>.</p>
+<figure id="_services_hooks" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/scripting-01-services.png" alt="Services and Hooks configuration section" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 129. Services and Hooks configuration section</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There are dozens of services you can choose from, most of them integrations into other commercial and open source systems.
+Most of them are for Continuous Integration services, bug and issue trackers, chat room systems and documentation systems.
+We’ll walk through setting up a very simple one, the Email hook.
+If you choose “email” from the “Add Service” dropdown, you’ll get a configuration screen like <a href="#_service_config" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Email service configuration</a>.</p>
+<figure id="_service_config" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/scripting-02-email-service.png" alt="Email service configuration" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 130. Email service configuration</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In this case, if we hit the “Add service” button, the email address we specified will get an email every time someone pushes to the repository.
+Services can listen for lots of different types of events, but most only listen for push events and then do something with that data.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If there is a system you are using that you would like to integrate with GitHub, you should check here to see if there is an existing service integration available.
+For example, if you’re using Jenkins to run tests on your codebase, you can enable the Jenkins builtin service integration to kick off a test run every time someone pushes to your repository.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Hooks" id="section-4">
+<h4 id="_hooks_2" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Hooks<a href="#_hooks_2" rel="bookmark" class="webbook" title="Link to Hooks" aria-label="Link to Hooks" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you need something more specific or you want to integrate with a service or site that is not included in this list, you can instead use the more generic hooks system.
+GitHub repository hooks are pretty simple.
+You specify a URL and GitHub will post an HTTP payload to that URL on any event you want.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Generally the way this works is you can setup a small web service to listen for a GitHub hook payload and then do something with the data when it is received.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To enable a hook, you click the “Add webhook” button in <a href="#_services_hooks" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Services and Hooks configuration section</a>.
+This will bring you to a page that looks like <a href="#_web_hook" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Web hook configuration</a>.</p>
+<figure id="_web_hook" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/scripting-03-webhook.png" alt="Web hook configuration" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 131. Web hook configuration</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The configuration for a web hook is pretty simple.
+In most cases you simply enter a URL and a secret key and hit “Add webhook”.
+There are a few options for which events you want GitHub to send you a payload for — the default is to only get a payload for the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">push</code> event, when someone pushes new code to any branch of your repository.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s see a small example of a web service you may set up to handle a web hook.
+We’ll use the Ruby web framework Sinatra since it’s fairly concise and you should be able to easily see what we’re doing.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s say we want to get an email if a specific person pushes to a specific branch of our project modifying a specific file.
+We could fairly easily do that with code like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">require 'sinatra'
+require 'json'
+require 'mail'
+
+post '/payload' do
+  push = JSON.parse(request.body.read) # parse the JSON
+
+  # gather the data we're looking for
+  pusher = push["pusher"]["name"]
+  branch = push["ref"]
+
+  # get a list of all the files touched
+  files = push["commits"].map do |commit|
+    commit['added'] + commit['modified'] + commit['removed']
+  end
+  files = files.flatten.uniq
+
+  # check for our criteria
+  if pusher == 'schacon' &amp;&amp;
+     branch == 'ref/heads/special-branch' &amp;&amp;
+     files.include?('special-file.txt')
+
+    Mail.deliver do
+      from     'tchacon@example.com'
+      to       'tchacon@example.com'
+      subject  'Scott Changed the File'
+      body     "ALARM"
+    end
+  end
+end</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Here we’re taking the JSON payload that GitHub delivers us and looking up who pushed it, what branch they pushed to and what files were touched in all the commits that were pushed.
+Then we check that against our criteria and send an email if it matches.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In order to develop and test something like this, you have a nice developer console in the same screen where you set the hook up.
+You can see the last few deliveries that GitHub has tried to make for that webhook.
+For each hook you can dig down into when it was delivered, if it was successful and the body and headers for both the request and the response.
+This makes it incredibly easy to test and debug your hooks.</p>
+<figure id="_web_hook_debug" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/scripting-04-webhook-debug.png" alt="Web hook debugging information" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 132. Web hook debugging information</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The other great feature of this is that you can redeliver any of the payloads to test your service easily.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For more information on how to write webhooks and all the different event types you can listen for, go to the GitHub Developer documentation at <a href="https://docs.github.com/en/webhooks-and-events/webhooks/about-webhooks" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">https://docs.github.com/en/webhooks-and-events/webhooks/about-webhooks</a>.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The GitHub API" id="section-5">
+<h3 id="_the_github_api" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">The GitHub API<a href="#_the_github_api" rel="bookmark" class="webbook" title="Link to The GitHub API" aria-label="Link to The GitHub API" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Services and hooks give you a way to receive push notifications about events that happen on your repositories, but what if you need more information about these events?
+What if you need to automate something like adding collaborators or labeling issues?</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is where the GitHub API comes in handy.
+GitHub has tons of API endpoints for doing nearly anything you can do on the website in an automated fashion.
+In this section we’ll learn how to authenticate and connect to the API, how to comment on an issue and how to change the status of a Pull Request through the API.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Basic Usage" id="section-6">
+<h3 id="_basic_usage_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Basic Usage<a href="#_basic_usage_2" rel="bookmark" class="webbook" title="Link to Basic Usage" aria-label="Link to Basic Usage" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The most basic thing you can do is a simple GET request on an endpoint that doesn’t require authentication.
+This could be a user or read-only information on an open source project.
+For example, if we want to know more about a user named “schacon”, we can run something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-javascript webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="javascript">$ curl https://api.github.com/users/schacon
+{
+  "login": "schacon",
+  "id": 70,
+  "avatar_url": "https://avatars.githubusercontent.com/u/70",
+# …
+  "name": "Scott Chacon",
+  "company": "GitHub",
+  "following": 19,
+  "created_at": "2008-01-27T17:19:28Z",
+  "updated_at": "2014-06-10T02:37:23Z"
+}</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There are tons of endpoints like this to get information about organizations, projects, issues, commits — just about anything you can publicly see on GitHub.
+You can even use the API to render arbitrary Markdown or find a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> template.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-javascript webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="javascript">$ curl https://api.github.com/gitignore/templates/Java
+{
+  "name": "Java",
+  "source": "*.class
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files #
+*.jar
+*.war
+*.ear
+
+# virtual machine crash logs, see https://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+"
+}</code></pre>
+</figure>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Commenting on an Issue" id="section-7">
+<h3 id="_commenting_on_an_issue" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Commenting on an Issue<a href="#_commenting_on_an_issue" rel="bookmark" class="webbook" title="Link to Commenting on an Issue" aria-label="Link to Commenting on an Issue" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">However, if you want to do an action on the website such as comment on an Issue or Pull Request or if you want to view or interact with private content, you’ll need to authenticate.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There are several ways to authenticate.
+You can use basic authentication with just your username and password, but generally it’s a better idea to use a personal access token.
+You can generate this from the “Applications” tab of your settings page.</p>
+<figure id="_access_token" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/scripting-05-access-token.png" alt="Generate your access token from the “Applications” tab of your settings page" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 133. Generate your access token from the “Applications” tab of your settings page</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It will ask you which scopes you want for this token and a description.
+Make sure to use a good description so you feel comfortable removing the token when your script or application is no longer used.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GitHub will only show you the token once, so be sure to copy it.
+You can now use this to authenticate in your script instead of using a username and password.
+This is nice because you can limit the scope of what you want to do and the token is revocable.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This also has the added advantage of increasing your rate limit.
+Without authenticating, you will be limited to 60 requests per hour.
+If you authenticate you can make up to 5,000 requests per hour.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">So let’s use it to make a comment on one of our issues.
+Let’s say we want to leave a comment on a specific issue, Issue #6.
+To do so we have to do an HTTP POST request to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">repos/&lt;user&gt;/&lt;repo&gt;/issues/&lt;num&gt;/comments</code> with the token we just generated as an Authorization header.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-javascript webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="javascript">$ curl -H "Content-Type: application/json" \
+       -H "Authorization: token TOKEN" \
+       --data '{"body":"A new comment, :+1:"}' \
+       https://api.github.com/repos/schacon/blink/issues/6/comments
+{
+  "id": 58322100,
+  "html_url": "https://github.com/schacon/blink/issues/6#issuecomment-58322100",
+  ...
+  "user": {
+    "login": "tonychacon",
+    "id": 7874698,
+    "avatar_url": "https://avatars.githubusercontent.com/u/7874698?v=2",
+    "type": "User",
+  },
+  "created_at": "2014-10-08T07:48:19Z",
+  "updated_at": "2014-10-08T07:48:19Z",
+  "body": "A new comment, :+1:"
+}</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now if you go to that issue, you can see the comment that we just successfully posted as in <a href="#_api_comment" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A comment posted from the GitHub API</a>.</p>
+<figure id="_api_comment" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/scripting-06-comment.png" alt="A comment posted from the GitHub API" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 134. A comment posted from the GitHub API</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can use the API to do just about anything you can do on the website — creating and setting milestones, assigning people to Issues and Pull Requests, creating and changing labels, accessing commit data, creating new commits and branches, opening, closing or merging Pull Requests, creating and editing teams, commenting on lines of code in a Pull Request, searching the site and on and on.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Changing the Status of a Pull Request" id="section-8">
+<h3 id="_changing_the_status_of_a_pull_request" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Changing the Status of a Pull Request<a href="#_changing_the_status_of_a_pull_request" rel="bookmark" class="webbook" title="Link to Changing the Status of a Pull Request" aria-label="Link to Changing the Status of a Pull Request" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There is one final example we’ll look at since it’s really useful if you’re working with Pull Requests.
+Each commit can have one or more statuses associated with it and there is an API to add and query that status.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Most of the Continuous Integration and testing services make use of this API to react to pushes by testing the code that was pushed, and then report back if that commit has passed all the tests.
+You could also use this to check if the commit message is properly formatted, if the submitter followed all your contribution guidelines, if the commit was validly signed — any number of things.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s say you set up a webhook on your repository that hits a small web service that checks for a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Signed-off-by</code> string in the commit message.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">require 'httparty'
+require 'sinatra'
+require 'json'
+
+post '/payload' do
+  push = JSON.parse(request.body.read) # parse the JSON
+  repo_name = push['repository']['full_name']
+
+  # look through each commit message
+  push["commits"].each do |commit|
+
+    # look for a Signed-off-by string
+    if /Signed-off-by/.match commit['message']
+      state = 'success'
+      description = 'Successfully signed off!'
+    else
+      state = 'failure'
+      description = 'No signoff found.'
+    end
+
+    # post status to GitHub
+    sha = commit["id"]
+    status_url = "https://api.github.com/repos/#{repo_name}/statuses/#{sha}"
+
+    status = {
+      "state"       =&gt; state,
+      "description" =&gt; description,
+      "target_url"  =&gt; "http://example.com/how-to-signoff",
+      "context"     =&gt; "validate/signoff"
+    }
+    HTTParty.post(status_url,
+      :body =&gt; status.to_json,
+      :headers =&gt; {
+        'Content-Type'  =&gt; 'application/json',
+        'User-Agent'    =&gt; 'tonychacon/signoff',
+        'Authorization' =&gt; "token #{ENV['TOKEN']}" }
+    )
+  end
+end</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Hopefully this is fairly simple to follow.
+In this web hook handler we look through each commit that was just pushed, we look for the string 'Signed-off-by' in the commit message and finally we POST via HTTP to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/repos/&lt;user&gt;/&lt;repo&gt;/statuses/&lt;commit_sha&gt;</code> API endpoint with the status.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In this case you can send a state ('success', 'failure', 'error'), a description of what happened, a target URL the user can go to for more information and a “context” in case there are multiple statuses for a single commit.
+For example, a testing service may provide a status and a validation service like this may also provide a status — the “context” field is how they’re differentiated.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If someone opens a new Pull Request on GitHub and this hook is set up, you may see something like <a href="#_commit_status" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Commit status via the API</a>.</p>
+<figure id="_commit_status" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/scripting-07-status.png" alt="Commit status via the API" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 135. Commit status via the API</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can now see a little green check mark next to the commit that has a “Signed-off-by” string in the message and a red cross through the one where the author forgot to sign off.
+You can also see that the Pull Request takes the status of the last commit on the branch and warns you if it is a failure.
+This is really useful if you’re using this API for test results so you don’t accidentally merge something where the last commit is failing tests.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Octokit" id="section-9">
+<h3 id="_octokit" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Octokit<a href="#_octokit" rel="bookmark" class="webbook" title="Link to Octokit" aria-label="Link to Octokit" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Though we’ve been doing nearly everything through <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">curl</code> and simple HTTP requests in these examples, several open-source libraries exist that make this API available in a more idiomatic way.
+At the time of this writing, the supported languages include Go, Objective-C, Ruby, and .NET.
+Check out <a href="https://github.com/octokit" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">https://github.com/octokit</a> for more information on these, as they handle much of the HTTP for you.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Hopefully these tools can help you customize and modify GitHub to work better for your specific workflows.
+For complete documentation on the entire API as well as guides for common tasks, check out <a href="https://docs.github.com/" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">https://docs.github.com/</a>.</p>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch06-github-5.html" rel="prev" title="Previous: Managing an organization" aria-label="Previous: Managing an organization">Previous</a>
+        <a id="webbook-next-document" href="ch06-github-7.html" title="Next: Summary" aria-label="Next: Summary" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Environment Variables – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch10-git-internals-9.html">
+    <meta name="webbook-page-number" content="84">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Environment Variables">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-16-8">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch10-git-internals-8.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch10-git-internals-10.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Environment Variables" id="section-1">
+<h2 id="_environment_variables" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Environment Variables<a href="#_environment_variables" rel="bookmark" class="webbook" title="Link to Environment Variables" aria-label="Link to Environment Variables" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git always runs inside a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">bash</code> shell, and uses a number of shell environment variables to determine how it behaves.
+Occasionally, it comes in handy to know what these are, and how they can be used to make Git behave the way you want it to.
+This isn’t an exhaustive list of all the environment variables Git pays attention to, but we’ll cover the most useful.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Global Behavior" id="section-2">
+<h3 id="_global_behavior" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Global Behavior<a href="#_global_behavior" rel="bookmark" class="webbook" title="Link to Global Behavior" aria-label="Link to Global Behavior" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Some of Git’s general behavior as a computer program depends on environment variables.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_EXEC_PATH</code></strong> determines where Git looks for its sub-programs (like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git-commit</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git-diff</code>, and others).
+You can check the current setting by running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git --exec-path</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HOME</code></strong> isn’t usually considered customizable (too many other things depend on it), but it’s where Git looks for the global configuration file.
+If you want a truly portable Git installation, complete with global configuration, you can override <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HOME</code> in the portable Git’s shell profile.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">PREFIX</code></strong> is similar, but for the system-wide configuration.
+Git looks for this file at <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">$PREFIX/etc/gitconfig</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_CONFIG_NOSYSTEM</code></strong>, if set, disables the use of the system-wide configuration file.
+This is useful if your system config is interfering with your commands, but you don’t have access to change or remove it.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_PAGER</code></strong> controls the program used to display multi-page output on the command line.
+If this is unset, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">PAGER</code> will be used as a fallback.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_EDITOR</code></strong> is the editor Git will launch when the user needs to edit some text (a commit message, for example).
+If unset, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">EDITOR</code> will be used.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Repository Locations" id="section-3">
+<h3 id="_repository_locations" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Repository Locations<a href="#_repository_locations" rel="bookmark" class="webbook" title="Link to Repository Locations" aria-label="Link to Repository Locations" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git uses several environment variables to determine how it interfaces with the current repository.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_DIR</code></strong> is the location of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git</code> folder.
+If this isn’t specified, Git walks up the directory tree until it gets to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">~</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/</code>, looking for a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git</code> directory at every step.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_CEILING_DIRECTORIES</code></strong> controls the behavior of searching for a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git</code> directory.
+If you access directories that are slow to load (such as those on a tape drive, or across a slow network connection), you may want to have Git stop trying earlier than it might otherwise, especially if Git is invoked when building your shell prompt.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_WORK_TREE</code></strong> is the location of the root of the working directory for a non-bare repository.
+If <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--git-dir</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_DIR</code> is specified but none of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--work-tree</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_WORK_TREE</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">core.worktree</code> is specified, the current working directory is regarded as the top level of your working tree.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_INDEX_FILE</code></strong> is the path to the index file (non-bare repositories only).</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_OBJECT_DIRECTORY</code></strong> can be used to specify the location of the directory that usually resides at <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git/objects</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_ALTERNATE_OBJECT_DIRECTORIES</code></strong> is a colon-separated list (formatted like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/dir/one:/dir/two:…</code>) which tells Git where to check for objects if they aren’t in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_OBJECT_DIRECTORY</code>.
+If you happen to have a lot of projects with large files that have the exact same contents, this can be used to avoid storing too many copies of them.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Pathspecs" id="section-4">
+<h3 id="_pathspecs" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Pathspecs<a href="#_pathspecs" rel="bookmark" class="webbook" title="Link to Pathspecs" aria-label="Link to Pathspecs" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A “pathspec” refers to how you specify paths to things in Git, including the use of wildcards.
+These are used in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> file, but also on the command-line (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add *.c</code>).</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_GLOB_PATHSPECS</code></strong> and <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_NOGLOB_PATHSPECS</code></strong> control the default behavior of wildcards in pathspecs.
+If <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_GLOB_PATHSPECS</code> is set to 1, wildcard characters act as wildcards (which is the default); if <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_NOGLOB_PATHSPECS</code> is set to 1, wildcard characters only match themselves, meaning something like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">*.c</code> would only match a file <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">named</em> “\*.c”, rather than any file whose name ends with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.c</code>.
+You can override this in individual cases by starting the pathspec with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">:(glob)</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">:(literal)</code>, as in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">:(glob)\*.c</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_LITERAL_PATHSPECS</code></strong> disables both of the above behaviors; no wildcard characters will work, and the override prefixes are disabled as well.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_ICASE_PATHSPECS</code></strong> sets all pathspecs to work in a case-insensitive manner.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Committing" id="section-5">
+<h3 id="_committing" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Committing<a href="#_committing" rel="bookmark" class="webbook" title="Link to Committing" aria-label="Link to Committing" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The final creation of a Git commit object is usually done by <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git-commit-tree</code>, which uses these environment variables as its primary source of information, falling back to configuration values only if these aren’t present.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_AUTHOR_NAME</code></strong> is the human-readable name in the “author” field.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_AUTHOR_EMAIL</code></strong> is the email for the “author” field.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_AUTHOR_DATE</code></strong> is the timestamp used for the “author” field.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_COMMITTER_NAME</code></strong> sets the human name for the “committer” field.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_COMMITTER_EMAIL</code></strong> is the email address for the “committer” field.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_COMMITTER_DATE</code></strong> is used for the timestamp in the “committer” field.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">EMAIL</code></strong> is the fallback email address in case the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">user.email</code> configuration value isn’t set.
+If <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">this</em> isn’t set, Git falls back to the system user and host names.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Networking" id="section-6">
+<h3 id="_networking" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Networking<a href="#_networking" rel="bookmark" class="webbook" title="Link to Networking" aria-label="Link to Networking" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git uses the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">curl</code> library to do network operations over HTTP, so <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_CURL_VERBOSE</code></strong> tells Git to emit all the messages generated by that library.
+This is similar to doing <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">curl -v</code> on the command line.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_SSL_NO_VERIFY</code></strong> tells Git not to verify SSL certificates.
+This can sometimes be necessary if you’re using a self-signed certificate to serve Git repositories over HTTPS, or you’re in the middle of setting up a Git server but haven’t installed a full certificate yet.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If the data rate of an HTTP operation is lower than <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_HTTP_LOW_SPEED_LIMIT</code></strong> bytes per second for longer than <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_HTTP_LOW_SPEED_TIME</code></strong> seconds, Git will abort that operation.
+These values override the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">http.lowSpeedLimit</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">http.lowSpeedTime</code> configuration values.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_HTTP_USER_AGENT</code></strong> sets the user-agent string used by Git when communicating over HTTP.
+The default is a value like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git/2.0.0</code>.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Diffing and Merging" id="section-7">
+<h3 id="_diffing_and_merging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Diffing and Merging<a href="#_diffing_and_merging" rel="bookmark" class="webbook" title="Link to Diffing and Merging" aria-label="Link to Diffing and Merging" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_DIFF_OPTS</code></strong> is a bit of a misnomer.
+The only valid values are <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-u&lt;n&gt;</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--unified=&lt;n&gt;</code>, which controls the number of context lines shown in a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> command.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_EXTERNAL_DIFF</code></strong> is used as an override for the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">diff.external</code> configuration value.
+If it’s set, Git will invoke this program when <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> is invoked.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_DIFF_PATH_COUNTER</code></strong> and <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_DIFF_PATH_TOTAL</code></strong> are useful from inside the program specified by <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_EXTERNAL_DIFF</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">diff.external</code>.
+The former represents which file in a series is being diffed (starting with 1), and the latter is the total number of files in the batch.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_MERGE_VERBOSITY</code></strong> controls the output for the recursive merge strategy.
+The allowed values are as follows:</p>
+<div class="itemized-list webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<ul class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="list-1">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">0 outputs nothing, except possibly a single error message.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">1 shows only conflicts.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">2 also shows file changes.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">3 shows when files are skipped because they haven’t changed.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">4 shows all paths as they are processed.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">5 and above show detailed debugging information.</span>
+</li>
+</ul>
+</div>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The default value is 2.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Debugging" id="section-8">
+<h3 id="_debugging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Debugging<a href="#_debugging" rel="bookmark" class="webbook" title="Link to Debugging" aria-label="Link to Debugging" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Want to <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">really</em> know what Git is up to?
+Git has a fairly complete set of traces embedded, and all you need to do is turn them on.
+The possible values of these variables are as follows:</p>
+<div class="itemized-list webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<ul class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="list-2">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">“true”, “1”, or “2” – the trace category is written to stderr.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">An absolute path starting with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/</code> – the trace output will be written to that file.</span>
+</li>
+</ul>
+</div>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_TRACE</code></strong> controls general traces, which don’t fit into any specific category.
+This includes the expansion of aliases, and delegation to other sub-programs.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ GIT_TRACE=true git lga
+20:12:49.877982 git.c:554               trace: exec: 'git-lga'
+20:12:49.878369 run-command.c:341       trace: run_command: 'git-lga'
+20:12:49.879529 git.c:282               trace: alias expansion: lga =&gt; 'log' '--graph' '--pretty=oneline' '--abbrev-commit' '--decorate' '--all'
+20:12:49.879885 git.c:349               trace: built-in: git 'log' '--graph' '--pretty=oneline' '--abbrev-commit' '--decorate' '--all'
+20:12:49.899217 run-command.c:341       trace: run_command: 'less'
+20:12:49.899675 run-command.c:192       trace: exec: 'less'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_TRACE_PACK_ACCESS</code></strong> controls tracing of packfile access.
+The first field is the packfile being accessed, the second is the offset within that file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ GIT_TRACE_PACK_ACCESS=true git status
+20:10:12.081397 sha1_file.c:2088        .git/objects/pack/pack-c3fa...291e.pack 12
+20:10:12.081886 sha1_file.c:2088        .git/objects/pack/pack-c3fa...291e.pack 34662
+20:10:12.082115 sha1_file.c:2088        .git/objects/pack/pack-c3fa...291e.pack 35175
+# […]
+20:10:12.087398 sha1_file.c:2088        .git/objects/pack/pack-e80e...e3d2.pack 56914983
+20:10:12.087419 sha1_file.c:2088        .git/objects/pack/pack-e80e...e3d2.pack 14303666
+On branch master
+Your branch is up-to-date with 'origin/master'.
+nothing to commit, working directory clean</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_TRACE_PACKET</code></strong> enables packet-level tracing for network operations.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ GIT_TRACE_PACKET=true git ls-remote origin
+20:15:14.867043 pkt-line.c:46           packet:          git&lt; # service=git-upload-pack
+20:15:14.867071 pkt-line.c:46           packet:          git&lt; 0000
+20:15:14.867079 pkt-line.c:46           packet:          git&lt; 97b8860c071898d9e162678ea1035a8ced2f8b1f HEAD\0multi_ack thin-pack side-band side-band-64k ofs-delta shallow no-progress include-tag multi_ack_detailed no-done symref=HEAD:refs/heads/master agent=git/2.0.4
+20:15:14.867088 pkt-line.c:46           packet:          git&lt; 0f20ae29889d61f2e93ae00fd34f1cdb53285702 refs/heads/ab/add-interactive-show-diff-func-name
+20:15:14.867094 pkt-line.c:46           packet:          git&lt; 36dc827bc9d17f80ed4f326de21247a5d1341fbc refs/heads/ah/doc-gitk-config
+# […]</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_TRACE_PERFORMANCE</code></strong> controls logging of performance data.
+The output shows how long each particular <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git</code> invocation takes.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ GIT_TRACE_PERFORMANCE=true git gc
+20:18:19.499676 trace.c:414             performance: 0.374835000 s: git command: 'git' 'pack-refs' '--all' '--prune'
+20:18:19.845585 trace.c:414             performance: 0.343020000 s: git command: 'git' 'reflog' 'expire' '--all'
+Counting objects: 170994, done.
+Delta compression using up to 8 threads.
+Compressing objects: 100% (43413/43413), done.
+Writing objects: 100% (170994/170994), done.
+Total 170994 (delta 126176), reused 170524 (delta 125706)
+20:18:23.567927 trace.c:414             performance: 3.715349000 s: git command: 'git' 'pack-objects' '--keep-true-parents' '--honor-pack-keep' '--non-empty' '--all' '--reflog' '--unpack-unreachable=2.weeks.ago' '--local' '--delta-base-offset' '.git/objects/pack/.tmp-49190-pack'
+20:18:23.584728 trace.c:414             performance: 0.000910000 s: git command: 'git' 'prune-packed'
+20:18:23.605218 trace.c:414             performance: 0.017972000 s: git command: 'git' 'update-server-info'
+20:18:23.606342 trace.c:414             performance: 3.756312000 s: git command: 'git' 'repack' '-d' '-l' '-A' '--unpack-unreachable=2.weeks.ago'
+Checking connectivity: 170994, done.
+20:18:25.225424 trace.c:414             performance: 1.616423000 s: git command: 'git' 'prune' '--expire' '2.weeks.ago'
+20:18:25.232403 trace.c:414             performance: 0.001051000 s: git command: 'git' 'rerere' 'gc'
+20:18:25.233159 trace.c:414             performance: 6.112217000 s: git command: 'git' 'gc'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_TRACE_SETUP</code></strong> shows information about what Git is discovering about the repository and environment it’s interacting with.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ GIT_TRACE_SETUP=true git status
+20:19:47.086765 trace.c:315             setup: git_dir: .git
+20:19:47.087184 trace.c:316             setup: worktree: /Users/ben/src/git
+20:19:47.087191 trace.c:317             setup: cwd: /Users/ben/src/git
+20:19:47.087194 trace.c:318             setup: prefix: (null)
+On branch master
+Your branch is up-to-date with 'origin/master'.
+nothing to commit, working directory clean</code></pre>
+</figure>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Miscellaneous" id="section-9">
+<h3 id="_miscellaneous" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Miscellaneous<a href="#_miscellaneous" rel="bookmark" class="webbook" title="Link to Miscellaneous" aria-label="Link to Miscellaneous" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_SSH</code></strong>, if specified, is a program that is invoked instead of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ssh</code> when Git tries to connect to an SSH host.
+It is invoked like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">$GIT_SSH [username@]host [-p &lt;port&gt;] &lt;command&gt;</code>.
+Note that this isn’t the easiest way to customize how <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ssh</code> is invoked; it won’t support extra command-line parameters.
+To support extra command-line parameters, you can use <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_SSH_COMMAND</code></strong>, write a wrapper script and set <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_SSH</code> to point to it or use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">~/.ssh/config</code> file.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_SSH_COMMAND</code></strong> sets the SSH command used when Git tries to connect to an SSH host.
+The command is interpreted by the shell, and extra command-line arguments can be used with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ssh</code>, such as <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_SSH_COMMAND="ssh -i ~/.ssh/my_key" git clone <a href="mailto:git@example.com" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git@example.com</a>:my/repo</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_ASKPASS</code></strong> is an override for the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">core.askpass</code> configuration value.
+This is the program invoked whenever Git needs to ask the user for credentials, which can expect a text prompt as a command-line argument, and should return the answer on <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">stdout</code> (see <a href="ch07-git-tools-15.html#_credential_caching" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Credential Storage</a> for more on this subsystem).</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_NAMESPACE</code></strong> controls access to namespaced refs, and is equivalent to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--namespace</code> flag.
+This is mostly useful on the server side, where you may want to store multiple forks of a single repository in one repository, only keeping the refs separate.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_FLUSH</code></strong> can be used to force Git to use non-buffered I/O when writing incrementally to stdout.
+A value of 1 causes Git to flush more often, a value of 0 causes all output to be buffered.
+The default value (if this variable is not set) is to choose an appropriate buffering scheme depending on the activity and the output mode.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GIT_REFLOG_ACTION</code></strong> lets you specify the descriptive text written to the reflog.
+Here’s an example:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ GIT_REFLOG_ACTION="my action" git commit --allow-empty -m 'My message'
+[master 9e3d55a] My message
+$ git reflog -1
+9e3d55a HEAD@{0}: my action: My message</code></pre>
+</figure>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch10-git-internals-8.html" rel="prev" title="Previous: Maintenance and Data Recovery" aria-label="Previous: Maintenance and Data Recovery">Previous</a>
+        <a id="webbook-next-document" href="ch10-git-internals-10.html" title="Next: Summary" aria-label="Next: Summary" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

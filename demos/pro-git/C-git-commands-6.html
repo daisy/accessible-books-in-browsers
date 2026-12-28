@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Sharing and Updating Projects – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-abc8715c78321432ea25.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="C-git-commands-6.html">
+    <meta name="webbook-page-number" content="93">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Sharing and Updating Projects">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-19-5">Contents</a>
+      <a href="about.html">About</a>
+      <a href="C-git-commands-5.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="C-git-commands-7.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Sharing and Updating Projects" id="section-1">
+<h2 id="_sharing_and_updating_projects" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Sharing and Updating Projects<a href="#_sharing_and_updating_projects" rel="bookmark" class="webbook" title="Link to Sharing and Updating Projects" aria-label="Link to Sharing and Updating Projects" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There are not very many commands in Git that access the network, nearly all of the commands operate on the local database.
+When you are ready to share your work or pull changes from elsewhere, there are a handful of commands that deal with remote repositories.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="git fetch" id="section-2">
+<h3 id="_git_fetch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">git fetch<a href="#_git_fetch" rel="bookmark" class="webbook" title="Link to git fetch" aria-label="Link to git fetch" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fetch</code> command communicates with a remote repository and fetches down all the information that is in that repository that is not in your current one and stores it in your local database.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We first look at this command in <a href="ch02-git-basics-chapter-6.html#_fetching_and_pulling" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Fetching and Pulling from Your Remotes</a> and we continue to see examples of its use in <a href="ch03-git-branching-6.html#_remote_branches" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Remote Branches</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We also use it in several of the examples in <a href="ch05-distributed-git-3.html#_contributing_project" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Contributing to a Project</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We use it to fetch a single specific reference that is outside of the default space in <a href="ch06-github-4.html#_pr_refs" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Pull Request Refs</a> and we see how to fetch from a bundle in <a href="ch07-git-tools-13.html#_bundling" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Bundling</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We set up highly custom refspecs in order to make <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fetch</code> do something a little different than the default in <a href="ch10-git-internals-6.html#_refspec" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Refspec</a>.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="git pull" id="section-3">
+<h3 id="_git_pull" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">git pull<a href="#_git_pull" rel="bookmark" class="webbook" title="Link to git pull" aria-label="Link to git pull" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git pull</code> command is basically a combination of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fetch</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git merge</code> commands, where Git will fetch from the remote you specify and then immediately try to merge it into the branch you’re on.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We introduce it quickly in <a href="ch02-git-basics-chapter-6.html#_fetching_and_pulling" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Fetching and Pulling from Your Remotes</a> and show how to see what it will merge if you run it in <a href="ch02-git-basics-chapter-6.html#_inspecting_remote" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Inspecting a Remote</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We also see how to use it to help with rebasing difficulties in <a href="ch03-git-branching-7.html#_rebase_rebase" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Rebase When You Rebase</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We show how to use it with a URL to pull in changes in a one-off fashion in <a href="ch05-distributed-git-4.html#_checking_out_remotes" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Checking Out Remote Branches</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Finally, we very quickly mention that you can use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--verify-signatures</code> option to it in order to verify that commits you are pulling have been GPG signed in <a href="ch07-git-tools-5.html#_signing_commits" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Signing Commits</a>.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="git push" id="section-4">
+<h3 id="_git_push" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">git push<a href="#_git_push" rel="bookmark" class="webbook" title="Link to git push" aria-label="Link to git push" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git push</code> command is used to communicate with another repository, calculate what your local database has that the remote one does not, and then pushes the difference into the other repository.
+It requires write access to the other repository and so normally is authenticated somehow.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We first look at the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git push</code> command in <a href="ch02-git-basics-chapter-6.html#_pushing_remotes" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Pushing to Your Remotes</a>.
+Here we cover the basics of pushing a branch to a remote repository.
+In <a href="ch03-git-branching-6.html#_pushing_branches" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Pushing</a> we go a little deeper into pushing specific branches and in <a href="ch03-git-branching-6.html#_tracking_branches" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Tracking Branches</a> we see how to set up tracking branches to automatically push to.
+In <a href="ch03-git-branching-6.html#_delete_branches" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Deleting Remote Branches</a> we use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--delete</code> flag to delete a branch on the server with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git push</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Throughout <a href="ch05-distributed-git-3.html#_contributing_project" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Contributing to a Project</a> we see several examples of using <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git push</code> to share work on branches through multiple remotes.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We see how to use it to share tags that you have made with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--tags</code> option in <a href="ch02-git-basics-chapter-7.html#_sharing_tags" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Sharing Tags</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In <a href="ch07-git-tools-12.html#_publishing_submodules" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Publishing Submodule Changes</a> we use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--recurse-submodules</code> option to check that all of our submodules work has been published before pushing the superproject, which can be really helpful when using submodules.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In <a href="ch08-customizing-git-4.html#_other_client_hooks" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Other Client Hooks</a> we talk briefly about the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">pre-push</code> hook, which is a script we can setup to run before a push completes to verify that it should be allowed to push.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Finally, in <a href="ch10-git-internals-6.html#_pushing_refspecs" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Pushing Refspecs</a> we look at pushing with a full refspec instead of the general shortcuts that are normally used.
+This can help you be very specific about what work you wish to share.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="git remote" id="section-5">
+<h3 id="_git_remote" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">git remote<a href="#_git_remote" rel="bookmark" class="webbook" title="Link to git remote" aria-label="Link to git remote" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git remote</code> command is a management tool for your record of remote repositories.
+It allows you to save long URLs as short handles, such as “origin” so you don’t have to type them out all the time.
+You can have several of these and the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git remote</code> command is used to add, change and delete them.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This command is covered in detail in <a href="ch02-git-basics-chapter-6.html#_remote_repos" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Working with Remotes</a>, including listing, adding, removing and renaming them.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It is used in nearly every subsequent chapter in the book too, but always in the standard <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git remote add &lt;name&gt; &lt;url&gt;</code> format.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="git archive" id="section-6">
+<h3 id="_git_archive" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">git archive<a href="#_git_archive" rel="bookmark" class="webbook" title="Link to git archive" aria-label="Link to git archive" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git archive</code> command is used to create an archive file of a specific snapshot of the project.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git archive</code> to create a tarball of a project for sharing in <a href="ch05-distributed-git-4.html#_preparing_release" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Preparing a Release</a>.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="git submodule" id="section-7">
+<h3 id="_git_submodule" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">git submodule<a href="#_git_submodule" rel="bookmark" class="webbook" title="Link to git submodule" aria-label="Link to git submodule" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git submodule</code> command is used to manage external repositories within a normal repositories.
+This could be for libraries or other types of shared resources.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">submodule</code> command has several sub-commands (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">add</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">update</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">sync</code>, etc) for managing these resources.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This command is only mentioned and entirely covered in <a href="ch07-git-tools-12.html#_git_submodules" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Submodules</a>.</p>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="C-git-commands-5.html" rel="prev" title="Previous: Branching and Merging" aria-label="Previous: Branching and Merging">Previous</a>
+        <a id="webbook-next-document" href="C-git-commands-7.html" title="Next: Inspection and Comparison" aria-label="Next: Inspection and Comparison" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Git Attributes – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch08-customizing-git-3.html">
+    <meta name="webbook-page-number" content="68">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Git Attributes">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-14-2">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch08-customizing-git-2.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch08-customizing-git-4.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Git Attributes" id="section-1">
+<h2 id="_git_attributes" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Git Attributes<a href="#_git_attributes" rel="bookmark" class="webbook" title="Link to Git Attributes" aria-label="Link to Git Attributes" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Some of these settings can also be specified for a path, so that Git applies those settings only for a subdirectory or subset of files.
+These path-specific settings are called Git attributes and are set either in a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitattributes</code> file in one of your directories (normally the root of your project) or in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git/info/attributes</code> file if you don’t want the attributes file committed with your project.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Using attributes, you can do things like specify separate merge strategies for individual files or directories in your project, tell Git how to diff non-text files, or have Git filter content before you check it into or out of Git.
+In this section, you’ll learn about some of the attributes you can set on your paths in your Git project and see a few examples of using this feature in practice.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Binary Files" id="section-2">
+<h3 id="_binary_files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Binary Files<a href="#_binary_files" rel="bookmark" class="webbook" title="Link to Binary Files" aria-label="Link to Binary Files" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+One cool trick for which you can use Git attributes is telling Git which files are binary (in cases it otherwise may not be able to figure out) and giving Git special instructions about how to handle those files.
+For instance, some text files may be machine generated and not diffable, whereas some binary files can be diffed.
+You’ll see how to tell Git which is which.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Identifying Binary Files" id="section-3">
+<h4 id="_identifying_binary_files" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Identifying Binary Files<a href="#_identifying_binary_files" rel="bookmark" class="webbook" title="Link to Identifying Binary Files" aria-label="Link to Identifying Binary Files" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Some files look like text files but for all intents and purposes are to be treated as binary data.
+For instance, Xcode projects on macOS contain a file that ends in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.pbxproj</code>, which is basically a JSON (plain-text JavaScript data format) dataset written out to disk by the IDE, which records your build settings and so on.
+Although it’s technically a text file (because it’s all UTF-8), you don’t want to treat it as such because it’s really a lightweight database – you can’t merge the contents if two people change it, and diffs generally aren’t helpful.
+The file is meant to be consumed by a machine.
+In essence, you want to treat it like a binary file.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To tell Git to treat all <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">pbxproj</code> files as binary data, add the following line to your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitattributes</code> file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">*.pbxproj binary</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now, Git won’t try to convert or fix CRLF issues; nor will it try to compute or print a diff for changes in this file when you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git show</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> on your project.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Diffing Binary Files" id="section-4">
+<h4 id="_diffing_binary_files" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Diffing Binary Files<a href="#_diffing_binary_files" rel="bookmark" class="webbook" title="Link to Diffing Binary Files" aria-label="Link to Diffing Binary Files" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can also use the Git attributes functionality to effectively diff binary files.
+You do this by telling Git how to convert your binary data to a text format that can be compared via the normal diff.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">First, you’ll use this technique to solve one of the most annoying problems known to humanity: version-controlling Microsoft Word documents.
+If you want to version-control Word documents, you can stick them in a Git repository and commit every once in a while; but what good does that do?
+If you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> normally, you only see something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git diff
+diff --git a/chapter1.docx b/chapter1.docx
+index 88839c4..4afcb7c 100644
+Binary files a/chapter1.docx and b/chapter1.docx differ</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can’t directly compare two versions unless you check them out and scan them manually, right?
+It turns out you can do this fairly well using Git attributes.
+Put the following line in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitattributes</code> file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">*.docx diff=word</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This tells Git that any file that matches this pattern (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.docx</code>) should use the “word” filter when you try to view a diff that contains changes.
+What is the “word” filter?
+You have to set it up.
+Here you’ll configure Git to use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">docx2txt</code> program to convert Word documents into readable text files, which it will then diff properly.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">First, you’ll need to install <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">docx2txt</code>; you can download it from <a href="https://sourceforge.net/projects/docx2txt" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">https://sourceforge.net/projects/docx2txt</a>.
+Follow the instructions in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">INSTALL</code> file to put it somewhere your shell can find it.
+Next, you’ll write a wrapper script to convert output to the format Git expects.
+Create a file that’s somewhere in your path called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">docx2txt</code>, and add these contents:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">#!/bin/bash
+docx2txt.pl "$1" -</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Don’t forget to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">chmod a+x</code> that file.
+Finally, you can configure Git to use this script:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config diff.word.textconv docx2txt</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now Git knows that if it tries to do a diff between two snapshots, and any of the files end in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.docx</code>, it should run those files through the “word” filter, which is defined as the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">docx2txt</code> program.
+This effectively makes nice text-based versions of your Word files before attempting to diff them.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Here’s an example: Chapter 1 of this book was converted to Word format and committed in a Git repository.
+Then a new paragraph was added.
+Here’s what <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> shows:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git diff
+diff --git a/chapter1.docx b/chapter1.docx
+index 0b013ca..ba25db5 100644
+--- a/chapter1.docx
++++ b/chapter1.docx
+@@ -2,6 +2,7 @@
+ This chapter will be about getting started with Git. We will begin at the beginning by explaining some background on version control tools, then move on to how to get Git running on your system and finally how to get it setup to start working with. At the end of this chapter you should understand why Git is around, why you should use it and you should be all setup to do so.
+ 1.1. About Version Control
+ What is "version control", and why should you care? Version control is a system that records changes to a file or set of files over time so that you can recall specific versions later. For the examples in this book you will use software source code as the files being version controlled, though in reality you can do this with nearly any type of file on a computer.
++Testing: 1, 2, 3.
+ If you are a graphic or web designer and want to keep every version of an image or layout (which you would most certainly want to), a Version Control System (VCS) is a very wise thing to use. It allows you to revert files back to a previous state, revert the entire project back to a previous state, compare changes over time, see who last modified something that might be causing a problem, who introduced an issue and when, and more. Using a VCS also generally means that if you screw things up or lose files, you can easily recover. In addition, you get all this for very little overhead.
+ 1.1.1. Local Version Control Systems
+ Many people's version-control method of choice is to copy files into another directory (perhaps a time-stamped directory, if they're clever). This approach is very common because it is so simple, but it is also incredibly error prone. It is easy to forget which directory you're in and accidentally write to the wrong file or copy over files you don't mean to.</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git successfully and succinctly tells us that we added the string “Testing: 1, 2, 3.”, which is correct.
+It’s not perfect – formatting changes wouldn’t show up here – but it certainly works.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Another interesting problem you can solve this way involves diffing image files.
+One way to do this is to run image files through a filter that extracts their EXIF information – metadata that is recorded with most image formats.
+If you download and install the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">exiftool</code> program, you can use it to convert your images into text about the metadata, so at least the diff will show you a textual representation of any changes that happened.
+Put the following line in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitattributes</code> file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">*.png diff=exif</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Configure Git to use this tool:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config diff.exif.textconv exiftool</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you replace an image in your project and run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code>, you see something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-diff webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="diff">diff --git a/image.png b/image.png
+index 88839c4..4afcb7c 100644
+--- a/image.png
++++ b/image.png
+@@ -1,12 +1,12 @@
+ ExifTool Version Number         : 7.74
+-File Size                       : 70 kB
+-File Modification Date/Time     : 2009:04:21 07:02:45-07:00
++File Size                       : 94 kB
++File Modification Date/Time     : 2009:04:21 07:02:43-07:00
+ File Type                       : PNG
+ MIME Type                       : image/png
+-Image Width                     : 1058
+-Image Height                    : 889
++Image Width                     : 1056
++Image Height                    : 827
+ Bit Depth                       : 8
+ Color Type                      : RGB with Alpha</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can easily see that the file size and image dimensions have both changed.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Keyword Expansion" id="section-5">
+<h3 id="_keyword_expansion" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Keyword Expansion<a href="#_keyword_expansion" rel="bookmark" class="webbook" title="Link to Keyword Expansion" aria-label="Link to Keyword Expansion" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+SVN- or CVS-style keyword expansion is often requested by developers used to those systems.
+The main problem with this in Git is that you can’t modify a file with information about the commit after you’ve committed, because Git checksums the file first.
+However, you can inject text into a file when it’s checked out and remove it again before it’s added to a commit.
+Git attributes offers you two ways to do this.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">First, you can inject the SHA-1 checksum of a blob into an <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">$Id$</code> field in the file automatically.
+If you set this attribute on a file or set of files, then the next time you check out that branch, Git will replace that field with the SHA-1 of the blob.
+It’s important to notice that it isn’t the SHA-1 of the commit, but of the blob itself.
+Put the following line in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitattributes</code> file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">*.txt ident</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Add an <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">$Id$</code> reference to a test file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-11">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ echo '$Id$' &gt; test.txt</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The next time you check out this file, Git injects the SHA-1 of the blob:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-12">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ rm test.txt
+$ git checkout -- test.txt
+$ cat test.txt
+$Id: 42812b7653c7b88933f8a9d6cad0ca16714b9bb3 $</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">However, that result is of limited use.
+If you’ve used keyword substitution in CVS or Subversion, you can include a datestamp – the SHA-1 isn’t all that helpful, because it’s fairly random and you can’t tell if one SHA-1 is older or newer than another just by looking at them.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It turns out that you can write your own filters for doing substitutions in files on commit/checkout.
+These are called “clean” and “smudge” filters.
+In the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitattributes</code> file, you can set a filter for particular paths and then set up scripts that will process files just before they’re checked out (“smudge”, see <a href="#filters_a" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The “smudge” filter is run on checkout</a>) and just before they’re staged (“clean”, see <a href="#filters_b" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The “clean” filter is run when files are staged</a>).
+These filters can be set to do all sorts of fun things.</p>
+<figure id="filters_a" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/smudge.png" alt="The “smudge” filter is run on checkout" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 169. The “smudge” filter is run on checkout</figcaption>
+</figure>
+<figure id="filters_b" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/clean.png" alt="The “clean” filter is run when files are staged" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 170. The “clean” filter is run when files are staged</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The original commit message for this feature gives a simple example of running all your C source code through the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">indent</code> program before committing.
+You can set it up by setting the filter attribute in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitattributes</code> file to filter <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">\*.c</code> files with the “indent” filter:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-13">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">*.c filter=indent</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Then, tell Git what the “indent” filter does on smudge and clean:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-14">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global filter.indent.clean indent
+$ git config --global filter.indent.smudge cat</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In this case, when you commit files that match <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">*.c</code>, Git will run them through the indent program before it stages them and then run them through the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">cat</code> program before it checks them back out onto disk.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">cat</code> program does essentially nothing: it spits out the same data that it comes in.
+This combination effectively filters all C source code files through <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">indent</code> before committing.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Another interesting example gets <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">$Date$</code> keyword expansion, RCS style.
+To do this properly, you need a small script that takes a filename, figures out the last commit date for this project, and inserts the date into the file.
+Here is a small Ruby script that does that:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-15">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">#! /usr/bin/env ruby
+data = STDIN.read
+last_date = `git log --pretty=format:"%ad" -1`
+puts data.gsub('$Date$', '$Date: ' + last_date.to_s + '$')</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">All the script does is get the latest commit date from the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> command, stick that into any <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">$Date$</code> strings it sees in stdin, and print the results – it should be simple to do in whatever language you’re most comfortable in.
+You can name this file <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">expand_date</code> and put it in your path.
+Now, you need to set up a filter in Git (call it <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">dater</code>) and tell it to use your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">expand_date</code> filter to smudge the files on checkout.
+You’ll use a Perl expression to clean that up on commit:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-16">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config filter.dater.smudge expand_date
+$ git config filter.dater.clean 'perl -pe "s/\\\$Date[^\\\$]*\\\$/\\\$Date\\\$/"'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This Perl snippet strips out anything it sees in a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">$Date$</code> string, to get back to where you started.
+Now that your filter is ready, you can test it by setting up a Git attribute for that file that engages the new filter and creating a file with your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">$Date$</code> keyword:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-17">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">date*.txt filter=dater</code></pre>
+</figure>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-18">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ echo '# $Date$' &gt; date_test.txt</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you commit those changes and check out the file again, you see the keyword properly substituted:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-19">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git add date_test.txt .gitattributes
+$ git commit -m "Test date expansion in Git"
+$ rm date_test.txt
+$ git checkout date_test.txt
+$ cat date_test.txt
+# $Date: Tue Apr 21 07:26:52 2009 -0700$</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can see how powerful this technique can be for customized applications.
+You have to be careful, though, because the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitattributes</code> file is committed and passed around with the project, but the driver (in this case, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">dater</code>) isn’t, so it won’t work everywhere.
+When you design these filters, they should be able to fail gracefully and have the project still work properly.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Exporting Your Repository" id="section-6">
+<h3 id="_exporting_your_repository" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Exporting Your Repository<a href="#_exporting_your_repository" rel="bookmark" class="webbook" title="Link to Exporting Your Repository" aria-label="Link to Exporting Your Repository" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Git attribute data also allows you to do some interesting things when exporting an archive of your project.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>export-ignore</code>" id="section-7">
+<h4 id="_export_ignore" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">export-ignore</code><a href="#_export_ignore" rel="bookmark" class="webbook" title="Link to export-ignore" aria-label="Link to export-ignore" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can tell Git not to export certain files or directories when generating an archive.
+If there is a subdirectory or file that you don’t want to include in your archive file but that you do want checked into your project, you can determine those files via the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">export-ignore</code> attribute.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For example, say you have some test files in a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">test/</code> subdirectory, and it doesn’t make sense to include them in the tarball export of your project.
+You can add the following line to your Git attributes file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-20">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">test/ export-ignore</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now, when you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git archive</code> to create a tarball of your project, that directory won’t be included in the archive.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>export-subst</code>" id="section-8">
+<h4 id="_export_subst" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">export-subst</code><a href="#_export_subst" rel="bookmark" class="webbook" title="Link to export-subst" aria-label="Link to export-subst" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When exporting files for deployment you can apply <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code>’s formatting and keyword-expansion processing to selected portions of files marked with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">export-subst</code> attribute.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For instance, if you want to include a file named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">LAST_COMMIT</code> in your project, and have metadata about the last commit automatically injected into it when <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git archive</code> runs, you can for example set up your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitattributes</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">LAST_COMMIT</code> files like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-21">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">LAST_COMMIT export-subst</code></pre>
+</figure>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-22">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ echo 'Last commit date: $Format:%cd by %aN$' &gt; LAST_COMMIT
+$ git add LAST_COMMIT .gitattributes
+$ git commit -am 'adding LAST_COMMIT file for archives'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git archive</code>, the contents of the archived file will look like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-23">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git archive HEAD | tar xCf ../deployment-testing -
+$ cat ../deployment-testing/LAST_COMMIT
+Last commit date: Tue Apr 21 08:38:48 2009 -0700 by Scott Chacon</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The substitutions can include for example the commit message and any <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git notes</code>, and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> can do simple word wrapping:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-24">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ echo '$Format:Last commit: %h by %aN at %cd%n%+w(76,6,9)%B$' &gt; LAST_COMMIT
+$ git commit -am 'export-subst uses git log'\''s custom formatter
+
+git archive uses git log'\''s `pretty=format:` processor
+directly, and strips the surrounding `$Format:` and `$`
+markup from the output.
+'
+$ git archive @ | tar xfO - LAST_COMMIT
+Last commit: 312ccc8 by Jim Hill at Fri May 8 09:14:04 2015 -0700
+       export-subst uses git log's custom formatter
+
+         git archive uses git log's `pretty=format:` processor directly, and
+         strips the surrounding `$Format:` and `$` markup from the output.</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The resulting archive is suitable for deployment work, but like any exported archive it isn’t suitable for further development work.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Merge Strategies" id="section-9">
+<h3 id="_merge_strategies" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Merge Strategies<a href="#_merge_strategies" rel="bookmark" class="webbook" title="Link to Merge Strategies" aria-label="Link to Merge Strategies" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+You can also use Git attributes to tell Git to use different merge strategies for specific files in your project.
+One very useful option is to tell Git to not try to merge specific files when they have conflicts, but rather to use your side of the merge over someone else’s.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is helpful if a branch in your project has diverged or is specialized, but you want to be able to merge changes back in from it, and you want to ignore certain files.
+Say you have a database settings file called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">database.xml</code> that is different in two branches, and you want to merge in your other branch without messing up the database file.
+You can set up an attribute like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-25">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">database.xml merge=ours</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">And then define a dummy <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ours</code> merge strategy with:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-26">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global merge.ours.driver true</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you merge in the other branch, instead of having merge conflicts with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">database.xml</code> file, you see something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-27">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git merge topic
+Auto-merging database.xml
+Merge made by recursive.</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In this case, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">database.xml</code> stays at whatever version you originally had.</p>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch08-customizing-git-2.html" rel="prev" title="Previous: Git Configuration" aria-label="Previous: Git Configuration">Previous</a>
+        <a id="webbook-next-document" href="ch08-customizing-git-4.html" title="Next: Git Hooks" aria-label="Next: Git Hooks" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

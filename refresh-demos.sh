@@ -7,7 +7,7 @@ cd "$(dirname "$0")/convert"
 npm run build
 full=$(( $# == 0 ))
 if [ "$#" -eq 0 ]; then
-    set -- moby-dick action-for-heroes AmarBanglaEPUB BangladeshBishwoporichoyEPUB CurrentSituationEPUB EnglishForTodayEPUB math-optimization-ml notes-test kusamakura real-mother-goose valentin-hauy
+    set -- moby-dick action-for-heroes AmarBanglaEPUB BangladeshBishwoporichoyEPUB CurrentSituationEPUB EnglishForTodayEPUB math-optimization-ml pro-git notes-test kusamakura real-mother-goose valentin-hauy
 fi
 logs=$(mktemp -d)
 for book do

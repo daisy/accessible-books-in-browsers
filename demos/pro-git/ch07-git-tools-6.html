@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Searching – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-facd0ce0fc75f6fbc99f.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch07-git-tools-6.html">
+    <meta name="webbook-page-number" content="55">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Searching">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-13-5">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch07-git-tools-5.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch07-git-tools-7.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Searching" id="section-1">
+<h2 id="_searching" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Searching<a href="#_searching" rel="bookmark" class="webbook" title="Link to Searching" aria-label="Link to Searching" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">With just about any size codebase, you’ll often need to find where a function is called or defined, or display the history of a method.
+Git provides a couple of useful tools for looking through the code and commits stored in its database quickly and easily.
+We’ll go through a few of them.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Git Grep" id="section-2">
+<h3 id="_git_grep" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Git Grep<a href="#_git_grep" rel="bookmark" class="webbook" title="Link to Git Grep" aria-label="Link to Git Grep" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git ships with a command called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">grep</code> that allows you to easily search through any committed tree, the working directory, or even the index for a string or regular expression.
+For the examples that follow, we’ll search through the source code for Git itself.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">By default, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git grep</code> will look through the files in your working directory.
+As a first variation, you can use either of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-n</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--line-number</code> options to print out the line numbers where Git has found matches:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git grep -n gmtime_r
+compat/gmtime.c:3:#undef gmtime_r
+compat/gmtime.c:8:      return git_gmtime_r(timep, &amp;result);
+compat/gmtime.c:11:struct tm *git_gmtime_r(const time_t *timep, struct tm *result)
+compat/gmtime.c:16:     ret = gmtime_r(timep, result);
+compat/mingw.c:826:struct tm *gmtime_r(const time_t *timep, struct tm *result)
+compat/mingw.h:206:struct tm *gmtime_r(const time_t *timep, struct tm *result);
+date.c:482:             if (gmtime_r(&amp;now, &amp;now_tm))
+date.c:545:             if (gmtime_r(&amp;time, tm)) {
+date.c:758:             /* gmtime_r() in match_digit() may have clobbered it */
+git-compat-util.h:1138:struct tm *git_gmtime_r(const time_t *, struct tm *);
+git-compat-util.h:1140:#define gmtime_r git_gmtime_r</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In addition to the basic search shown above, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git grep</code> supports a plethora of other interesting options.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For instance, instead of printing all of the matches, you can ask <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git grep</code> to summarize the output by showing you only which files contained the search string and how many matches there were in each file with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-c</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--count</code> option:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git grep --count gmtime_r
+compat/gmtime.c:4
+compat/mingw.c:1
+compat/mingw.h:1
+date.c:3
+git-compat-util.h:2</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you’re interested in the <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">context</em> of a search string, you can display the enclosing method or function for each matching string with either of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-p</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--show-function</code> options:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git grep -p gmtime_r *.c
+date.c=static int match_multi_number(timestamp_t num, char c, const char *date,
+date.c:         if (gmtime_r(&amp;now, &amp;now_tm))
+date.c=static int match_digit(const char *date, struct tm *tm, int *offset, int *tm_gmt)
+date.c:         if (gmtime_r(&amp;time, tm)) {
+date.c=int parse_date_basic(const char *date, timestamp_t *timestamp, int *offset)
+date.c:         /* gmtime_r() in match_digit() may have clobbered it */</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">As you can see, the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">gmtime_r</code> routine is called from both the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">match_multi_number</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">match_digit</code> functions in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">date.c</code> file (the third match displayed represents just the string appearing in a comment).</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can also search for complex combinations of strings with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--and</code> flag, which ensures that multiple matches must occur in the same line of text.
+For instance, let’s look for any lines that define a constant whose name contains <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">either</em> of the substrings “LINK” or “BUF_MAX”, specifically in an older version of the Git codebase represented by the tag <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">v1.8.0</code> (we’ll throw in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--break</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--heading</code> options which help split up the output into a more readable format):</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git grep --break --heading \
+    -n -e '#define' --and \( -e LINK -e BUF_MAX \) v1.8.0
+v1.8.0:builtin/index-pack.c
+62:#define FLAG_LINK (1u&lt;&lt;20)
+
+v1.8.0:cache.h
+73:#define S_IFGITLINK  0160000
+74:#define S_ISGITLINK(m)       (((m) &amp; S_IFMT) == S_IFGITLINK)
+
+v1.8.0:environment.c
+54:#define OBJECT_CREATION_MODE OBJECT_CREATION_USES_HARDLINKS
+
+v1.8.0:strbuf.c
+326:#define STRBUF_MAXLINK (2*PATH_MAX)
+
+v1.8.0:symlinks.c
+53:#define FL_SYMLINK  (1 &lt;&lt; 2)
+
+v1.8.0:zlib.c
+30:/* #define ZLIB_BUF_MAX ((uInt)-1) */
+31:#define ZLIB_BUF_MAX ((uInt) 1024 * 1024 * 1024) /* 1GB */</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git grep</code> command has a few advantages over normal searching commands like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">grep</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ack</code>.
+The first is that it’s really fast, the second is that you can search through any tree in Git, not just the working directory.
+As we saw in the above example, we looked for terms in an older version of the Git source code, not the version that was currently checked out.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Git Log Searching" id="section-3">
+<h3 id="_git_log_searching" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Git Log Searching<a href="#_git_log_searching" rel="bookmark" class="webbook" title="Link to Git Log Searching" aria-label="Link to Git Log Searching" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Perhaps you’re looking not for <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">where</em> a term exists, but <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">when</em> it existed or was introduced.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> command has a number of powerful tools for finding specific commits by the content of their messages or even the content of the diff they introduce.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If, for example, we want to find out when the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ZLIB_BUF_MAX</code> constant was originally introduced, we can use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-S</code> option (colloquially referred to as the Git “pickaxe” option) to tell Git to show us only those commits that changed the number of occurrences of that string.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log -S ZLIB_BUF_MAX --oneline
+e01503b zlib: allow feeding more than 4GB in one go
+ef49a7a zlib: zlib can only process 4GB at a time</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If we look at the diff of those commits, we can see that in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ef49a7a</code> the constant was introduced and in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">e01503b</code> it was modified.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you need to be more specific, you can provide a regular expression to search for with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-G</code> option.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Line Log Search" id="section-4">
+<h4 id="_line_log_search" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Line Log Search<a href="#_line_log_search" rel="bookmark" class="webbook" title="Link to Line Log Search" aria-label="Link to Line Log Search" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Another fairly advanced log search that is insanely useful is the line history search.
+Simply run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-L</code> option, and it will show you the history of a function or line of code in your codebase.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For example, if we wanted to see every change made to the function <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git_deflate_bound</code> in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">zlib.c</code> file, we could run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log -L :git_deflate_bound:zlib.c</code>.
+This will try to figure out what the bounds of that function are and then look through the history and show us every change that was made to the function as a series of patches back to when the function was first created.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log -L :git_deflate_bound:zlib.c
+commit ef49a7a0126d64359c974b4b3b71d7ad42ee3bca
+Author: Junio C Hamano &lt;gitster@pobox.com&gt;
+Date:   Fri Jun 10 11:52:15 2011 -0700
+
+    zlib: zlib can only process 4GB at a time
+
+diff --git a/zlib.c b/zlib.c
+--- a/zlib.c
++++ b/zlib.c
+@@ -85,5 +130,5 @@
+-unsigned long git_deflate_bound(z_streamp strm, unsigned long size)
++unsigned long git_deflate_bound(git_zstream *strm, unsigned long size)
+ {
+-       return deflateBound(strm, size);
++       return deflateBound(&amp;strm-&gt;z, size);
+ }
+
+
+commit 225a6f1068f71723a910e8565db4e252b3ca21fa
+Author: Junio C Hamano &lt;gitster@pobox.com&gt;
+Date:   Fri Jun 10 11:18:17 2011 -0700
+
+    zlib: wrap deflateBound() too
+
+diff --git a/zlib.c b/zlib.c
+--- a/zlib.c
++++ b/zlib.c
+@@ -81,0 +85,5 @@
++unsigned long git_deflate_bound(z_streamp strm, unsigned long size)
++{
++       return deflateBound(strm, size);
++}
++</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If Git can’t figure out how to match a function or method in your programming language, you can also provide it with a regular expression (or <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">regex</em>).
+For example, this would have done the same thing as the example above: <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log -L '/unsigned long git_deflate_bound/',/^}/:zlib.c</code>.
+You could also give it a range of lines or a single line number and you’ll get the same sort of output.</p>
+</section>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch07-git-tools-5.html" rel="prev" title="Previous: Signing Your Work" aria-label="Previous: Signing Your Work">Previous</a>
+        <a id="webbook-next-document" href="ch07-git-tools-7.html" title="Next: Rewriting History" aria-label="Next: Rewriting History" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

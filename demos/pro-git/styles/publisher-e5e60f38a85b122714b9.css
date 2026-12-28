@@ -1,0 +1,12 @@
+@layer publisher { @layer source, inline, source-important, inline-important;
+@layer source {:where(:root[data-webbook-appearance="published"]) :where(#webbook-main:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,webbook-publisher-specificity) {
+  text-align: center;
+}
+
+:where(:root[data-webbook-appearance="published"]) :where(#webbook-main > svg:where(#webbook-main, #webbook-main *):not(:where([data-webbook-reader], .webbook, .webbook *))):is(*,webbook-publisher-specificity):is(*,webbook-publisher-specificity) {
+  display: block;
+}}
+@layer source-important {}
+@layer inline {}
+@layer inline-important {}
+}

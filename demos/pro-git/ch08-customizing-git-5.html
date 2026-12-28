@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>An Example Git-Enforced Policy – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch08-customizing-git-5.html">
+    <meta name="webbook-page-number" content="70">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: An Example Git-Enforced Policy">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-14-4">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch08-customizing-git-4.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch08-customizing-git-6.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="An Example Git-Enforced Policy" id="section-1">
+<h2 id="_an_example_git_enforced_policy" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">An Example Git-Enforced Policy<a href="#_an_example_git_enforced_policy" rel="bookmark" class="webbook" title="Link to An Example Git-Enforced Policy" aria-label="Link to An Example Git-Enforced Policy" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+In this section, you’ll use what you’ve learned to establish a Git workflow that checks for a custom commit message format, and allows only certain users to modify certain subdirectories in a project.
+You’ll build client scripts that help the developer know if their push will be rejected and server scripts that actually enforce the policies.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The scripts we’ll show are written in Ruby; partly because of our intellectual inertia, but also because Ruby is easy to read, even if you can’t necessarily write it.
+However, any language will work – all the sample hook scripts distributed with Git are in either Perl or Bash, so you can also see plenty of examples of hooks in those languages by looking at the samples.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Server-Side Hook" id="section-2">
+<h3 id="_server_side_hook" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Server-Side Hook<a href="#_server_side_hook" rel="bookmark" class="webbook" title="Link to Server-Side Hook" aria-label="Link to Server-Side Hook" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">All the server-side work will go into the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">update</code> file in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">hooks</code> directory.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">update</code> hook runs once per branch being pushed and takes three arguments:</p>
+<div class="itemized-list webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<ul class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="list-1">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The name of the reference being pushed to</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The old revision where that branch was</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The new revision being pushed</span>
+</li>
+</ul>
+</div>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You also have access to the user doing the pushing if the push is being run over SSH.
+If you’ve allowed everyone to connect with a single user (like “git”) via public-key authentication, you may have to give that user a shell wrapper that determines which user is connecting based on the public key, and set an environment variable accordingly.
+Here we’ll assume the connecting user is in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">$USER</code> environment variable, so your update script begins by gathering all the information you need:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">#!/usr/bin/env ruby
+
+$refname = ARGV[0]
+$oldrev  = ARGV[1]
+$newrev  = ARGV[2]
+$user    = ENV['USER']
+
+puts "Enforcing Policies..."
+puts "(#{$refname}) (#{$oldrev[0,6]}) (#{$newrev[0,6]})"</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Yes, those are global variables.
+Don’t judge – it’s easier to demonstrate this way.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Enforcing a Specific Commit-Message Format" id="section-3">
+<h4 id="_enforcing_commit_message_format" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Enforcing a Specific Commit-Message Format<a href="#_enforcing_commit_message_format" rel="bookmark" class="webbook" title="Link to Enforcing a Specific Commit-Message Format" aria-label="Link to Enforcing a Specific Commit-Message Format" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Your first challenge is to enforce that each commit message adheres to a particular format.
+Just to have a target, assume that each message has to include a string that looks like “ref: 1234” because you want each commit to link to a work item in your ticketing system.
+You must look at each commit being pushed up, see if that string is in the commit message, and, if the string is absent from any of the commits, exit non-zero so the push is rejected.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can get a list of the SHA-1 values of all the commits that are being pushed by taking the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">$newrev</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">$oldrev</code> values and passing them to a Git plumbing command called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git rev-list</code>.
+This is basically the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> command, but by default it prints out only the SHA-1 values and no other information.
+So, to get a list of all the commit SHA-1s introduced between one commit SHA-1 and another, you can run something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git rev-list 538c33..d14fc7
+d14fc7c847ab946ec39590d87783c69b031bdfb7
+9f585da4401b0a3999e84113824d15245c13f0be
+234071a1be950e2a8d078e6141f5cd20c1e61ad3
+dfa04c9ef3d5197182f13fb5b9b1fb7717d2222a
+17716ec0f1ff5c77eff40b7fe912f9f6cfd0e475</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can take that output, loop through each of those commit SHA-1s, grab the message for it, and test that message against a regular expression that looks for a pattern.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You have to figure out how to get the commit message from each of these commits to test.
+To get the raw commit data, you can use another plumbing command called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git cat-file</code>.
+We’ll go over all these plumbing commands in detail in <a href="ch10-git-internals.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Internals</a>; but for now, here’s what that command gives you:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git cat-file commit ca82a6
+tree cfda3bf379e4f8dba8717dee55aab78aef7f4daf
+parent 085bb3bcb608e1e8451d4b2432f8ecbe6306e7e7
+author Scott Chacon &lt;schacon@gmail.com&gt; 1205815931 -0700
+committer Scott Chacon &lt;schacon@gmail.com&gt; 1240030591 -0700
+
+Change the version number</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A simple way to get the commit message from a commit when you have the SHA-1 value is to go to the first blank line and take everything after that.
+You can do so with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">sed</code> command on Unix systems:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git cat-file commit ca82a6 | sed '1,/^$/d'
+Change the version number</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can use that incantation to grab the commit message from each commit that is trying to be pushed and exit if you see anything that doesn’t match.
+To exit the script and reject the push, exit non-zero.
+The whole method looks like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">$regex = /\[ref: (\d+)\]/
+
+# enforced custom commit message format
+def check_message_format
+  missed_revs = `git rev-list #{$oldrev}..#{$newrev}`.split("\n")
+  missed_revs.each do |rev|
+    message = `git cat-file commit #{rev} | sed '1,/^$/d'`
+    if !$regex.match(message)
+      puts "[POLICY] Your message is not formatted correctly"
+      exit 1
+    end
+  end
+end
+check_message_format</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Putting that in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">update</code> script will reject updates that contain commits that have messages that don’t adhere to your rule.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Enforcing a User-Based ACL System" id="section-4">
+<h4 id="_enforcing_a_user_based_acl_system" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Enforcing a User-Based ACL System<a href="#_enforcing_a_user_based_acl_system" rel="bookmark" class="webbook" title="Link to Enforcing a User-Based ACL System" aria-label="Link to Enforcing a User-Based ACL System" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Suppose you want to add a mechanism that uses an access control list (ACL) that specifies which users are allowed to push changes to which parts of your projects.
+Some people have full access, and others can only push changes to certain subdirectories or specific files.
+To enforce this, you’ll write those rules to a file named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">acl</code> that lives in your bare Git repository on the server.
+You’ll have the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">update</code> hook look at those rules, see what files are being introduced for all the commits being pushed, and determine whether the user doing the push has access to update all those files.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The first thing you’ll do is write your ACL.
+Here you’ll use a format very much like the CVS ACL mechanism: it uses a series of lines, where the first field is <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">avail</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">unavail</code>, the next field is a comma-delimited list of the users to which the rule applies, and the last field is the path to which the rule applies (blank meaning open access).
+All of these fields are delimited by a pipe (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">|</code>) character.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In this case, you have a couple of administrators, some documentation writers with access to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">doc</code> directory, and one developer who only has access to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">lib</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">tests</code> directories, and your ACL file looks like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">avail|nickh,pjhyett,defunkt,tpw
+avail|usinclair,cdickens,ebronte|doc
+avail|schacon|lib
+avail|schacon|tests</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You begin by reading this data into a structure that you can use.
+In this case, to keep the example simple, you’ll only enforce the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">avail</code> directives.
+Here is a method that gives you an associative array where the key is the user name and the value is an array of paths to which the user has write access:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">def get_acl_access_data(acl_file)
+  # read in ACL data
+  acl_file = File.read(acl_file).split("\n").reject { |line| line == '' }
+  access = {}
+  acl_file.each do |line|
+    avail, users, path = line.split('|')
+    next unless avail == 'avail'
+    users.split(',').each do |user|
+      access[user] ||= []
+      access[user] &lt;&lt; path
+    end
+  end
+  access
+end</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">On the ACL file you looked at earlier, this <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">get_acl_access_data</code> method returns a data structure that looks like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">{"defunkt"=&gt;[nil],
+ "tpw"=&gt;[nil],
+ "nickh"=&gt;[nil],
+ "pjhyett"=&gt;[nil],
+ "schacon"=&gt;["lib", "tests"],
+ "cdickens"=&gt;["doc"],
+ "usinclair"=&gt;["doc"],
+ "ebronte"=&gt;["doc"]}</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now that you have the permissions sorted out, you need to determine what paths the commits being pushed have modified, so you can make sure the user who’s pushing has access to all of them.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can pretty easily see what files have been modified in a single commit with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--name-only</code> option to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> command (mentioned briefly in <a href="ch02-git-basics-chapter.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Basics</a>):</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log -1 --name-only --pretty=format:'' 9f585d
+
+README
+lib/test.rb</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you use the ACL structure returned from the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">get_acl_access_data</code> method and check it against the listed files in each of the commits, you can determine whether the user has access to push all of their commits:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby"># only allows certain users to modify certain subdirectories in a project
+def check_directory_perms
+  access = get_acl_access_data('acl')
+
+  # see if anyone is trying to push something they can't
+  new_commits = `git rev-list #{$oldrev}..#{$newrev}`.split("\n")
+  new_commits.each do |rev|
+    files_modified = `git log -1 --name-only --pretty=format:'' #{rev}`.split("\n")
+    files_modified.each do |path|
+      next if path.size == 0
+      has_file_access = false
+      access[$user].each do |access_path|
+        if !access_path  # user has access to everything
+           || (path.start_with? access_path) # access to this path
+          has_file_access = true
+        end
+      end
+      if !has_file_access
+        puts "[POLICY] You do not have access to push to #{path}"
+        exit 1
+      end
+    end
+  end
+end
+
+check_directory_perms</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You get a list of new commits being pushed to your server with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git rev-list</code>.
+Then, for each of those commits, you find which files are modified and make sure the user who’s pushing has access to all the paths being modified.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now your users can’t push any commits with badly formed messages or with modified files outside of their designated paths.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Testing It Out" id="section-5">
+<h4 id="_testing_it_out" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Testing It Out<a href="#_testing_it_out" rel="bookmark" class="webbook" title="Link to Testing It Out" aria-label="Link to Testing It Out" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">chmod u+x .git/hooks/update</code>, which is the file into which you should have put all this code, and then try to push a commit with a non-compliant message, you get something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-11">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git push -f origin master
+Counting objects: 5, done.
+Compressing objects: 100% (3/3), done.
+Writing objects: 100% (3/3), 323 bytes, done.
+Total 3 (delta 1), reused 0 (delta 0)
+Unpacking objects: 100% (3/3), done.
+Enforcing Policies...
+(refs/heads/master) (8338c5) (c5b616)
+[POLICY] Your message is not formatted correctly
+error: hooks/update exited with error code 1
+error: hook declined to update refs/heads/master
+To git@gitserver:project.git
+ ! [remote rejected] master -&gt; master (hook declined)
+error: failed to push some refs to 'git@gitserver:project.git'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There are a couple of interesting things here.
+First, you see this where the hook starts running.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-12">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">Enforcing Policies...
+(refs/heads/master) (fb8c72) (c56860)</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Remember that you printed that out at the very beginning of your update script.
+Anything your script echoes to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">stdout</code> will be transferred to the client.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The next thing you’ll notice is the error message.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-13">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">[POLICY] Your message is not formatted correctly
+error: hooks/update exited with error code 1
+error: hook declined to update refs/heads/master</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The first line was printed out by you, the other two were Git telling you that the update script exited non-zero and that is what is declining your push.
+Lastly, you have this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-14">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">To git@gitserver:project.git
+ ! [remote rejected] master -&gt; master (hook declined)
+error: failed to push some refs to 'git@gitserver:project.git'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You’ll see a remote rejected message for each reference that your hook declined, and it tells you that it was declined specifically because of a hook failure.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Furthermore, if someone tries to edit a file they don’t have access to and push a commit containing it, they will see something similar.
+For instance, if a documentation author tries to push a commit modifying something in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">lib</code> directory, they see:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-15">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">[POLICY] You do not have access to push to lib/test.rb</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">From now on, as long as that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">update</code> script is there and executable, your repository will never have a commit message without your pattern in it, and your users will be sandboxed.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Client-Side Hooks" id="section-6">
+<h3 id="_client_side_hooks_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Client-Side Hooks<a href="#_client_side_hooks_2" rel="bookmark" class="webbook" title="Link to Client-Side Hooks" aria-label="Link to Client-Side Hooks" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The downside to this approach is the whining that will inevitably result when your users' commit pushes are rejected.
+Having their carefully crafted work rejected at the last minute can be extremely frustrating and confusing; and furthermore, they will have to edit their history to correct it, which isn’t always for the faint of heart.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The answer to this dilemma is to provide some client-side hooks that users can run to notify them when they’re doing something that the server is likely to reject.
+That way, they can correct any problems before committing and before those issues become more difficult to fix.
+Because hooks aren’t transferred with a clone of a project, you must distribute these scripts some other way and then have your users copy them to their <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git/hooks</code> directory and make them executable.
+You can distribute these hooks within the project or in a separate project, but Git won’t set them up automatically.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To begin, you should check your commit message just before each commit is recorded, so you know the server won’t reject your changes due to badly formatted commit messages.
+To do this, you can add the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">commit-msg</code> hook.
+If you have it read the message from the file passed as the first argument and compare that to the pattern, you can force Git to abort the commit if there is no match:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-16">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">#!/usr/bin/env ruby
+message_file = ARGV[0]
+message = File.read(message_file)
+
+$regex = /\[ref: (\d+)\]/
+
+if !$regex.match(message)
+  puts "[POLICY] Your message is not formatted correctly"
+  exit 1
+end</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If that script is in place (in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git/hooks/commit-msg</code>) and executable, and you commit with a message that isn’t properly formatted, you see this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-17">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git commit -am 'Test'
+[POLICY] Your message is not formatted correctly</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">No commit was completed in that instance.
+However, if your message contains the proper pattern, Git allows you to commit:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-18">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git commit -am 'Test [ref: 132]'
+[master e05c914] Test [ref: 132]
+ 1 file changed, 1 insertions(+), 0 deletions(-)</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Next, you want to make sure you aren’t modifying files that are outside your ACL scope.
+If your project’s <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git</code> directory contains a copy of the ACL file you used previously, then the following <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">pre-commit</code> script will enforce those constraints for you:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-19">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">#!/usr/bin/env ruby
+
+$user    = ENV['USER']
+
+# [ insert acl_access_data method from above ]
+
+# only allows certain users to modify certain subdirectories in a project
+def check_directory_perms
+  access = get_acl_access_data('.git/acl')
+
+  files_modified = `git diff-index --cached --name-only HEAD`.split("\n")
+  files_modified.each do |path|
+    next if path.size == 0
+    has_file_access = false
+    access[$user].each do |access_path|
+    if !access_path || (path.index(access_path) == 0)
+      has_file_access = true
+    end
+    if !has_file_access
+      puts "[POLICY] You do not have access to push to #{path}"
+      exit 1
+    end
+  end
+end
+
+check_directory_perms</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is roughly the same script as the server-side part, but with two important differences.
+First, the ACL file is in a different place, because this script runs from your working directory, not from your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git</code> directory.
+You have to change the path to the ACL file from this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-20">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">access = get_acl_access_data('acl')</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">to this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-21">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">access = get_acl_access_data('.git/acl')</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The other important difference is the way you get a listing of the files that have been changed.
+Because the server-side method looks at the log of commits, and, at this point, the commit hasn’t been recorded yet, you must get your file listing from the staging area instead.
+Instead of:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-22">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">files_modified = `git log -1 --name-only --pretty=format:'' #{ref}`</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">you have to use:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-23">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">files_modified = `git diff-index --cached --name-only HEAD`</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">But those are the only two differences – otherwise, the script works the same way.
+One caveat is that it expects you to be running locally as the same user you push as to the remote machine.
+If that is different, you must set the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">$user</code> variable manually.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">One other thing we can do here is make sure the user doesn’t push non-fast-forwarded references.
+To get a reference that isn’t a fast-forward, you either have to rebase past a commit you’ve already pushed up or try pushing a different local branch up to the same remote branch.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Presumably, the server is already configured with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">receive.denyDeletes</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">receive.denyNonFastForwards</code> to enforce this policy, so the only accidental thing you can try to catch is rebasing commits that have already been pushed.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Here is an example pre-rebase script that checks for that.
+It gets a list of all the commits you’re about to rewrite and checks whether they exist in any of your remote references.
+If it sees one that is reachable from one of your remote references, it aborts the rebase.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-24">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">#!/usr/bin/env ruby
+
+base_branch = ARGV[0]
+if ARGV[1]
+  topic_branch = ARGV[1]
+else
+  topic_branch = "HEAD"
+end
+
+target_shas = `git rev-list #{base_branch}..#{topic_branch}`.split("\n")
+remote_refs = `git branch -r`.split("\n").map { |r| r.strip }
+
+target_shas.each do |sha|
+  remote_refs.each do |remote_ref|
+    shas_pushed = `git rev-list ^#{sha}^@ refs/remotes/#{remote_ref}`
+    if shas_pushed.split("\n").include?(sha)
+      puts "[POLICY] Commit #{sha} has already been pushed to #{remote_ref}"
+      exit 1
+    end
+  end
+end</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This script uses a syntax that wasn’t covered in <a href="ch07-git-tools-2.html#_revision_selection" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Revision Selection</a>.
+You get a list of commits that have already been pushed up by running this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-25">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ruby webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ruby">`git rev-list ^#{sha}^@ refs/remotes/#{remote_ref}`</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">SHA^@</code> syntax resolves to all the parents of that commit.
+You’re looking for any commit that is reachable from the last commit on the remote and that isn’t reachable from any parent of any of the SHA-1s you’re trying to push up – meaning it’s a fast-forward.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The main drawback to this approach is that it can be very slow and is often unnecessary – if you don’t try to force the push with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-f</code>, the server will warn you and not accept the push.
+However, it’s an interesting exercise and can in theory help you avoid a rebase that you might later have to go back and fix.</p>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch08-customizing-git-4.html" rel="prev" title="Previous: Git Hooks" aria-label="Previous: Git Hooks">Previous</a>
+        <a id="webbook-next-document" href="ch08-customizing-git-6.html" title="Next: Summary" aria-label="Next: Summary" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

@@ -1,0 +1,513 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xmlns:mml="http://www.w3.org/1998/Math/MathML" xml:lang="en" lang="en">
+<head>
+<title>Appendix B: Embedding Git in your Applications</title>
+<link rel="stylesheet" type="text/css" href="styles/epub3.css"/>
+<link rel="stylesheet" type="text/css" href="styles/epub3-css3-only.css" media="(min-device-width: 0px)"/>
+<script type="text/javascript"><![CDATA[
+document.addEventListener('DOMContentLoaded', function(event, reader) {
+  if (!(reader = navigator.epubReadingSystem)) {
+    if (navigator.userAgent.indexOf(' calibre/') >= 0) reader = { name: 'calibre-desktop' };
+    else if (window.parent == window || !(reader = window.parent.navigator.epubReadingSystem)) return;
+  }
+  document.body.setAttribute('class', reader.name.toLowerCase().replace(/ /g, '-'));
+});
+]]></script>
+</head>
+<body>
+<section class="chapter" title="Appendix B: Embedding Git in your Applications" id="B-embedding-git-in-your-applications">
+<header class="chapter-header">
+<h1 class="chapter-title"><small class="subtitle">Appendix B: Embedding Git in your Applications</small></h1>
+</header>
+        <p>If your application is for developers, chances are good that it could benefit from integration with source control.
+Even non-developer applications, such as document editors, could potentially benefit from version-control features, and Git&#8217;s model works very well for many different scenarios.</p>
+<p>If you need to integrate Git with your application, you have essentially two options: spawn a shell and call the <code class="literal">git</code> command-line program, or embed a Git library into your application.
+Here we&#8217;ll cover command-line integration and several of the most popular embeddable Git libraries.</p>
+<section class="sect2" title="Command-line Git">
+<h2 id="_command_line_git">Command-line Git</h2>
+          <p>One option is to spawn a shell process and use the Git command-line tool to do the work.
+This has the benefit of being canonical, and all of Git&#8217;s features are supported.
+This also happens to be fairly easy, as most runtime environments have a relatively simple facility for invoking a process with command-line arguments.
+However, this approach does have some downsides.</p>
+<p>One is that all the output is in plain text.
+This means that you&#8217;ll have to parse Git&#8217;s occasionally-changing output format to read progress and result information, which can be inefficient and error-prone.</p>
+<p>Another is the lack of error recovery.
+If a repository is corrupted somehow, or the user has a malformed configuration value, Git will simply refuse to perform many operations.</p>
+<p>Yet another is process management.
+Git requires you to maintain a shell environment on a separate process, which can add unwanted complexity.
+Trying to coordinate many of these processes (especially when potentially accessing the same repository from several processes) can be quite a challenge.</p>
+</section>
+<section class="sect2" title="Libgit2">
+<h2 id="_libgit2">Libgit2</h2>
+          <p>
+Another option at your disposal is to use Libgit2.
+Libgit2 is a dependency-free implementation of Git, with a focus on having a nice API for use within other programs.
+You can find it at <a href="https://libgit2.org" class="link">https://libgit2.org</a>.</p>
+<p>First, let&#8217;s take a look at what the C API looks like.
+Here&#8217;s a whirlwind tour:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-c" data-lang="c">// Open a repository
+git_repository *repo;
+int error = git_repository_open(&amp;repo, "/path/to/repository");
+
+// Dereference HEAD to a commit
+git_object *head_commit;
+error = git_revparse_single(&amp;head_commit, repo, "HEAD^{commit}");
+git_commit *commit = (git_commit*)head_commit;
+
+// Print some of the commit's properties
+printf("%s", git_commit_message(commit));
+const git_signature *author = git_commit_author(commit);
+printf("%s &lt;%s&gt;\n", author-&gt;name, author-&gt;email);
+const git_oid *tree_id = git_commit_tree_id(commit);
+
+// Cleanup
+git_commit_free(commit);
+git_repository_free(repo);</code></pre>
+</figure>
+<p>The first couple of lines open a Git repository.
+The <code class="literal">git_repository</code> type represents a handle to a repository with a cache in memory.
+This is the simplest method, for when you know the exact path to a repository&#8217;s working directory or <code class="literal">.git</code> folder.
+There&#8217;s also the <code class="literal">git_repository_open_ext</code> which includes options for searching, <code class="literal">git_clone</code> and friends for making a local clone of a remote repository, and <code class="literal">git_repository_init</code> for creating an entirely new repository.</p>
+<p>The second chunk of code uses rev-parse syntax (see <a id="xref--ch07-git-tools--_branch_references" href="ch07-git-tools.xhtml#_branch_references" class="xref">Branch References</a> for more on this) to get the commit that HEAD eventually points to.
+The type returned is a <code class="literal">git_object</code> pointer, which represents something that exists in the Git object database for a repository.
+<code class="literal">git_object</code> is actually a “parent” type for several different kinds of objects; the memory layout for each of the “child” types is the same as for <code class="literal">git_object</code>, so you can safely cast to the right one.
+In this case, <code class="literal">git_object_type(commit)</code> would return <code class="literal">GIT_OBJ_COMMIT</code>, so it&#8217;s safe to cast to a <code class="literal">git_commit</code> pointer.</p>
+<p>The next chunk shows how to access the commit&#8217;s properties.
+The last line here uses a <code class="literal">git_oid</code> type; this is Libgit2&#8217;s representation for a SHA-1 hash.</p>
+<p>From this sample, a couple of patterns have started to emerge:</p>
+<div class="itemized-list">
+<ul>
+<li>
+<span class="principal">If you declare a pointer and pass a reference to it into a Libgit2 call, that call will probably return an integer error code.
+A <code class="literal">0</code> value indicates success; anything less is an error.</span>
+</li>
+<li>
+<span class="principal">If Libgit2 populates a pointer for you, you&#8217;re responsible for freeing it.</span>
+</li>
+<li>
+<span class="principal">If Libgit2 returns a <code class="literal">const</code> pointer from a call, you don&#8217;t have to free it, but it will become invalid when the object it belongs to is freed.</span>
+</li>
+<li>
+<span class="principal">Writing C is a bit painful.</span>
+</li>
+</ul>
+</div>
+<p>
+That last one means it isn&#8217;t very probable that you&#8217;ll be writing C when using Libgit2.
+Fortunately, there are a number of language-specific bindings available that make it fairly easy to work with Git repositories from your specific language and environment.
+Let&#8217;s take a look at the above example written using the Ruby bindings for Libgit2, which are named Rugged, and can be found at <a href="https://github.com/libgit2/rugged" class="link">https://github.com/libgit2/rugged</a>.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">repo = Rugged::Repository.new('path/to/repository')
+commit = repo.head.target
+puts commit.message
+puts "#{commit.author[:name]} &lt;#{commit.author[:email]}&gt;"
+tree = commit.tree</code></pre>
+</figure>
+<p>As you can see, the code is much less cluttered.
+Firstly, Rugged uses exceptions; it can raise things like <code class="literal">ConfigError</code> or <code class="literal">ObjectError</code> to signal error conditions.
+Secondly, there&#8217;s no explicit freeing of resources, since Ruby is garbage-collected.
+Let&#8217;s take a look at a slightly more complicated example: crafting a commit from scratch</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">blob_id = repo.write("Blob contents", :blob) <i class="conum" data-value="1">①</i>
+
+index = repo.index
+index.read_tree(repo.head.target.tree)
+index.add(:path =&gt; 'newfile.txt', :oid =&gt; blob_id) <i class="conum" data-value="2">②</i>
+
+sig = {
+    :email =&gt; "bob@example.com",
+    :name =&gt; "Bob User",
+    :time =&gt; Time.now,
+}
+
+commit_id = Rugged::Commit.create(repo,
+    :tree =&gt; index.write_tree(repo), <i class="conum" data-value="3">③</i>
+    :author =&gt; sig,
+    :committer =&gt; sig, <i class="conum" data-value="4">④</i>
+    :message =&gt; "Add newfile.txt", <i class="conum" data-value="5">⑤</i>
+    :parents =&gt; repo.empty? ? [] : [ repo.head.target ].compact, <i class="conum" data-value="6">⑥</i>
+    :update_ref =&gt; 'HEAD', <i class="conum" data-value="7">⑦</i>
+)
+commit = repo.lookup(commit_id) <i class="conum" data-value="8">⑧</i></code></pre>
+</figure>
+<div class="callout-list">
+<ol>
+<li><i class="conum" data-value="1">①</i> Create a new blob, which contains the contents of a new file.</li>
+<li><i class="conum" data-value="2">②</i> Populate the index with the head commit&#8217;s tree, and add the new file at the path <code class="literal">newfile.txt</code>.</li>
+<li><i class="conum" data-value="3">③</i> This creates a new tree in the ODB, and uses it for the new commit.</li>
+<li><i class="conum" data-value="4">④</i> We use the same signature for both the author and committer fields.</li>
+<li><i class="conum" data-value="5">⑤</i> The commit message.</li>
+<li><i class="conum" data-value="6">⑥</i> When creating a commit, you have to specify the new commit&#8217;s parents.
+This uses the tip of HEAD for the single parent.</li>
+<li><i class="conum" data-value="7">⑦</i> Rugged (and Libgit2) can optionally update a reference when making a commit.</li>
+<li><i class="conum" data-value="8">⑧</i> The return value is the SHA-1 hash of a new commit object, which you can then use to get a <code class="literal">Commit</code> object.</li>
+</ol>
+</div>
+<p>The Ruby code is nice and clean, but since Libgit2 is doing the heavy lifting, this code will run pretty fast, too.
+If you&#8217;re not a rubyist, we touch on some other bindings in <a id="xref-_libgit2_bindings" href="#_libgit2_bindings" class="xref">Other Bindings</a>.</p>
+<section class="sect3" title="Advanced Functionality">
+<h3 id="_advanced_functionality">Advanced Functionality</h3>
+          <p>Libgit2 has a couple of capabilities that are outside the scope of core Git.
+One example is pluggability: Libgit2 allows you to provide custom “backends” for several types of operation, so you can store things in a different way than stock Git does.
+Libgit2 allows custom backends for configuration, ref storage, and the object database, among other things.</p>
+<p>Let&#8217;s take a look at how this works.
+The code below is borrowed from the set of backend examples provided by the Libgit2 team (which can be found at <a href="https://github.com/libgit2/libgit2-backends" class="link">https://github.com/libgit2/libgit2-backends</a>).
+Here&#8217;s how a custom backend for the object database is set up:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-c" data-lang="c">git_odb *odb;
+int error = git_odb_new(&amp;odb); <i class="conum" data-value="1">①</i>
+
+git_odb_backend *my_backend;
+error = git_odb_backend_mine(&amp;my_backend, /*…*/); <i class="conum" data-value="2">②</i>
+
+error = git_odb_add_backend(odb, my_backend, 1); <i class="conum" data-value="3">③</i>
+
+git_repository *repo;
+error = git_repository_open(&amp;repo, "some-path");
+error = git_repository_set_odb(repo, odb); <i class="conum" data-value="4">④</i></code></pre>
+</figure>
+<p><em>Note that errors are captured, but not handled. We hope your code is better than ours.</em></p>
+<div class="callout-list">
+<ol>
+<li><i class="conum" data-value="1">①</i> Initialize an empty object database (ODB) “frontend,” which will act as a container for the “backends” which are the ones doing the real work.</li>
+<li><i class="conum" data-value="2">②</i> Initialize a custom ODB backend.</li>
+<li><i class="conum" data-value="3">③</i> Add the backend to the frontend.</li>
+<li><i class="conum" data-value="4">④</i> Open a repository, and set it to use our ODB to look up objects.</li>
+</ol>
+</div>
+<p>But what is this <code class="literal">git_odb_backend_mine</code> thing?
+Well, that&#8217;s the constructor for your own ODB implementation, and you can do whatever you want in there, so long as you fill in the <code class="literal">git_odb_backend</code> structure properly.
+Here&#8217;s what it <em>could</em> look like:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-c" data-lang="c">typedef struct {
+    git_odb_backend parent;
+
+    // Some other stuff
+    void *custom_context;
+} my_backend_struct;
+
+int git_odb_backend_mine(git_odb_backend **backend_out, /*…*/)
+{
+    my_backend_struct *backend;
+
+    backend = calloc(1, sizeof (my_backend_struct));
+
+    backend-&gt;custom_context = …;
+
+    backend-&gt;parent.read = &amp;my_backend__read;
+    backend-&gt;parent.read_prefix = &amp;my_backend__read_prefix;
+    backend-&gt;parent.read_header = &amp;my_backend__read_header;
+    // …
+
+    *backend_out = (git_odb_backend *) backend;
+
+    return GIT_SUCCESS;
+}</code></pre>
+</figure>
+<p>The subtlest constraint here is that <code class="literal">my_backend_struct</code>&#8217;s first member must be a <code class="literal">git_odb_backend</code> structure; this ensures that the memory layout is what the Libgit2 code expects it to be.
+The rest of it is arbitrary; this structure can be as large or small as you need it to be.</p>
+<p>The initialization function allocates some memory for the structure, sets up the custom context, and then fills in the members of the <code class="literal">parent</code> structure that it supports.
+Take a look at the <code class="literal">include/git2/sys/odb_backend.h</code> file in the Libgit2 source for a complete set of call signatures; your particular use case will help determine which of these you&#8217;ll want to support.</p>
+</section>
+<section class="sect3" title="Other Bindings">
+<h3 id="_libgit2_bindings">Other Bindings</h3>
+          <p>Libgit2 has bindings for many languages.
+Here we show a small example using a few of the more complete bindings packages as of this writing; libraries exist for many other languages, including C++, Go, Node.js, Erlang, and the JVM, all in various stages of maturity.
+The official collection of bindings can be found by browsing the repositories at <a href="https://github.com/libgit2" class="link">https://github.com/libgit2</a>.
+The code we&#8217;ll write will return the commit message from the commit eventually pointed to by HEAD (sort of like <code class="literal">git log -1</code>).</p>
+<section class="sect4" title="LibGit2Sharp">
+<h4 id="_libgit2sharp">LibGit2Sharp</h4>
+          <p>
+If you&#8217;re writing a .NET or Mono application, LibGit2Sharp (<a href="https://github.com/libgit2/libgit2sharp" class="link">https://github.com/libgit2/libgit2sharp</a>) is what you&#8217;re looking for.
+The bindings are written in C#, and great care has been taken to wrap the raw Libgit2 calls with native-feeling CLR APIs.
+Here&#8217;s what our example program looks like:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-csharp" data-lang="csharp">new Repository(@"C:\path\to\repo").Head.Tip.Message;</code></pre>
+</figure>
+<p>For desktop Windows applications, there&#8217;s even a NuGet package that will help you get started quickly.</p>
+</section>
+<section class="sect4" title="objective-git">
+<h4 id="_objective_git">objective-git</h4>
+          <p>
+If your application is running on an Apple platform, you&#8217;re likely using Objective-C as your implementation language.
+Objective-Git (<a href="https://github.com/libgit2/objective-git" class="link">https://github.com/libgit2/objective-git</a>) is the name of the Libgit2 bindings for that environment.
+The example program looks like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-objc" data-lang="objc">GTRepository *repo =
+    [[GTRepository alloc] initWithURL:[NSURL fileURLWithPath: @"/path/to/repo"] error:NULL];
+NSString *msg = [[[repo headReferenceWithError:NULL] resolvedTarget] message];</code></pre>
+</figure>
+<p>Objective-git is fully interoperable with Swift, so don&#8217;t fear if you&#8217;ve left Objective-C behind.</p>
+</section>
+<section class="sect4" title="pygit2">
+<h4 id="_pygit2">pygit2</h4>
+          <p>
+The bindings for Libgit2 in Python are called Pygit2, and can be found at <a href="https://www.pygit2.org" class="link">https://www.pygit2.org</a>.
+Our example program:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-python" data-lang="python">pygit2.Repository("/path/to/repo") # open repository
+    .head                          # get the current branch
+    .peel(pygit2.Commit)           # walk down to the commit
+    .message                       # read the message</code></pre>
+</figure>
+</section>
+</section>
+<section class="sect3" title="Further Reading">
+<h3 id="_further_reading">Further Reading</h3>
+          <p>Of course, a full treatment of Libgit2&#8217;s capabilities is outside the scope of this book.
+If you want more information on Libgit2 itself, there&#8217;s API documentation at <a href="https://libgit2.github.com/libgit2" class="link">https://libgit2.github.com/libgit2</a>, and a set of guides at <a href="https://libgit2.github.com/docs" class="link">https://libgit2.github.com/docs</a>.
+For the other bindings, check the bundled README and tests; there are often small tutorials and pointers to further reading there.</p>
+</section>
+</section>
+<section class="sect2" title="JGit">
+<h2 id="_jgit">JGit</h2>
+          <p>
+If you want to use Git from within a Java program, there is a fully featured Git library called JGit.
+JGit is a relatively full-featured implementation of Git written natively in Java, and is widely used in the Java community.
+The JGit project is under the Eclipse umbrella, and its home can be found at <a href="https://projects.eclipse.org/projects/technology.jgit" class="link">https://projects.eclipse.org/projects/technology.jgit</a>.</p>
+<section class="sect3" title="Getting Set Up">
+<h3 id="_getting_set_up">Getting Set Up</h3>
+          <p>There are a number of ways to connect your project with JGit and start writing code against it.
+Probably the easiest is to use Maven – the integration is accomplished by adding the following snippet to the <code class="literal">&lt;dependencies&gt;</code> tag in your <code class="literal">pom.xml</code> file:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-xml" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.eclipse.jgit&lt;/groupId&gt;
+    &lt;artifactId&gt;org.eclipse.jgit&lt;/artifactId&gt;
+    &lt;version&gt;3.5.0.201409260305-r&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+</figure>
+<p>The <code class="literal">version</code> will most likely have advanced by the time you read this; check <a href="https://mvnrepository.com/artifact/org.eclipse.jgit/org.eclipse.jgit" class="link">https://mvnrepository.com/artifact/org.eclipse.jgit/org.eclipse.jgit</a> for updated repository information.
+Once this step is done, Maven will automatically acquire and use the JGit libraries that you&#8217;ll need.</p>
+<p>If you would rather manage the binary dependencies yourself, pre-built JGit binaries are available from <a href="https://projects.eclipse.org/projects/technology.jgit/downloads" class="link">https://projects.eclipse.org/projects/technology.jgit/downloads</a>.
+You can build them into your project by running a command like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">javac -cp .:org.eclipse.jgit-3.5.0.201409260305-r.jar App.java
+java -cp .:org.eclipse.jgit-3.5.0.201409260305-r.jar App</code></pre>
+</figure>
+</section>
+<section class="sect3" title="Plumbing">
+<h3 id="_plumbing">Plumbing</h3>
+          <p>JGit has two basic levels of API: plumbing and porcelain.
+The terminology for these comes from Git itself, and JGit is divided into roughly the same kinds of areas: porcelain APIs are a friendly front-end for common user-level actions (the sorts of things a normal user would use the Git command-line tool for), while the plumbing APIs are for interacting with low-level repository objects directly.</p>
+<p>The starting point for most JGit sessions is the <code class="literal">Repository</code> class, and the first thing you&#8217;ll want to do is create an instance of it.
+For a filesystem-based repository (yes, JGit allows for other storage models), this is accomplished using <code class="literal">FileRepositoryBuilder</code>:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-java" data-lang="java">// Create a new repository
+Repository newlyCreatedRepo = FileRepositoryBuilder.create(
+    new File("/tmp/new_repo/.git"));
+newlyCreatedRepo.create();
+
+// Open an existing repository
+Repository existingRepo = new FileRepositoryBuilder()
+    .setGitDir(new File("my_repo/.git"))
+    .build();</code></pre>
+</figure>
+<p>The builder has a fluent API for providing all the things it needs to find a Git repository, whether or not your program knows exactly where it&#8217;s located.
+It can use environment variables (<code class="literal">.readEnvironment()</code>), start from a place in the working directory and search (<code class="literal">.setWorkTree(…).findGitDir()</code>), or just open a known <code class="literal">.git</code> directory as above.</p>
+<p>Once you have a <code class="literal">Repository</code> instance, you can do all sorts of things with it.
+Here&#8217;s a quick sampling:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-java" data-lang="java">// Get a reference
+Ref master = repo.getRef("master");
+
+// Get the object the reference points to
+ObjectId masterTip = master.getObjectId();
+
+// Rev-parse
+ObjectId obj = repo.resolve("HEAD^{tree}");
+
+// Load raw object contents
+ObjectLoader loader = repo.open(masterTip);
+loader.copyTo(System.out);
+
+// Create a branch
+RefUpdate createBranch1 = repo.updateRef("refs/heads/branch1");
+createBranch1.setNewObjectId(masterTip);
+createBranch1.update();
+
+// Delete a branch
+RefUpdate deleteBranch1 = repo.updateRef("refs/heads/branch1");
+deleteBranch1.setForceUpdate(true);
+deleteBranch1.delete();
+
+// Config
+Config cfg = repo.getConfig();
+String name = cfg.getString("user", null, "name");</code></pre>
+</figure>
+<p>There&#8217;s quite a bit going on here, so let&#8217;s go through it one section at a time.</p>
+<p>The first line gets a pointer to the <code class="literal">master</code> reference.
+JGit automatically grabs the <em>actual</em> <code class="literal">master</code> ref, which lives at <code class="literal">refs/heads/master</code>, and returns an object that lets you fetch information about the reference.
+You can get the name (<code class="literal">.getName()</code>), and either the target object of a direct reference (<code class="literal">.getObjectId()</code>) or the reference pointed to by a symbolic ref (<code class="literal">.getTarget()</code>).
+Ref objects are also used to represent tag refs and objects, so you can ask if the tag is “peeled,” meaning that it points to the final target of a (potentially long) string of tag objects.</p>
+<p>The second line gets the target of the <code class="literal">master</code> reference, which is returned as an ObjectId instance.
+ObjectId represents the SHA-1 hash of an object, which might or might not exist in Git&#8217;s object database.
+The third line is similar, but shows how JGit handles the rev-parse syntax (for more on this, see <a href="ch07-git-tools.xhtml#_branch_references" class="xref">Branch References</a>); you can pass any object specifier that Git understands, and JGit will return either a valid ObjectId for that object, or <code class="literal">null</code>.</p>
+<p>The next two lines show how to load the raw contents of an object.
+In this example, we call <code class="literal">ObjectLoader.copyTo()</code> to stream the contents of the object directly to stdout, but ObjectLoader also has methods to read the type and size of an object, as well as return it as a byte array.
+For large objects (where <code class="literal">.isLarge()</code> returns <code class="literal">true</code>), you can call <code class="literal">.openStream()</code> to get an InputStream-like object that can read the raw object data without pulling it all into memory at once.</p>
+<p>The next few lines show what it takes to create a new branch.
+We create a RefUpdate instance, configure some parameters, and call <code class="literal">.update()</code> to trigger the change.
+Directly following this is the code to delete that same branch.
+Note that <code class="literal">.setForceUpdate(true)</code> is required for this to work; otherwise the <code class="literal">.delete()</code> call will return <code class="literal">REJECTED</code>, and nothing will happen.</p>
+<p>The last example shows how to fetch the <code class="literal">user.name</code> value from the Git configuration files.
+This Config instance uses the repository we opened earlier for local configuration, but will automatically detect the global and system configuration files and read values from them as well.</p>
+<p>This is only a small sampling of the full plumbing API; there are many more methods and classes available.
+Also not shown here is the way JGit handles errors, which is through the use of exceptions.
+JGit APIs sometimes throw standard Java exceptions (such as <code class="literal">IOException</code>), but there are a host of JGit-specific exception types that are provided as well (such as <code class="literal">NoRemoteRepositoryException</code>, <code class="literal">CorruptObjectException</code>, and <code class="literal">NoMergeBaseException</code>).</p>
+</section>
+<section class="sect3" title="Porcelain">
+<h3 id="_porcelain">Porcelain</h3>
+          <p>The plumbing APIs are rather complete, but it can be cumbersome to string them together to achieve common goals, like adding a file to the index, or making a new commit.
+JGit provides a higher-level set of APIs to help out with this, and the entry point to these APIs is the <code class="literal">Git</code> class:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-java" data-lang="java">Repository repo;
+// construct repo...
+Git git = new Git(repo);</code></pre>
+</figure>
+<p>The Git class has a nice set of high-level <em>builder</em>-style methods that can be used to construct some pretty complex behavior.
+Let&#8217;s take a look at an example&#8201;&#8212;&#8201;doing something like <code class="literal">git ls-remote</code>:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-java" data-lang="java">CredentialsProvider cp = new UsernamePasswordCredentialsProvider("username", "p4ssw0rd");
+Collection&lt;Ref&gt; remoteRefs = git.lsRemote()
+    .setCredentialsProvider(cp)
+    .setRemote("origin")
+    .setTags(true)
+    .setHeads(false)
+    .call();
+for (Ref ref : remoteRefs) {
+    System.out.println(ref.getName() + " -&gt; " + ref.getObjectId().name());
+}</code></pre>
+</figure>
+<p>This is a common pattern with the Git class; the methods return a command object that lets you chain method calls to set parameters, which are executed when you call <code class="literal">.call()</code>.
+In this case, we&#8217;re asking the <code class="literal">origin</code> remote for tags, but not heads.
+Also notice the use of a <code class="literal">CredentialsProvider</code> object for authentication.</p>
+<p>Many other commands are available through the Git class, including but not limited to <code class="literal">add</code>, <code class="literal">blame</code>, <code class="literal">commit</code>, <code class="literal">clean</code>, <code class="literal">push</code>, <code class="literal">rebase</code>, <code class="literal">revert</code>, and <code class="literal">reset</code>.</p>
+</section>
+<section class="sect3" title="Further Reading">
+<h3 id="_further_reading_2">Further Reading</h3>
+          <p>This is only a small sampling of JGit&#8217;s full capabilities.
+If you&#8217;re interested and want to learn more, here&#8217;s where to look for information and inspiration:</p>
+<div class="itemized-list">
+<ul>
+<li>
+<span class="principal">The official JGit API documentation can be found at <a href="https://help.eclipse.org/latest/topic/org.eclipse.egit.doc/help/JGit/User_Guide/User-Guide.html" class="link">https://help.eclipse.org/latest/topic/org.eclipse.egit.doc/help/JGit/User_Guide/User-Guide.html</a>.
+These are standard Javadoc, so your favorite JVM IDE will be able to install them locally, as well.</span>
+</li>
+<li>
+<span class="principal">The JGit Cookbook at <a href="https://github.com/centic9/jgit-cookbook" class="link">https://github.com/centic9/jgit-cookbook</a> has many examples of how to do specific tasks with JGit.</span>
+</li>
+</ul>
+</div>
+</section>
+</section>
+<section class="sect2" title="go-git">
+<h2 id="_go_git">go-git</h2>
+          <p>
+In case you want to integrate Git into a service written in Golang, there also is a pure Go library implementation.
+This implementation does not have any native dependencies and thus is not prone to manual memory management errors.
+It is also transparent for the standard Golang performance analysis tooling like CPU, Memory profilers, race detector, etc.</p>
+<p>go-git is focused on extensibility, compatibility and supports most of the plumbing APIs, which is documented at <a href="https://github.com/go-git/go-git/blob/master/COMPATIBILITY.md" class="link">https://github.com/go-git/go-git/blob/master/COMPATIBILITY.md</a>.</p>
+<p>Here is a basic example of using Go APIs:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-go" data-lang="go">import "github.com/go-git/go-git/v5"
+
+r, err := git.PlainClone("/tmp/foo", false, &amp;git.CloneOptions{
+    URL:      "https://github.com/go-git/go-git",
+    Progress: os.Stdout,
+})</code></pre>
+</figure>
+<p>As soon as you have a <code class="literal">Repository</code> instance, you can access information and perform mutations on it:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-go" data-lang="go">// retrieves the branch pointed by HEAD
+ref, err := r.Head()
+
+// get the commit object, pointed by ref
+commit, err := r.CommitObject(ref.Hash())
+
+// retrieves the commit history
+history, err := commit.History()
+
+// iterates over the commits and print each
+for _, c := range history {
+    fmt.Println(c)
+}</code></pre>
+</figure>
+<section class="sect3" title="Advanced Functionality">
+<h3 id="_advanced_functionality_2">Advanced Functionality</h3>
+          <p>go-git has few notable advanced features, one of which is a pluggable storage system, which is similar to Libgit2 backends.
+The default implementation is in-memory storage, which is very fast.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-go" data-lang="go">r, err := git.Clone(memory.NewStorage(), nil, &amp;git.CloneOptions{
+    URL: "https://github.com/go-git/go-git",
+})</code></pre>
+</figure>
+<p>Pluggable storage provides many interesting options.
+For instance, <a href="https://github.com/go-git/go-git/tree/master/_examples/storage" class="link">https://github.com/go-git/go-git/tree/master/_examples/storage</a> allows you to store references, objects, and configuration in an Aerospike database.</p>
+<p>Another feature is a flexible filesystem abstraction.
+Using <a href="https://pkg.go.dev/github.com/go-git/go-billy/v5?tab=doc#Filesystem" class="link">https://pkg.go.dev/github.com/go-git/go-billy/v5?tab=doc#Filesystem</a> it is easy to store all the files in different way i.e by packing all of them to a single archive on disk or by keeping them all in-memory.</p>
+<p>Another advanced use-case includes a fine-tunable HTTP client, such as the one found at <a href="https://github.com/go-git/go-git/blob/master/_examples/custom_http/main.go" class="link">https://github.com/go-git/go-git/blob/master/_examples/custom_http/main.go</a>.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-go" data-lang="go">customClient := &amp;http.Client{
+    Transport: &amp;http.Transport{ // accept any certificate (might be useful for testing)
+        TLSClientConfig: &amp;tls.Config{InsecureSkipVerify: true},
+    },
+    Timeout: 15 * time.Second,  // 15 second timeout
+        CheckRedirect: func(req *http.Request, via []*http.Request) error {
+        return http.ErrUseLastResponse // don't follow redirect
+    },
+}
+
+// Override http(s) default protocol to use our custom client
+client.InstallProtocol("https", githttp.NewClient(customClient))
+
+// Clone repository using the new client if the protocol is https://
+r, err := git.Clone(memory.NewStorage(), nil, &amp;git.CloneOptions{URL: url})</code></pre>
+</figure>
+</section>
+<section class="sect3" title="Further Reading">
+<h3 id="_further_reading_3">Further Reading</h3>
+          <p>A full treatment of go-git&#8217;s capabilities is outside the scope of this book.
+If you want more information on go-git, there&#8217;s API documentation at <a href="https://pkg.go.dev/github.com/go-git/go-git/v5" class="link">https://pkg.go.dev/github.com/go-git/go-git/v5</a>, and a set of usage examples at <a href="https://github.com/go-git/go-git/tree/master/_examples" class="link">https://github.com/go-git/go-git/tree/master/_examples</a>.</p>
+</section>
+</section>
+<section class="sect2" title="Dulwich">
+<h2 id="_dulwich">Dulwich</h2>
+          <p>
+There is also a pure-Python Git implementation - Dulwich.
+The project is hosted under <a href="https://www.dulwich.io/" class="link">https://www.dulwich.io/</a>.
+It aims to provide an interface to Git repositories (both local and remote) that doesn&#8217;t call out to Git directly but instead uses pure Python.
+It has an optional C extensions though, that significantly improve the performance.</p>
+<p>Dulwich follows Git design and separate two basic levels of API: plumbing and porcelain.</p>
+<p>Here is an example of using the lower level API to access the commit message of the last commit:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-python" data-lang="python">from dulwich.repo import Repo
+r = Repo('.')
+r.head()
+# '57fbe010446356833a6ad1600059d80b1e731e15'
+
+c = r[r.head()]
+c
+# &lt;Commit 015fc1267258458901a94d228e39f0a378370466&gt;
+
+c.message
+# 'Add note about encoding.\n'</code></pre>
+</figure>
+<p>To print a commit log using high-level porcelain API, one can use:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-python" data-lang="python">from dulwich import porcelain
+porcelain.log('.', max_entries=1)
+
+#commit: 57fbe010446356833a6ad1600059d80b1e731e15
+#Author: Jelmer Vernooĳ &lt;jelmer@jelmer.uk&gt;
+#Date:   Sat Apr 29 2017 23:57:34 +0000</code></pre>
+</figure>
+<section class="sect3" title="Further Reading">
+<h3 id="_further_reading_4">Further Reading</h3>
+          <p>The API documentation, tutorial, and many examples of how to do specific tasks with Dulwich are available on the official website <a href="https://www.dulwich.io" class="link">https://www.dulwich.io</a>.</p>
+</section>
+</section>
+</section>
+</body>
+</html>

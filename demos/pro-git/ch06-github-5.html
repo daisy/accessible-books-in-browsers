@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Managing an organization – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch06-github-5.html">
+    <meta name="webbook-page-number" content="47">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Managing an organization">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-12-4">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch06-github-4.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch06-github-6.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Managing an organization" id="section-1">
+<h2 id="ch06-github_orgs" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Managing an organization<a href="#ch06-github_orgs" rel="bookmark" class="webbook" title="Link to Managing an organization" aria-label="Link to Managing an organization" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+In addition to single-user accounts, GitHub has what are called Organizations.
+Like personal accounts, Organizational accounts have a namespace where all their projects exist, but many other things are different.
+These accounts represent a group of people with shared ownership of projects, and there are many tools to manage subgroups of those people.
+Normally these accounts are used for Open Source groups (such as “perl” or “rails”) or companies (such as “google” or “twitter”).</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Organization Basics" id="section-2">
+<h3 id="_organization_basics" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Organization Basics<a href="#_organization_basics" rel="bookmark" class="webbook" title="Link to Organization Basics" aria-label="Link to Organization Basics" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">An organization is pretty easy to create; just click on the “+” icon at the top-right of any GitHub page, and select “New organization” from the menu.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/neworg.png" alt="The “New organization” menu item" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 125. The “New organization” menu item</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">First you’ll need to name your organization and provide an email address for a main point of contact for the group.
+Then you can invite other users to be co-owners of the account if you want to.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Follow these steps and you’ll soon be the owner of a brand-new organization.
+Like personal accounts, organizations are free if everything you plan to store there will be open source.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">As an owner in an organization, when you fork a repository, you’ll have the choice of forking it to your organization’s namespace.
+When you create new repositories you can create them either under your personal account or under any of the organizations that you are an owner in.
+You also automatically “watch” any new repository created under these organizations.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Just like in <a href="ch06-github-2.html#_personal_avatar" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Your Avatar</a>, you can upload an avatar for your organization to personalize it a bit.
+Also just like personal accounts, you have a landing page for the organization that lists all of your repositories and can be viewed by other people.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now let’s cover some of the things that are a bit different with an organizational account.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Teams" id="section-3">
+<h3 id="_teams" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Teams<a href="#_teams" rel="bookmark" class="webbook" title="Link to Teams" aria-label="Link to Teams" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Organizations are associated with individual people by way of teams, which are simply a grouping of individual user accounts and repositories within the organization and what kind of access those people have in those repositories.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For example, say your company has three repositories: <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">frontend</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">backend</code>, and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">deployscripts</code>.
+You’d want your HTML/CSS/JavaScript developers to have access to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">frontend</code> and maybe <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">backend</code>, and your Operations people to have access to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">backend</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">deployscripts</code>.
+Teams make this easy, without having to manage the collaborators for every individual repository.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Organization page shows you a simple dashboard of all the repositories, users and teams that are under this organization.</p>
+<figure id="_org_page" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/orgs-01-page.png" alt="The Organization page" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 126. The Organization page</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To manage your Teams, you can click on the Teams sidebar on the right hand side of the page in <a href="#_org_page" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Organization page</a>.
+This will bring you to a page you can use to add members to the team, add repositories to the team or manage the settings and access control levels for the team.
+Each team can have read only, read/write or administrative access to the repositories.
+You can change that level by clicking the “Settings” button in <a href="#_team_page" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Team page</a>.</p>
+<figure id="_team_page" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/orgs-02-teams.png" alt="The Team page" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 127. The Team page</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When you invite someone to a team, they will get an email letting them know they’ve been invited.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Additionally, team <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">@mentions</code> (such as <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">@acmecorp/frontend</code>) work much the same as they do with individual users, except that <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">all</strong> members of the team are then subscribed to the thread.
+This is useful if you want the attention from someone on a team, but you don’t know exactly who to ask.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A user can belong to any number of teams, so don’t limit yourself to only access-control teams.
+Special-interest teams like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ux</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">css</code>, or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refactoring</code> are useful for certain kinds of questions, and others like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">legal</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">colorblind</code> for an entirely different kind.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Audit Log" id="section-4">
+<h3 id="_audit_log" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Audit Log<a href="#_audit_log" rel="bookmark" class="webbook" title="Link to Audit Log" aria-label="Link to Audit Log" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Organizations also give owners access to all the information about what went on under the organization.
+You can go to the 'Audit Log' tab and see what events have happened at an organization level, who did them and where in the world they were done.</p>
+<figure id="_the_audit_log" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/orgs-03-audit.png" alt="The Audit log" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 128. The Audit log</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can also filter down to specific types of events, specific places or specific people.</p>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch06-github-4.html" rel="prev" title="Previous: Maintaining a Project" aria-label="Previous: Maintaining a Project">Previous</a>
+        <a id="webbook-next-document" href="ch06-github-6.html" title="Next: Scripting GitHub" aria-label="Next: Scripting GitHub" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

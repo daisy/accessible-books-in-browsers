@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Reset Demystified – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-facd0ce0fc75f6fbc99f.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch07-git-tools-8.html">
+    <meta name="webbook-page-number" content="57">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Reset Demystified">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-13-7">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch07-git-tools-7.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch07-git-tools-9.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Reset Demystified" id="section-1">
+<h2 id="_git_reset" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Reset Demystified<a href="#_git_reset" rel="bookmark" class="webbook" title="Link to Reset Demystified" aria-label="Link to Reset Demystified" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Before moving on to more specialized tools, let’s talk about the Git <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> commands.
+These commands are two of the most confusing parts of Git when you first encounter them.
+They do so many things that it seems hopeless to actually understand them and employ them properly.
+For this, we recommend a simple metaphor.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Three Trees" id="section-2">
+<h3 id="_the_three_trees" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Three Trees<a href="#_the_three_trees" rel="bookmark" class="webbook" title="Link to The Three Trees" aria-label="Link to The Three Trees" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">An easier way to think about <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> is through the mental frame of Git being a content manager of three different trees.
+By “tree” here, we really mean “collection of files”, not specifically the data structure.
+There are a few cases where the index doesn’t exactly act like a tree, but for our purposes it is easier to think about it this way for now.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git as a system manages and manipulates three trees in its normal operation:</p>
+<div class="table webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="webbook-table-scroll" role="region" tabindex="0" aria-label="Table 1" data-webbook-reader=""><table class="table table-framed-rows table-grid-rows webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-webbook-inline-style="1" id="table-1">
+<colgroup>
+<col data-webbook-inline-style="2">
+<col data-webbook-inline-style="3">
+</colgroup>
+<thead class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col">Tree</th>
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col">Role</th>
+</tr>
+</thead>
+<tbody class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">HEAD</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Last commit snapshot, next parent</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Index</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Proposed next commit snapshot</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Working Directory</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Sandbox</p></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The HEAD" id="section-3">
+<h4 id="_the_head" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">The HEAD<a href="#_the_head" rel="bookmark" class="webbook" title="Link to The HEAD" aria-label="Link to The HEAD" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD is the pointer to the current branch reference, which is in turn a pointer to the last commit made on that branch.
+That means HEAD will be the parent of the next commit that is created.
+It’s generally simplest to think of HEAD as the snapshot of <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">your last commit on that branch</strong>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In fact, it’s pretty easy to see what that snapshot looks like.
+Here is an example of getting the actual directory listing and SHA-1 checksums for each file in the HEAD snapshot:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git cat-file -p HEAD
+tree cfda3bf379e4f8dba8717dee55aab78aef7f4daf
+author Scott Chacon  1301511835 -0700
+committer Scott Chacon  1301511835 -0700
+
+initial commit
+
+$ git ls-tree -r HEAD
+100644 blob a906cb2a4a904a152...   README
+100644 blob 8f94139338f9404f2...   Rakefile
+040000 tree 99f1a6d12cb4b6f19...   lib</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Git <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">cat-file</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ls-tree</code> commands are “plumbing” commands that are used for lower level things and not really used in day-to-day work, but they help us see what’s going on here.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Index" id="section-4">
+<h4 id="_the_index" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Index<a href="#_the_index" rel="bookmark" class="webbook" title="Link to The Index" aria-label="Link to The Index" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">index</em> is your <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">proposed next commit</strong>.
+We’ve also been referring to this concept as Git’s “Staging Area” as this is what Git looks at when you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git populates this index with a list of all the file contents that were last checked out into your working directory and what they looked like when they were originally checked out.
+You then replace some of those files with new versions of them, and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> converts that into the tree for a new commit.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git ls-files -s
+100644 a906cb2a4a904a152e80877d4088654daad0c859 0	README
+100644 8f94139338f9404f26296befa88755fc2598c289 0	Rakefile
+100644 47c6340d6459e05787f644c2447d2595f5d3a54b 0	lib/simplegit.rb</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Again, here we’re using <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git ls-files</code>, which is more of a behind the scenes command that shows you what your index currently looks like.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The index is not technically a tree structure — it’s actually implemented as a flattened manifest — but for our purposes it’s close enough.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Working Directory" id="section-5">
+<h4 id="_the_working_directory" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Working Directory<a href="#_the_working_directory" rel="bookmark" class="webbook" title="Link to The Working Directory" aria-label="Link to The Working Directory" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Finally, you have your <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">working directory</em> (also commonly referred to as the “working tree”).
+The other two trees store their content in an efficient but inconvenient manner, inside the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git</code> folder.
+The working directory unpacks them into actual files, which makes it much easier for you to edit them.
+Think of the working directory as a <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">sandbox</strong>, where you can try changes out before committing them to your staging area (index) and then to history.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ tree
+.
+├── README
+├── Rakefile
+└── lib
+    └── simplegit.rb
+
+1 directory, 3 files</code></pre>
+</figure>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Workflow" id="section-6">
+<h3 id="_the_workflow" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Workflow<a href="#_the_workflow" rel="bookmark" class="webbook" title="Link to The Workflow" aria-label="Link to The Workflow" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git’s typical workflow is to record snapshots of your project in successively better states, by manipulating these three trees.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-workflow.png" alt="Git’s typical workflow" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 137. Git’s typical workflow</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s visualize this process: say you go into a new directory with a single file in it.
+We’ll call this <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">v1</strong> of the file, and we’ll indicate it in blue.
+Now we run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git init</code>, which will create a Git repository with a HEAD reference which points to the unborn <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-ex1.png" alt="Newly-initialized Git repository with unstaged file in the working directory" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 138. Newly-initialized Git repository with unstaged file in the working directory</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">At this point, only the working directory tree has any content.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now we want to commit this file, so we use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> to take content in the working directory and copy it to the index.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-ex2.png" alt="File is copied to index on `git add`" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 139. File is copied to index on <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code></figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Then we run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code>, which takes the contents of the index and saves it as a permanent snapshot, creates a commit object which points to that snapshot, and updates <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> to point to that commit.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-ex3.png" alt="The `git commit` step" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 140. The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> step</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If we run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code>, we’ll see no changes, because all three trees are the same.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now we want to make a change to that file and commit it.
+We’ll go through the same process; first, we change the file in our working directory.
+Let’s call this <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">v2</strong> of the file, and indicate it in red.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-ex4.png" alt="Git repository with changed file in the working directory" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 141. Git repository with changed file in the working directory</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If we run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> right now, we’ll see the file in red as “Changes not staged for commit”, because that entry differs between the index and the working directory.
+Next we run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> on it to stage it into our index.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-ex5.png" alt="Staging change to index" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 142. Staging change to index</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">At this point, if we run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code>, we will see the file in green under “Changes to be committed” because the index and HEAD differ — that is, our proposed next commit is now different from our last commit.
+Finally, we run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> to finalize the commit.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-ex6.png" alt="The `git commit` step with changed file" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 143. The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> step with changed file</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> will give us no output, because all three trees are the same again.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Switching branches or cloning goes through a similar process.
+When you checkout a branch, it changes <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">HEAD</strong> to point to the new branch ref, populates your <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">index</strong> with the snapshot of that commit, then copies the contents of the <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">index</strong> into your <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">working directory</strong>.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Role of Reset" id="section-7">
+<h3 id="_the_role_of_reset" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Role of Reset<a href="#_the_role_of_reset" rel="bookmark" class="webbook" title="Link to The Role of Reset" aria-label="Link to The Role of Reset" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> command makes more sense when viewed in this context.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For the purposes of these examples, let’s say that we’ve modified <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">file.txt</code> again and committed it a third time.
+So now our history looks like this:</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-11">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-start.png" alt="Git repository with three commits" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 144. Git repository with three commits</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s now walk through exactly what <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> does when you call it.
+It directly manipulates these three trees in a simple and predictable way.
+It does up to three basic operations.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Step 1: Move HEAD" id="section-8">
+<h4 id="_step_1_move_head" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Step 1: Move HEAD<a href="#_step_1_move_head" rel="bookmark" class="webbook" title="Link to Step 1: Move HEAD" aria-label="Link to Step 1: Move HEAD" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The first thing <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> will do is move what HEAD points to.
+This isn’t the same as changing HEAD itself (which is what <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> does); <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> moves the branch that HEAD is pointing to.
+This means if HEAD is set to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch (i.e. you’re currently on the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch), running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset 9e5e6a4</code> will start by making <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> point to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">9e5e6a4</code>.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-12">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-soft.png" alt="Soft reset" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 145. Soft reset</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">No matter what form of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> with a commit you invoke, this is the first thing it will always try to do.
+With <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset --soft</code>, it will simply stop there.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now take a second to look at that diagram and realize what happened: it essentially undid the last <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> command.
+When you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code>, Git creates a new commit and moves the branch that HEAD points to up to it.
+When you <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> back to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD~</code> (the parent of HEAD), you are moving the branch back to where it was, without changing the index or working directory.
+You could now update the index and run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> again to accomplish what <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit --amend</code> would have done (see <a href="ch07-git-tools-7.html#_git_amend" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Changing the Last Commit</a>).</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Step 2: Updating the Index (<code class=&quot;literal&quot;>--mixed</code>)" id="section-9">
+<h4 id="_step_2_updating_the_index_mixed" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Step 2: Updating the Index (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--mixed</code>)<a href="#_step_2_updating_the_index_mixed" rel="bookmark" class="webbook" title="Link to Step 2: Updating the Index (--mixed)" aria-label="Link to Step 2: Updating the Index (--mixed)" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Note that if you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> now you’ll see in green the difference between the index and what the new HEAD is.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The next thing <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> will do is to update the index with the contents of whatever snapshot HEAD now points to.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-13">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-mixed.png" alt="Mixed reset" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 146. Mixed reset</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you specify the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--mixed</code> option, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> will stop at this point.
+This is also the default, so if you specify no option at all (just <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset HEAD~</code> in this case), this is where the command will stop.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now take another second to look at that diagram and realize what happened: it still undid your last <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">commit</code>, but also <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">unstaged</em> everything.
+You rolled back to before you ran all your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> commands.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Step 3: Updating the Working Directory (<code class=&quot;literal&quot;>--hard</code>)" id="section-10">
+<h4 id="_step_3_updating_the_working_directory_hard" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Step 3: Updating the Working Directory (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--hard</code>)<a href="#_step_3_updating_the_working_directory_hard" rel="bookmark" class="webbook" title="Link to Step 3: Updating the Working Directory (--hard)" aria-label="Link to Step 3: Updating the Working Directory (--hard)" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The third thing that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> will do is to make the working directory look like the index.
+If you use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--hard</code> option, it will continue to this stage.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-14">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-hard.png" alt="Hard reset" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 147. Hard reset</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">So let’s think about what just happened.
+You undid your last commit, the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> commands, <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">and</strong> all the work you did in your working directory.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s important to note that this flag (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--hard</code>) is the only way to make the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> command dangerous, and one of the very few cases where Git will actually destroy data.
+Any other invocation of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> can be pretty easily undone, but the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--hard</code> option cannot, since it forcibly overwrites files in the working directory.
+In this particular case, we still have the <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">v3</strong> version of our file in a commit in our Git DB, and we could get it back by looking at our <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reflog</code>, but if we had not committed it, Git still would have overwritten the file and it would be unrecoverable.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Recap" id="section-11">
+<h4 id="_recap" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Recap<a href="#_recap" rel="bookmark" class="webbook" title="Link to Recap" aria-label="Link to Recap" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> command overwrites these three trees in a specific order, stopping when you tell it to:</p>
+<div class="ordered-list arabic webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<ol class="arabic webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-decimal" id="list-1">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Move the branch HEAD points to <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">(stop here if <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--soft</code>)</em>.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Make the index look like HEAD <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">(stop here unless <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--hard</code>)</em>.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Make the working directory look like the index.</span>
+</li>
+</ol>
+</div>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Reset With a Path" id="section-12">
+<h3 id="_reset_with_a_path" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Reset With a Path<a href="#_reset_with_a_path" rel="bookmark" class="webbook" title="Link to Reset With a Path" aria-label="Link to Reset With a Path" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">That covers the behavior of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> in its basic form, but you can also provide it with a path to act upon.
+If you specify a path, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> will skip step 1, and limit the remainder of its actions to a specific file or set of files.
+This actually sort of makes sense — HEAD is just a pointer, and you can’t point to part of one commit and part of another.
+But the index and working directory <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">can</em> be partially updated, so reset proceeds with steps 2 and 3.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">So, assume we run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset file.txt</code>.
+This form (since you did not specify a commit SHA-1 or branch, and you didn’t specify <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--soft</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--hard</code>) is shorthand for <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset --mixed HEAD file.txt</code>, which will:</p>
+<div class="ordered-list arabic webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<ol class="arabic webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-decimal" id="list-2">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Move the branch HEAD points to <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">(skipped)</em>.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Make the index look like HEAD <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">(stop here)</em>.</span>
+</li>
+</ol>
+</div>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">So it essentially just copies <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">file.txt</code> from HEAD to the index.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-15">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-path1.png" alt="Mixed reset with a path" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 148. Mixed reset with a path</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This has the practical effect of <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">unstaging</em> the file.
+If we look at the diagram for that command and think about what <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> does, they are exact opposites.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-16">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-path2.png" alt="Staging file to index" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 149. Staging file to index</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is why the output of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> command suggests that you run this to unstage a file (see <a href="ch02-git-basics-chapter-5.html#_unstaging" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Unstaging a Staged File</a> for more on this).</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We could just as easily not let Git assume we meant “pull the data from HEAD” by specifying a specific commit to pull that file version from.
+We would just run something like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset eb43bf file.txt</code>.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-17">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-path3.png" alt="Soft reset with a path to a specific commit" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 150. Soft reset with a path to a specific commit</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This effectively does the same thing as if we had reverted the content of the file to <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">v1</strong> in the working directory, ran <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> on it, then reverted it back to <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">v3</strong> again (without actually going through all those steps).
+If we run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> now, it will record a change that reverts that file back to <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">v1</strong>, even though we never actually had it in our working directory again.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s also interesting to note that like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code>, the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> command will accept a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--patch</code> option to unstage content on a hunk-by-hunk basis.
+So you can selectively unstage or revert content.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Squashing" id="section-13">
+<h3 id="_squashing_2" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Squashing<a href="#_squashing_2" rel="bookmark" class="webbook" title="Link to Squashing" aria-label="Link to Squashing" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s look at how to do something interesting with this newfound power — squashing commits.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Say you have a series of commits with messages like “oops.”, “WIP” and “forgot this file”.
+You can use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> to quickly and easily squash them into a single commit that makes you look really smart.
+<a href="ch07-git-tools-7.html#_squashing" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Squashing Commits</a> shows another way to do this, but in this example it’s simpler to use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s say you have a project where the first commit has one file, the second commit added a new file and changed the first, and the third commit changed the first file again.
+The second commit was a work in progress and you want to squash it down.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-18">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-squash-r1.png" alt="Git repository" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 151. Git repository</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset --soft HEAD~2</code> to move the HEAD branch back to an older commit (the most recent commit you want to keep):</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-19">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-squash-r2.png" alt="Moving HEAD with soft reset" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 152. Moving HEAD with soft reset</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">And then simply run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> again:</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-20">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-squash-r3.png" alt="Git repository with squashed commit" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 153. Git repository with squashed commit</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now you can see that your reachable history, the history you would push, now looks like you had one commit with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">file-a.txt</code> <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">v1</strong>, then a second that both modified <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">file-a.txt</code> to <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">v3</strong> and added <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">file-b.txt</code>.
+The commit with the <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">v2</strong> version of the file is no longer in the history.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Check It Out" id="section-14">
+<h3 id="_check_it_out" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Check It Out<a href="#_check_it_out" rel="bookmark" class="webbook" title="Link to Check It Out" aria-label="Link to Check It Out" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Finally, you may wonder what the difference between <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> is.
+Like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> manipulates the three trees, and it is a bit different depending on whether you give the command a file path or not.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Without Paths" id="section-15">
+<h4 id="_without_paths" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Without Paths<a href="#_without_paths" rel="bookmark" class="webbook" title="Link to Without Paths" aria-label="Link to Without Paths" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout [branch]</code> is pretty similar to running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset --hard [branch]</code> in that it updates all three trees for you to look like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">[branch]</code>, but there are two important differences.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">First, unlike <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset --hard</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> is working-directory safe; it will check to make sure it’s not blowing away files that have changes to them.
+Actually, it’s a bit smarter than that — it tries to do a trivial merge in the working directory, so all of the files you <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">haven’t</em> changed will be updated.
+<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset --hard</code>, on the other hand, will simply replace everything across the board without checking.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The second important difference is how <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> updates HEAD.
+Whereas <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> will move the branch that HEAD points to, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> will move HEAD itself to point to another branch.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For instance, say we have <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">develop</code> branches which point at different commits, and we’re currently on <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">develop</code> (so HEAD points to it).
+If we run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset master</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">develop</code> itself will now point to the same commit that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> does.
+If we instead run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout master</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">develop</code> does not move, HEAD itself does.
+HEAD will now point to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">So, in both cases we’re moving HEAD to point to commit A, but <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">how</em> we do so is very different.
+<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> will move the branch HEAD points to, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> moves HEAD itself.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-21">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reset-checkout.png" alt="`git checkout` and `git reset`" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 154. <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset</code></figcaption>
+</figure>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="With Paths" id="section-16">
+<h4 id="_with_paths" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">With Paths<a href="#_with_paths" rel="bookmark" class="webbook" title="Link to With Paths" aria-label="Link to With Paths" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The other way to run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> is with a file path, which, like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code>, does not move HEAD.
+It is just like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset [branch] file</code> in that it updates the index with that file at that commit, but it also overwrites the file in the working directory.
+It would be exactly like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset --hard [branch] file</code> (if <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> would let you run that) — it’s not working-directory safe, and it does not move HEAD.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Also, like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> will accept a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--patch</code> option to allow you to selectively revert file contents on a hunk-by-hunk basis.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Summary" id="section-17">
+<h3 id="_summary_8" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Summary<a href="#_summary_8" rel="bookmark" class="webbook" title="Link to Summary" aria-label="Link to Summary" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Hopefully now you understand and feel more comfortable with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> command, but are probably still a little confused about how exactly it differs from <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> and could not possibly remember all the rules of the different invocations.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Here’s a cheat-sheet for which commands affect which trees.
+The “HEAD” column reads “REF” if that command moves the reference (branch) that HEAD points to, and “HEAD” if it moves HEAD itself.
+Pay especial attention to the 'WD Safe?' column — if it says <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">NO</strong>, take a second to think before running that command.</p>
+<div class="table webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="webbook-table-scroll" role="region" tabindex="0" aria-label="Table 2" data-webbook-reader=""><table class="table table-framed-rows table-grid-rows webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-webbook-inline-style="4" id="table-2">
+<colgroup>
+<col data-webbook-inline-style="5">
+<col data-webbook-inline-style="6">
+<col data-webbook-inline-style="7">
+<col data-webbook-inline-style="8">
+<col data-webbook-inline-style="9">
+</colgroup>
+<thead class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col"></th>
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col">HEAD</th>
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col">Index</th>
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col">Workdir</th>
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col">WD Safe?</th>
+</tr>
+</thead>
+<tbody class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">Commit Level</strong></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset --soft [commit]</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">REF</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">NO</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">NO</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">YES</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset [commit]</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">REF</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">YES</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">NO</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">YES</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset --hard [commit]</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">REF</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">YES</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">YES</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">NO</strong></p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout &lt;commit&gt;</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">HEAD</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">YES</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">YES</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">YES</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">File Level</strong></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset [commit] &lt;paths&gt;</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">NO</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">YES</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">NO</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">YES</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout [commit] &lt;paths&gt;</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">NO</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">YES</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">YES</p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">NO</strong></p></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch07-git-tools-7.html" rel="prev" title="Previous: Rewriting History" aria-label="Previous: Rewriting History">Previous</a>
+        <a id="webbook-next-document" href="ch07-git-tools-9.html" title="Next: Advanced Merging" aria-label="Next: Advanced Merging" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

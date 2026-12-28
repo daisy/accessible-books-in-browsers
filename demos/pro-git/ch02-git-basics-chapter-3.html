@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Recording Changes to the Repository – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-c3c7448260a062a60210.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch02-git-basics-chapter-3.html">
+    <meta name="webbook-page-number" content="12">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Recording Changes to the Repository">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-8-2">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch02-git-basics-chapter-2.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch02-git-basics-chapter-4.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Recording Changes to the Repository" id="section-1">
+<h2 id="_recording_changes_to_the_repository" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Recording Changes to the Repository<a href="#_recording_changes_to_the_repository" rel="bookmark" class="webbook" title="Link to Recording Changes to the Repository" aria-label="Link to Recording Changes to the Repository" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">At this point, you should have a <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">bona fide</em> Git repository on your local machine, and a checkout or <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">working copy</em> of all of its files in front of you.
+Typically, you’ll want to start making changes and committing snapshots of those changes into your repository each time the project reaches a state you want to record.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Remember that each file in your working directory can be in one of two states: <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">tracked</em> or <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">untracked</em>.
+Tracked files are files that were in the last snapshot, as well as any newly staged files; they can be unmodified, modified, or staged.
+In short, tracked files are files that Git knows about.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Untracked files are everything else — any files in your working directory that were not in your last snapshot and are not in your staging area.
+When you first clone a repository, all of your files will be tracked and unmodified because Git just checked them out and you haven’t edited anything.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">As you edit files, Git sees them as modified, because you’ve changed them since your last commit.
+As you work, you selectively stage these modified files and then commit all those staged changes, and the cycle repeats.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/lifecycle.png" alt="The lifecycle of the status of your files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 8. The lifecycle of the status of your files</figcaption>
+</figure>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Checking the Status of Your Files" id="section-2">
+<h3 id="_checking_status" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Checking the Status of Your Files<a href="#_checking_status" rel="bookmark" class="webbook" title="Link to Checking the Status of Your Files" aria-label="Link to Checking the Status of Your Files" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The main tool you use to determine which files are in which state is the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> command.
+If you run this command directly after a clone, you should see something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+nothing to commit, working tree clean</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This means you have a clean working directory; in other words, none of your tracked files are modified.
+Git also doesn’t see any untracked files, or they would be listed here.
+Finally, the command tells you which branch you’re on and informs you that it has not diverged from the same branch on the server.
+For now, that branch is always <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>, which is the default; you won’t worry about it here.
+<a href="ch03-git-branching.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Branching</a> will go over branches and references in detail.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GitHub changed the default branch name from <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">main</code> in mid-2020, and other Git hosts followed suit.
+So you may find that the default branch name in some newly created repositories is <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">main</code> and not <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>.
+In addition, the default branch name can be changed (as you have seen in <a href="ch01-getting-started.html#_new_default_branch" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Your default branch name</a>), so you may see a different name for the default branch.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">However, Git itself still uses <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> as the default, so we will use it throughout the book.</p>
+</div>
+</aside>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s say you add a new file to your project, a simple <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README</code> file.
+If the file didn’t exist before, and you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code>, you see your untracked file like so:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ echo 'My Project' &gt; README
+$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+
+    README
+
+nothing added to commit but untracked files present (use "git add" to track)</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can see that your new <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README</code> file is untracked, because it’s under the “Untracked files” heading in your status output.
+Untracked basically means that Git sees a file you didn’t have in the previous snapshot (commit), and which hasn’t yet been staged; Git won’t start including it in your commit snapshots until you explicitly tell it to do so.
+It does this so you don’t accidentally begin including generated binary files or other files that you did not mean to include.
+You do want to start including <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README</code>, so let’s start tracking the file.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Tracking New Files" id="section-3">
+<h3 id="_tracking_files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Tracking New Files<a href="#_tracking_files" rel="bookmark" class="webbook" title="Link to Tracking New Files" aria-label="Link to Tracking New Files" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In order to begin tracking a new file, you use the command <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code>.
+To begin tracking the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README</code> file, you can run this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git add README</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you run your status command again, you can see that your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README</code> file is now tracked and staged to be committed:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+Changes to be committed:
+  (use "git restore --staged &lt;file&gt;..." to unstage)
+
+    new file:   README</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can tell that it’s staged because it’s under the “Changes to be committed” heading.
+If you commit at this point, the version of the file at the time you ran <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> is what will be in the subsequent historical snapshot.
+You may recall that when you ran <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git init</code> earlier, you then ran <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add &lt;files&gt;</code> — that was to begin tracking files in your directory.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> command takes a path name for either a file or a directory; if it’s a directory, the command adds all the files in that directory recursively.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Staging Modified Files" id="section-4">
+<h3 id="_staging_modified_files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Staging Modified Files<a href="#_staging_modified_files" rel="bookmark" class="webbook" title="Link to Staging Modified Files" aria-label="Link to Staging Modified Files" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s change a file that was already tracked.
+If you change a previously tracked file called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> and then run your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> command again, you get something that looks like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+Changes to be committed:
+  (use "git reset HEAD &lt;file&gt;..." to unstage)
+
+    new file:   README
+
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git checkout -- &lt;file&gt;..." to discard changes in working directory)
+
+    modified:   CONTRIBUTING.md</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> file appears under a section named “Changes not staged for commit” — which means that a file that is tracked has been modified in the working directory but not yet staged.
+To stage it, you run the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> command.
+<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> is a multipurpose command — you use it to begin tracking new files, to stage files, and to do other things like marking merge-conflicted files as resolved.
+It may be helpful to think of it more as “add precisely this content to the next commit” rather than “add this file to the project”.
+Let’s run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> now to stage the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> file, and then run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> again:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git add CONTRIBUTING.md
+$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+Changes to be committed:
+  (use "git reset HEAD &lt;file&gt;..." to unstage)
+
+    new file:   README
+    modified:   CONTRIBUTING.md</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Both files are staged and will go into your next commit.
+At this point, suppose you remember one little change that you want to make in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> before you commit it.
+You open it again and make that change, and you’re ready to commit.
+However, let’s run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> one more time:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ vim CONTRIBUTING.md
+$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+Changes to be committed:
+  (use "git reset HEAD &lt;file&gt;..." to unstage)
+
+    new file:   README
+    modified:   CONTRIBUTING.md
+
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git checkout -- &lt;file&gt;..." to discard changes in working directory)
+
+    modified:   CONTRIBUTING.md</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">What the heck?
+Now <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> is listed as both staged <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">and</em> unstaged.
+How is that possible?
+It turns out that Git stages a file exactly as it is when you run the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> command.
+If you commit now, the version of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> as it was when you last ran the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> command is how it will go into the commit, not the version of the file as it looks in your working directory when you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code>.
+If you modify a file after you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code>, you have to run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> again to stage the latest version of the file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git add CONTRIBUTING.md
+$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+Changes to be committed:
+  (use "git reset HEAD &lt;file&gt;..." to unstage)
+
+    new file:   README
+    modified:   CONTRIBUTING.md</code></pre>
+</figure>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Short Status" id="section-5">
+<h3 id="_short_status" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Short Status<a href="#_short_status" rel="bookmark" class="webbook" title="Link to Short Status" aria-label="Link to Short Status" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">While the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> output is pretty comprehensive, it’s also quite wordy.
+Git also has a short status flag so you can see your changes in a more compact way.
+If you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status -s</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status --short</code> you get a far more simplified output from the command:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git status -s
+ M README
+MM Rakefile
+A  lib/git.rb
+M  lib/simplegit.rb
+?? LICENSE.txt</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">New files that aren’t tracked have a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">??</code> next to them, new files that have been added to the staging area have an <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A</code>, modified files have an <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">M</code> and so on.
+There are two columns to the output — the left-hand column indicates the status of the staging area and the right-hand column indicates the status of the working tree.
+So for example in that output, the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README</code> file is modified in the working directory but not yet staged, while the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">lib/simplegit.rb</code> file is modified and staged.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Rakefile</code> was modified, staged and then modified again, so there are changes to it that are both staged and unstaged.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Ignoring Files" id="section-6">
+<h3 id="_ignoring" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Ignoring Files<a href="#_ignoring" rel="bookmark" class="webbook" title="Link to Ignoring Files" aria-label="Link to Ignoring Files" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Often, you’ll have a class of files that you don’t want Git to automatically add or even show you as being untracked.
+These are generally automatically generated files such as log files or files produced by your build system.
+In such cases, you can create a file listing patterns to match them named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code>.
+Here is an example <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-11">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ cat .gitignore
+*.[oa]
+*~</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The first line tells Git to ignore any files ending in “.o” or “.a” — object and archive files that may be the product of building your code.
+The second line tells Git to ignore all files whose names end with a tilde (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">~</code>), which is used by many text editors such as Emacs to mark temporary files.
+You may also include a log, tmp, or pid directory; automatically generated documentation; and so on.
+Setting up a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> file for your new repository before you get going is generally a good idea so you don’t accidentally commit files that you really don’t want in your Git repository.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The rules for the patterns you can put in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> file are as follows:</p>
+<div class="itemized-list webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<ul class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="list-1">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Blank lines or lines starting with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">#</code> are ignored.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Standard glob patterns work, and will be applied recursively throughout the entire working tree.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can start patterns with a forward slash (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/</code>) to avoid recursivity.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can end patterns with a forward slash (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/</code>) to specify a directory.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can negate a pattern by starting it with an exclamation point (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">!</code>).</span>
+</li>
+</ul>
+</div>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Glob patterns are like simplified regular expressions that shells use.
+An asterisk (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">*</code>) matches zero or more characters; <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">[abc]</code> matches any character inside the brackets (in this case a, b, or c); a question mark (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">?</code>) matches a single character; and brackets enclosing characters separated by a hyphen (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">[0-9]</code>) matches any character between them (in this case 0 through 9).
+You can also use two asterisks to match nested directories; <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">a/**/z</code> would match <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">a/z</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">a/b/z</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">a/b/c/z</code>, and so on.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Here is another example <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-12">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"># ignore all .a files
+*.a
+
+# but do track lib.a, even though you're ignoring .a files above
+!lib.a
+
+# only ignore the TODO file in the current directory, not subdir/TODO
+/TODO
+
+# ignore all files in any directory named build
+build/
+
+# ignore doc/notes.txt, but not doc/server/arch.txt
+doc/*.txt
+
+# ignore all .pdf files in the doc/ directory and any of its subdirectories
+doc/**/*.pdf</code></pre>
+</figure>
+<aside class="admonition tip webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_tip" title="Tip" data-webbook-epub-type="tip" id="sidebar-2">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GitHub maintains a fairly comprehensive list of good <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> file examples for dozens of projects and languages at <a href="https://github.com/github/gitignore" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">https://github.com/github/gitignore</a> if you want a starting point for your project.</p>
+</div>
+</aside>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-3">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In the simple case, a repository might have a single <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> file in its root directory, which applies recursively to the entire repository.
+However, it is also possible to have additional <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> files in subdirectories.
+The rules in these nested <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> files apply only to the files under the directory where they are located.
+The Linux kernel source repository has 206 <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> files.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It is beyond the scope of this book to get into the details of multiple <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> files; see <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">man gitignore</code> for the details.</p>
+</div>
+</aside>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Viewing Your Staged and Unstaged Changes" id="section-7">
+<h3 id="_git_diff_staged" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Viewing Your Staged and Unstaged Changes<a href="#_git_diff_staged" rel="bookmark" class="webbook" title="Link to Viewing Your Staged and Unstaged Changes" aria-label="Link to Viewing Your Staged and Unstaged Changes" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> command is too vague for you — you want to know exactly what you changed, not just which files were changed — you can use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> command.
+We’ll cover <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> in more detail later, but you’ll probably use it most often to answer these two questions: What have you changed but not yet staged?
+And what have you staged that you are about to commit?
+Although <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> answers those questions very generally by listing the file names, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> shows you the exact lines added and removed — the patch, as it were.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s say you edit and stage the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README</code> file again and then edit the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> file without staging it.
+If you run your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> command, you once again see something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-13">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+Changes to be committed:
+  (use "git reset HEAD &lt;file&gt;..." to unstage)
+
+    modified:   README
+
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git checkout -- &lt;file&gt;..." to discard changes in working directory)
+
+    modified:   CONTRIBUTING.md</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To see what you’ve changed but not yet staged, type <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> with no other arguments:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-14">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git diff
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 8ebb991..643e24f 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -65,7 +65,8 @@ branch directly, things can get messy.
+ Please include a nice description of your changes when you submit your PR;
+ if we have to read the whole diff to figure out why you're contributing
+ in the first place, you're less likely to get feedback and have your change
+-merged in.
++merged in. Also, split your changes into comprehensive chunks if your patch is
++longer than a dozen lines.
+
+ If you are starting to work on a particular area, feel free to submit a PR
+ that highlights your work in progress (and note in the PR title that it's</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">That command compares what is in your working directory with what is in your staging area.
+The result tells you the changes you’ve made that you haven’t yet staged.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want to see what you’ve staged that will go into your next commit, you can use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff --staged</code>.
+This command compares your staged changes to your last commit:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-15">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git diff --staged
+diff --git a/README b/README
+new file mode 100644
+index 0000000..03902a1
+--- /dev/null
++++ b/README
+@@ -0,0 +1 @@
++My Project</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s important to note that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> by itself doesn’t show all changes made since your last commit — only changes that are still unstaged.
+If you’ve staged all of your changes, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> will give you no output.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For another example, if you stage the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> file and then edit it, you can use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> to see the changes in the file that are staged and the changes that are unstaged.
+If our environment looks like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-16">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git add CONTRIBUTING.md
+$ echo '# test line' &gt;&gt; CONTRIBUTING.md
+$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+Changes to be committed:
+  (use "git reset HEAD &lt;file&gt;..." to unstage)
+
+    modified:   CONTRIBUTING.md
+
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git checkout -- &lt;file&gt;..." to discard changes in working directory)
+
+    modified:   CONTRIBUTING.md</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now you can use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> to see what is still unstaged:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-17">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git diff
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 643e24f..87f08c8 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -119,3 +119,4 @@ at the
+ ## Starter Projects
+
+ See our [projects list](https://github.com/libgit2/libgit2/blob/development/PROJECTS.md).
++# test line</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff --cached</code> to see what you’ve staged so far (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--staged</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--cached</code> are synonyms):</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-18">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git diff --cached
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index 8ebb991..643e24f 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -65,7 +65,8 @@ branch directly, things can get messy.
+ Please include a nice description of your changes when you submit your PR;
+ if we have to read the whole diff to figure out why you're contributing
+ in the first place, you're less likely to get feedback and have your change
+-merged in.
++merged in. Also, split your changes into comprehensive chunks if your patch is
++longer than a dozen lines.
+
+ If you are starting to work on a particular area, feel free to submit a PR
+ that highlights your work in progress (and note in the PR title that it's</code></pre>
+</figure>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 webbook-box epubtype_notice" title="Note: Git Diff in an External Tool" data-webbook-epub-type="notice" id="sidebar-4">
+<h2 class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-center" id="h-11" tabindex="-1">Git Diff in an External Tool<a href="#h-11" rel="bookmark" class="webbook" title="Link to Git Diff in an External Tool" aria-label="Link to Git Diff in an External Tool" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We will continue to use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> command in various ways throughout the rest of the book.
+There is another way to look at these diffs if you prefer a graphical or external diff viewing program instead.
+If you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git difftool</code> instead of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code>, you can view any of these diffs in software like emerge, vimdiff and many more (including commercial products).
+Run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git difftool --tool-help</code> to see what is available on your system.</p>
+</div>
+</aside>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Committing Your Changes" id="section-8">
+<h3 id="_committing_changes" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Committing Your Changes<a href="#_committing_changes" rel="bookmark" class="webbook" title="Link to Committing Your Changes" aria-label="Link to Committing Your Changes" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now that your staging area is set up the way you want it, you can commit your changes.
+Remember that anything that is still unstaged — any files you have created or modified that you haven’t run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> on since you edited them — won’t go into this commit.
+They will stay as modified files on your disk.
+In this case, let’s say that the last time you ran <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code>, you saw that everything was staged, so you’re ready to commit your changes.
+The simplest way to commit is to type <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-19">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git commit</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Doing so launches your editor of choice.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-5">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is set by your shell’s <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">EDITOR</code> environment variable — usually vim or emacs, although you can configure it with whatever you want using the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git config --global core.editor</code> command as you saw in <a href="ch01-getting-started.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting Started</a>.</p>
+</div>
+</aside>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The editor displays the following text (this example is a Vim screen):</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-20">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"># Please enter the commit message for your changes. Lines starting
+# with '#' will be ignored, and an empty message aborts the commit.
+# On branch master
+# Your branch is up-to-date with 'origin/master'.
+#
+# Changes to be committed:
+#	new file:   README
+#	modified:   CONTRIBUTING.md
+#
+~
+~
+~
+".git/COMMIT_EDITMSG" 9L, 283C</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can see that the default commit message contains the latest output of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> command commented out and one empty line on top.
+You can remove these comments and type your commit message, or you can leave them there to help you remember what you’re committing.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-6">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For an even more explicit reminder of what you’ve modified, you can pass the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-v</code> option to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code>.
+Doing so also puts the diff of your change in the editor so you can see exactly what changes you’re committing.</p>
+</div>
+</aside>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When you exit the editor, Git creates your commit with that commit message (with the comments and diff stripped out).</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Alternatively, you can type your commit message inline with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">commit</code> command by specifying it after a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-m</code> flag, like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-21">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git commit -m "Story 182: fix benchmarks for speed"
+[master 463dc4f] Story 182: fix benchmarks for speed
+ 2 files changed, 2 insertions(+)
+ create mode 100644 README</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now you’ve created your first commit!
+You can see that the commit has given you some output about itself: which branch you committed to (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>), what SHA-1 checksum the commit has (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">463dc4f</code>), how many files were changed, and statistics about lines added and removed in the commit.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Remember that the commit records the snapshot you set up in your staging area.
+Anything you didn’t stage is still sitting there modified; you can do another commit to add it to your history.
+Every time you perform a commit, you’re recording a snapshot of your project that you can revert to or compare to later.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Skipping the Staging Area" id="section-9">
+<h3 id="_skipping_the_staging_area" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Skipping the Staging Area<a href="#_skipping_the_staging_area" rel="bookmark" class="webbook" title="Link to Skipping the Staging Area" aria-label="Link to Skipping the Staging Area" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Although it can be amazingly useful for crafting commits exactly how you want them, the staging area is sometimes a bit more complex than you need in your workflow.
+If you want to skip the staging area, Git provides a simple shortcut.
+Adding the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-a</code> option to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> command makes Git automatically stage every file that is already tracked before doing the commit, letting you skip the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> part:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-22">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git checkout -- &lt;file&gt;..." to discard changes in working directory)
+
+    modified:   CONTRIBUTING.md
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git commit -a -m 'Add new benchmarks'
+[master 83e38c7] Add new benchmarks
+ 1 file changed, 5 insertions(+), 0 deletions(-)</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Notice how you don’t have to run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> on the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> file in this case before you commit.
+That’s because the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-a</code> flag includes all changed files.
+This is convenient, but be careful; sometimes this flag will cause you to include unwanted changes.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Removing Files" id="section-10">
+<h3 id="_removing_files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Removing Files<a href="#_removing_files" rel="bookmark" class="webbook" title="Link to Removing Files" aria-label="Link to Removing Files" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+To remove a file from Git, you have to remove it from your tracked files (more accurately, remove it from your staging area) and then commit.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git rm</code> command does that, and also removes the file from your working directory so you don’t see it as an untracked file the next time around.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you simply remove the file from your working directory, it shows up under the “Changes not staged for commit” (that is, <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">unstaged</em>) area of your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> output:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-23">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ rm PROJECTS.md
+$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+Changes not staged for commit:
+  (use "git add/rm &lt;file&gt;..." to update what will be committed)
+  (use "git checkout -- &lt;file&gt;..." to discard changes in working directory)
+
+        deleted:    PROJECTS.md
+
+no changes added to commit (use "git add" and/or "git commit -a")</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Then, if you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git rm</code>, it stages the file’s removal:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-24">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git rm PROJECTS.md
+rm 'PROJECTS.md'
+$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+Changes to be committed:
+  (use "git reset HEAD &lt;file&gt;..." to unstage)
+
+    deleted:    PROJECTS.md</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The next time you commit, the file will be gone and no longer tracked.
+If you modified the file or had already added it to the staging area, you must force the removal with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-f</code> option.
+This is a safety feature to prevent accidental removal of data that hasn’t yet been recorded in a snapshot and that can’t be recovered from Git.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Another useful thing you may want to do is to keep the file in your working tree but remove it from your staging area.
+In other words, you may want to keep the file on your hard drive but not have Git track it anymore.
+This is particularly useful if you forgot to add something to your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> file and accidentally staged it, like a large log file or a bunch of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.a</code> compiled files.
+To do this, use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--cached</code> option:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-25">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git rm --cached README</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can pass files, directories, and file-glob patterns to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git rm</code> command.
+That means you can do things such as:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-26">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git rm log/\*.log</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Note the backslash (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">\</code>) in front of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">*</code>.
+This is necessary because Git does its own filename expansion in addition to your shell’s filename expansion.
+This command removes all files that have the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.log</code> extension in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">log/</code> directory.
+Or, you can do something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-27">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git rm \*~</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This command removes all files whose names end with a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">~</code>.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Moving Files" id="section-11">
+<h3 id="_git_mv" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Moving Files<a href="#_git_mv" rel="bookmark" class="webbook" title="Link to Moving Files" aria-label="Link to Moving Files" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Unlike many other VCSs, Git doesn’t explicitly track file movement.
+If you rename a file in Git, no metadata is stored in Git that tells it you renamed the file.
+However, Git is pretty smart about figuring that out after the fact — we’ll deal with detecting file movement a bit later.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Thus it’s a bit confusing that Git has a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">mv</code> command.
+If you want to rename a file in Git, you can run something like:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-28">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git mv file_from file_to</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">and it works fine.
+In fact, if you run something like this and look at the status, you’ll see that Git considers it a renamed file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-29">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git mv README.md README
+$ git status
+On branch master
+Your branch is up-to-date with 'origin/master'.
+Changes to be committed:
+  (use "git reset HEAD &lt;file&gt;..." to unstage)
+
+    renamed:    README.md -&gt; README</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">However, this is equivalent to running something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-30">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ mv README.md README
+$ git rm README.md
+$ git add README</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git figures out that it’s a rename implicitly, so it doesn’t matter if you rename a file that way or with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">mv</code> command.
+The only real difference is that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git mv</code> is one command instead of three — it’s a convenience function.
+More importantly, you can use any tool you like to rename a file, and address the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">add</code>/<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">rm</code> later, before you commit.</p>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch02-git-basics-chapter-2.html" rel="prev" title="Previous: Getting a Git Repository" aria-label="Previous: Getting a Git Repository">Previous</a>
+        <a id="webbook-next-document" href="ch02-git-basics-chapter-4.html" title="Next: Viewing the Commit History" aria-label="Next: Viewing the Commit History" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

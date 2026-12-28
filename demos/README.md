@@ -42,6 +42,12 @@ Pokutta, Kartikey Sharma, Daniel Walter, Andrea Walther and Martin Weiser.
 [Creative Commons Attribution-NoDerivs 4.0 International License](https://creativecommons.org/licenses/by-nd/4.0/)
 (CC BY-ND 4.0).
 
+**Pro Git**, second edition, Scott Chacon and Ben Straub. From the
+[Pro Git project](https://github.com/progit/progit2/releases/tag/2.1.450), version 2.1.450.
+Licensed under the
+[Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported License](https://creativecommons.org/licenses/by-nc-sa/3.0/)
+(CC BY-NC-SA 3.0), and so is this converted version.
+
 **The Real Mother Goose**, illustrated by Blanche Fisher Wright.
 Public domain. First published in 1916 by Rand McNally & Company. This EPUB 3 fixed-layout edition
 was designed in 2016 by BB eBooks, who state it is in the public domain. The fonts, Alegreya and

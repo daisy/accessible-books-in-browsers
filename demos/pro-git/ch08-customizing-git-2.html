@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Git Configuration – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch08-customizing-git-2.html">
+    <meta name="webbook-page-number" content="67">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Git Configuration">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-14-1">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch08-customizing-git.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch08-customizing-git-3.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Git Configuration" id="section-1">
+<h2 id="_git_config" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Git Configuration<a href="#_git_config" rel="bookmark" class="webbook" title="Link to Git Configuration" aria-label="Link to Git Configuration" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+As you read briefly in <a href="ch01-getting-started.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting Started</a>, you can specify Git configuration settings with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git config</code> command.
+One of the first things you did was set up your name and email address:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global user.name "John Doe"
+$ git config --global user.email johndoe@example.com</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now you’ll learn a few of the more interesting options that you can set in this manner to customize your Git usage.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">First, a quick review: Git uses a series of configuration files to determine non-default behavior that you may want.
+The first place Git looks for these values is in the system-wide <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">[path]/etc/gitconfig</code> file, which contains settings that are applied to every user on the system and all of their repositories.
+If you pass the option <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--system</code> to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git config</code>, it reads and writes from this file specifically.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The next place Git looks is the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">~/.gitconfig</code> (or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">~/.config/git/config</code>) file, which is specific to each user.
+You can make Git read and write to this file by passing the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--global</code> option.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Finally, Git looks for configuration values in the configuration file in the Git directory (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git/config</code>) of whatever repository you’re currently using.
+These values are specific to that single repository, and represent passing the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--local</code> option to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git config</code>.
+If you don’t specify which level you want to work with, this is the default.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Each of these “levels” (system, global, local) overwrites values in the previous level, so values in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git/config</code> trump those in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">[path]/etc/gitconfig</code>, for instance.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git’s configuration files are plain-text, so you can also set these values by manually editing the file and inserting the correct syntax.
+It’s generally easier to run the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git config</code> command, though.</p>
+</div>
+</aside>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Basic Client Configuration" id="section-2">
+<h3 id="_basic_client_configuration" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Basic Client Configuration<a href="#_basic_client_configuration" rel="bookmark" class="webbook" title="Link to Basic Client Configuration" aria-label="Link to Basic Client Configuration" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The configuration options recognized by Git fall into two categories: client-side and server-side.
+The majority of the options are client-side — configuring your personal working preferences.
+Many, <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">many</em> configuration options are supported, but a large fraction of them are useful only in certain edge cases; we’ll cover just the most common and useful options here.
+If you want to see a list of all the options your version of Git recognizes, you can run:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ man git-config</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This command lists all the available options in quite a bit of detail.
+You can also find this reference material at <a href="https://git-scm.com/docs/git-config" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">https://git-scm.com/docs/git-config</a>.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-2">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For advanced use cases you may want to look up "Conditional includes" in the documentation mentioned above.</p>
+</div>
+</aside>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>core.editor</code>" id="section-3">
+<h4 id="_core_editor" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">core.editor</code><a href="#_core_editor" rel="bookmark" class="webbook" title="Link to core.editor" aria-label="Link to core.editor" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+By default, Git uses whatever you’ve set as your default text editor via one of the shell environment variables <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">VISUAL</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">EDITOR</code>, or else falls back to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">vi</code> editor to create and edit your commit and tag messages.
+To change that default to something else, you can use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">core.editor</code> setting:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global core.editor emacs</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now, no matter what is set as your default shell editor, Git will fire up Emacs to edit messages.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>commit.template</code>" id="section-4">
+<h4 id="_commit_template" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">commit.template</code><a href="#_commit_template" rel="bookmark" class="webbook" title="Link to commit.template" aria-label="Link to commit.template" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+If you set this to the path of a file on your system, Git will use that file as the default initial message when you commit.
+The value in creating a custom commit template is that you can use it to remind yourself (or others) of the proper format and style when creating a commit message.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For instance, consider a template file at <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">~/.gitmessage.txt</code> that looks like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-text webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="text">Subject line (try to keep under 50 characters)
+
+Multi-line description of commit,
+feel free to be detailed.
+
+[Ticket: X]</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Note how this commit template reminds the committer to keep the subject line short (for the sake of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log --oneline</code> output), to add further detail under that, and to refer to an issue or bug tracker ticket number if one exists.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To tell Git to use it as the default message that appears in your editor when you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code>, set the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">commit.template</code> configuration value:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global commit.template ~/.gitmessage.txt
+$ git commit</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Then, your editor will open to something like this for your placeholder commit message when you commit:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-text webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="text">Subject line (try to keep under 50 characters)
+
+Multi-line description of commit,
+feel free to be detailed.
+
+[Ticket: X]
+# Please enter the commit message for your changes. Lines starting
+# with '#' will be ignored, and an empty message aborts the commit.
+# On branch master
+# Changes to be committed:
+#   (use "git reset HEAD &lt;file&gt;..." to unstage)
+#
+# modified:   lib/test.rb
+#
+~
+~
+".git/COMMIT_EDITMSG" 14L, 297C</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If your team has a commit-message policy, then putting a template for that policy on your system and configuring Git to use it by default can help increase the chance of that policy being followed regularly.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>core.pager</code>" id="section-5">
+<h4 id="_core_pager" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">core.pager</code><a href="#_core_pager" rel="bookmark" class="webbook" title="Link to core.pager" aria-label="Link to core.pager" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+This setting determines which pager is used when Git pages output such as <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">log</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">diff</code>.
+You can set it to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">more</code> or to your favorite pager (by default, it’s <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">less</code>), or you can turn it off by setting it to a blank string:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global core.pager ''</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you run that, Git will print the entire output of all commands, no matter how long they are.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>user.signingkey</code>" id="section-6">
+<h4 id="_user_signingkey" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">user.signingkey</code><a href="#_user_signingkey" rel="bookmark" class="webbook" title="Link to user.signingkey" aria-label="Link to user.signingkey" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+If you’re making signed annotated tags (as discussed in <a href="ch07-git-tools-5.html#_signing" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Signing Your Work</a>), setting your GPG signing key as a configuration setting makes things easier.
+Set your key ID like so:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global user.signingkey &lt;gpg-key-id&gt;</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now, you can sign tags without having to specify your key every time with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git tag</code> command:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git tag -s &lt;tag-name&gt;</code></pre>
+</figure>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>core.excludesfile</code>" id="section-7">
+<h4 id="_core_excludesfile" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">core.excludesfile</code><a href="#_core_excludesfile" rel="bookmark" class="webbook" title="Link to core.excludesfile" aria-label="Link to core.excludesfile" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+You can put patterns in your project’s <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> file to have Git not see them as untracked files or try to stage them when you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> on them, as discussed in <a href="ch02-git-basics-chapter-3.html#_ignoring" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Ignoring Files</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">But sometimes you want to ignore certain files for all repositories that you work with.
+If your computer is running macOS, you’re probably familiar with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.DS_Store</code> files.
+If your preferred editor is Emacs or Vim, you know about filenames that end with a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">~</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.swp</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This setting lets you write a kind of global <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.gitignore</code> file.
+If you create a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">~/.gitignore_global</code> file with these contents:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">*~
+.*.swp
+.DS_Store</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">…and you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git config --global core.excludesfile ~/.gitignore_global</code>, Git will never again bother you about those files.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>help.autocorrect</code>" id="section-8">
+<h4 id="_help_autocorrect" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">help.autocorrect</code><a href="#_help_autocorrect" rel="bookmark" class="webbook" title="Link to help.autocorrect" aria-label="Link to help.autocorrect" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+If you mistype a command, it shows you something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-11">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git chekcout master
+git: 'chekcout' is not a git command. See 'git --help'.
+
+The most similar command is
+    checkout</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git helpfully tries to figure out what you meant, but it still refuses to do it.
+If you set <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">help.autocorrect</code> to 1, Git will actually run this command for you:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-12">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git chekcout master
+WARNING: You called a Git command named 'chekcout', which does not exist.
+Continuing under the assumption that you meant 'checkout'
+in 0.1 seconds automatically...</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Note that “0.1 seconds” business.
+<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">help.autocorrect</code> is actually an integer which represents tenths of a second.
+So if you set it to 50, Git will give you 5 seconds to change your mind before executing the autocorrected command.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Colors in Git" id="section-9">
+<h3 id="_colors_in_git" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Colors in Git<a href="#_colors_in_git" rel="bookmark" class="webbook" title="Link to Colors in Git" aria-label="Link to Colors in Git" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Git fully supports colored terminal output, which greatly aids in visually parsing command output quickly and easily.
+A number of options can help you set the coloring to your preference.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>color.ui</code>" id="section-10">
+<h4 id="_color_ui" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">color.ui</code><a href="#_color_ui" rel="bookmark" class="webbook" title="Link to color.ui" aria-label="Link to color.ui" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git automatically colors most of its output, but there’s a master switch if you don’t like this behavior.
+To turn off all Git’s colored terminal output, do this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-13">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global color.ui false</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The default setting is <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">auto</code>, which colors output when it’s going straight to a terminal, but omits the color-control codes when the output is redirected to a pipe or a file.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can also set it to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">always</code> to ignore the difference between terminals and pipes.
+You’ll rarely want this; in most scenarios, if you want color codes in your redirected output, you can instead pass a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--color</code> flag to the Git command to force it to use color codes.
+The default setting is almost always what you’ll want.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>color.*</code>" id="section-11">
+<h4 id="_color" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">color.*</code><a href="#_color" rel="bookmark" class="webbook" title="Link to color.*" aria-label="Link to color.*" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want to be more specific about which commands are colored and how, Git provides verb-specific coloring settings.
+Each of these can be set to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">true</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">false</code>, or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">always</code>:</p>
+<figure class="literalblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-14">
+
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><pre class="screen webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1">color.branch
+color.diff
+color.interactive
+color.status</pre></div>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In addition, each of these has subsettings you can use to set specific colors for parts of the output, if you want to override each color.
+For example, to set the meta information in your diff output to blue foreground, black background, and bold text, you can run:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-15">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global color.diff.meta "blue black bold"</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can set the color to any of the following values: <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">normal</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">black</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">red</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">green</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">yellow</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">blue</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">magenta</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">cyan</code>, or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">white</code>.
+If you want an attribute like bold in the previous example, you can choose from <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">bold</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">dim</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ul</code> (underline), <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">blink</code>, and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reverse</code> (swap foreground and background).</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="External Merge and Diff Tools" id="section-12">
+<h3 id="_external_merge_tools" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">External Merge and Diff Tools<a href="#_external_merge_tools" rel="bookmark" class="webbook" title="Link to External Merge and Diff Tools" aria-label="Link to External Merge and Diff Tools" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Although Git has an internal implementation of diff, which is what we’ve been showing in this book, you can set up an external tool instead.
+You can also set up a graphical merge-conflict-resolution tool instead of having to resolve conflicts manually.
+We’ll demonstrate setting up the Perforce Visual Merge Tool (P4Merge) to do your diffs and merge resolutions, because it’s a nice graphical tool and it’s free.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want to try this out, P4Merge works on all major platforms, so you should be able to do so.
+We’ll use path names in the examples that work on macOS and Linux systems; for Windows, you’ll have to change <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/usr/local/bin</code> to an executable path in your environment.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To begin, <a href="https://www.perforce.com/products/helix-core-apps/merge-diff-tool-p4merge" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">download P4Merge from Perforce</a>.
+Next, you’ll set up external wrapper scripts to run your commands.
+We’ll use the macOS path for the executable; in other systems, it will be where your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">p4merge</code> binary is installed.
+Set up a merge wrapper script named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">extMerge</code> that calls your binary with all the arguments provided:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-16">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ cat /usr/local/bin/extMerge
+#!/bin/sh
+/Applications/p4merge.app/Contents/MacOS/p4merge $*</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The diff wrapper checks to make sure seven arguments are provided and passes two of them to your merge script.
+By default, Git passes the following arguments to the diff program:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-17">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">path old-file old-hex old-mode new-file new-hex new-mode</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Because you only want the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">old-file</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">new-file</code> arguments, you use the wrapper script to pass the ones you need.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-18">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ cat /usr/local/bin/extDiff
+#!/bin/sh
+[ $# -eq 7 ] &amp;&amp; /usr/local/bin/extMerge "$2" "$5"</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You also need to make sure these tools are executable:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-19">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ sudo chmod +x /usr/local/bin/extMerge
+$ sudo chmod +x /usr/local/bin/extDiff</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now you can set up your config file to use your custom merge resolution and diff tools.
+This takes a number of custom settings: <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">merge.tool</code> to tell Git what strategy to use, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">mergetool.&lt;tool&gt;.cmd</code> to specify how to run the command, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">mergetool.&lt;tool&gt;.trustExitCode</code> to tell Git if the exit code of that program indicates a successful merge resolution or not, and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">diff.external</code> to tell Git what command to run for diffs.
+So, you can either run four config commands:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-20">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global merge.tool extMerge
+$ git config --global mergetool.extMerge.cmd \
+  'extMerge "$BASE" "$LOCAL" "$REMOTE" "$MERGED"'
+$ git config --global mergetool.extMerge.trustExitCode false
+$ git config --global diff.external extDiff</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">or you can edit your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">~/.gitconfig</code> file to add these lines:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-21">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">[merge]
+  tool = extMerge
+[mergetool "extMerge"]
+  cmd = extMerge "$BASE" "$LOCAL" "$REMOTE" "$MERGED"
+  trustExitCode = false
+[diff]
+  external = extDiff</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">After all this is set, if you run diff commands such as this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-22">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git diff 32d1776b1^ 32d1776b1</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Instead of getting the diff output on the command line, Git fires up P4Merge, which looks something like this:</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-23">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/p4merge.png" alt="P4Merge" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 168. P4Merge</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you try to merge two branches and subsequently have merge conflicts, you can run the command <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git mergetool</code>; it starts P4Merge to let you resolve the conflicts through that GUI tool.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The nice thing about this wrapper setup is that you can change your diff and merge tools easily.
+For example, to change your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">extDiff</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">extMerge</code> tools to run the KDiff3 tool instead, all you have to do is edit your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">extMerge</code> file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-24">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ cat /usr/local/bin/extMerge
+#!/bin/sh
+/Applications/kdiff3.app/Contents/MacOS/kdiff3 $*</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now, Git will use the KDiff3 tool for diff viewing and merge conflict resolution.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git comes preset to use a number of other merge-resolution tools without your having to set up the cmd configuration.
+To see a list of the tools it supports, try this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-25">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git mergetool --tool-help
+'git mergetool --tool=&lt;tool&gt;' may be set to one of the following:
+        emerge
+        gvimdiff
+        gvimdiff2
+        opendiff
+        p4merge
+        vimdiff
+        vimdiff2
+
+The following tools are valid, but not currently available:
+        araxis
+        bc3
+        codecompare
+        deltawalker
+        diffmerge
+        diffuse
+        ecmerge
+        kdiff3
+        meld
+        tkdiff
+        tortoisemerge
+        xxdiff
+
+Some of the tools listed above only work in a windowed
+environment. If run in a terminal-only session, they will fail.</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you’re not interested in using KDiff3 for diff but rather want to use it just for merge resolution, and the kdiff3 command is in your path, then you can run:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-26">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global merge.tool kdiff3</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you run this instead of setting up the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">extMerge</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">extDiff</code> files, Git will use KDiff3 for merge resolution and the normal Git diff tool for diffs.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Formatting and Whitespace" id="section-13">
+<h3 id="_formatting_and_whitespace" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Formatting and Whitespace<a href="#_formatting_and_whitespace" rel="bookmark" class="webbook" title="Link to Formatting and Whitespace" aria-label="Link to Formatting and Whitespace" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Formatting and whitespace issues are some of the more frustrating and subtle problems that many developers encounter when collaborating, especially cross-platform.
+It’s very easy for patches or other collaborated work to introduce subtle whitespace changes because editors silently introduce them, and if your files ever touch a Windows system, their line endings might be replaced.
+Git has a few configuration options to help with these issues.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>core.autocrlf</code>" id="section-14">
+<h4 id="_core_autocrlf" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">core.autocrlf</code><a href="#_core_autocrlf" rel="bookmark" class="webbook" title="Link to core.autocrlf" aria-label="Link to core.autocrlf" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+If you’re programming on Windows and working with people who are not (or vice-versa), you’ll probably run into line-ending issues at some point.
+This is because Windows uses both a carriage-return character and a linefeed character for newlines in its files, whereas macOS and Linux systems use only the linefeed character.
+This is a subtle but incredibly annoying fact of cross-platform work; many editors on Windows silently replace existing LF-style line endings with CRLF, or insert both line-ending characters when the user hits the enter key.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git can handle this by auto-converting CRLF line endings into LF when you add a file to the index, and vice versa when it checks out code onto your filesystem.
+You can turn on this functionality with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">core.autocrlf</code> setting.
+If you’re on a Windows machine, set it to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">true</code> — this converts LF endings into CRLF when you check out code:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-27">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global core.autocrlf true</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you’re on a Linux or macOS system that uses LF line endings, then you don’t want Git to automatically convert them when you check out files; however, if a file with CRLF endings accidentally gets introduced, then you may want Git to fix it.
+You can tell Git to convert CRLF to LF on commit but not the other way around by setting <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">core.autocrlf</code> to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">input</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-28">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global core.autocrlf input</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This setup should leave you with CRLF endings in Windows checkouts, but LF endings on macOS and Linux systems and in the repository.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you’re a Windows programmer doing a Windows-only project, then you can turn off this functionality, recording the carriage returns in the repository by setting the config value to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">false</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-29">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global core.autocrlf false</code></pre>
+</figure>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>core.whitespace</code>" id="section-15">
+<h4 id="_core_whitespace" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">core.whitespace</code><a href="#_core_whitespace" rel="bookmark" class="webbook" title="Link to core.whitespace" aria-label="Link to core.whitespace" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git comes preset to detect and fix some whitespace issues.
+It can look for six primary whitespace issues — three are enabled by default and can be turned off, and three are disabled by default but can be activated.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The three that are turned on by default are <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">blank-at-eol</code>, which looks for spaces at the end of a line; <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">blank-at-eof</code>, which notices blank lines at the end of a file; and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">space-before-tab</code>, which looks for spaces before tabs at the beginning of a line.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The three that are disabled by default but can be turned on are <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">indent-with-non-tab</code>, which looks for lines that begin with spaces instead of tabs (and is controlled by the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">tabwidth</code> option); <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">tab-in-indent</code>, which watches for tabs in the indentation portion of a line; and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">cr-at-eol</code>, which tells Git that carriage returns at the end of lines are OK.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can tell Git which of these you want enabled by setting <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">core.whitespace</code> to the values you want on or off, separated by commas.
+You can disable an option by prepending a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-</code> in front of its name, or use the default value by leaving it out of the setting string entirely.
+For example, if you want all but <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">space-before-tab</code> to be set, you can do this (with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">trailing-space</code> being a short-hand to cover both <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">blank-at-eol</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">blank-at-eof</code>):</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-30">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global core.whitespace \
+    trailing-space,-space-before-tab,indent-with-non-tab,tab-in-indent,cr-at-eol</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Or you can specify the customizing part only:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-31">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global core.whitespace \
+    -space-before-tab,indent-with-non-tab,tab-in-indent,cr-at-eol</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git will detect these issues when you run a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> command and try to color them so you can possibly fix them before you commit.
+It will also use these values to help you when you apply patches with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git apply</code>.
+When you’re applying patches, you can ask Git to warn you if it’s applying patches with the specified whitespace issues:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-32">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git apply --whitespace=warn &lt;patch&gt;</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Or you can have Git try to automatically fix the issue before applying the patch:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-33">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git apply --whitespace=fix &lt;patch&gt;</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">These options apply to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git rebase</code> command as well.
+If you’ve committed whitespace issues but haven’t yet pushed upstream, you can run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git rebase --whitespace=fix</code> to have Git automatically fix whitespace issues as it’s rewriting the patches.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Server Configuration" id="section-16">
+<h3 id="_server_configuration" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Server Configuration<a href="#_server_configuration" rel="bookmark" class="webbook" title="Link to Server Configuration" aria-label="Link to Server Configuration" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Not nearly as many configuration options are available for the server side of Git, but there are a few interesting ones you may want to take note of.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>receive.fsckObjects</code>" id="section-17">
+<h4 id="_receive_fsckobjects" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">receive.fsckObjects</code><a href="#_receive_fsckobjects" rel="bookmark" class="webbook" title="Link to receive.fsckObjects" aria-label="Link to receive.fsckObjects" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git is capable of making sure every object received during a push still matches its SHA-1 checksum and points to valid objects.
+However, it doesn’t do this by default; it’s a fairly expensive operation, and might slow down the operation, especially on large repositories or pushes.
+If you want Git to check object consistency on every push, you can force it to do so by setting <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">receive.fsckObjects</code> to true:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-34">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --system receive.fsckObjects true</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now, Git will check the integrity of your repository before each push is accepted to make sure faulty (or malicious) clients aren’t introducing corrupt data.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>receive.denyNonFastForwards</code>" id="section-18">
+<h4 id="_receive_denynonfastforwards" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">receive.denyNonFastForwards</code><a href="#_receive_denynonfastforwards" rel="bookmark" class="webbook" title="Link to receive.denyNonFastForwards" aria-label="Link to receive.denyNonFastForwards" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you rebase commits that you’ve already pushed and then try to push again, or otherwise try to push a commit to a remote branch that doesn’t contain the commit that the remote branch currently points to, you’ll be denied.
+This is generally good policy; but in the case of the rebase, you may determine that you know what you’re doing and can force-update the remote branch with a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-f</code> flag to your push command.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To tell Git to refuse force-pushes, set <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">receive.denyNonFastForwards</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-35">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --system receive.denyNonFastForwards true</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The other way you can do this is via server-side receive hooks, which we’ll cover in a bit.
+That approach lets you do more complex things like deny non-fast-forwards to a certain subset of users.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="<code class=&quot;literal&quot;>receive.denyDeletes</code>" id="section-19">
+<h4 id="_receive_denydeletes" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">receive.denyDeletes</code><a href="#_receive_denydeletes" rel="bookmark" class="webbook" title="Link to receive.denyDeletes" aria-label="Link to receive.denyDeletes" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">One of the workarounds to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">denyNonFastForwards</code> policy is for the user to delete the branch and then push it back up with the new reference.
+To avoid this, set <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">receive.denyDeletes</code> to true:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-36">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --system receive.denyDeletes true</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This denies any deletion of branches or tags — no user can do it.
+To remove remote branches, you must remove the ref files from the server manually.
+There are also more interesting ways to do this on a per-user basis via ACLs, as you’ll learn in <a href="ch08-customizing-git-5.html#_an_example_git_enforced_policy" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">An Example Git-Enforced Policy</a>.</p>
+</section>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch08-customizing-git.html" rel="prev" title="Previous: Customizing Git" aria-label="Previous: Customizing Git">Previous</a>
+        <a id="webbook-next-document" href="ch08-customizing-git-3.html" title="Next: Git Attributes" aria-label="Next: Git Attributes" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

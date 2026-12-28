@@ -1,0 +1,486 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xmlns:mml="http://www.w3.org/1998/Math/MathML" xml:lang="en" lang="en">
+<head>
+<title>Appendix A: Git in Other Environments</title>
+<link rel="stylesheet" type="text/css" href="styles/epub3.css"/>
+<link rel="stylesheet" type="text/css" href="styles/epub3-css3-only.css" media="(min-device-width: 0px)"/>
+<script type="text/javascript"><![CDATA[
+document.addEventListener('DOMContentLoaded', function(event, reader) {
+  if (!(reader = navigator.epubReadingSystem)) {
+    if (navigator.userAgent.indexOf(' calibre/') >= 0) reader = { name: 'calibre-desktop' };
+    else if (window.parent == window || !(reader = window.parent.navigator.epubReadingSystem)) return;
+  }
+  document.body.setAttribute('class', reader.name.toLowerCase().replace(/ /g, '-'));
+});
+]]></script>
+</head>
+<body>
+<section class="chapter" title="Appendix A: Git in Other Environments" id="A-git-in-other-environments">
+<header class="chapter-header">
+<h1 class="chapter-title"><small class="subtitle">Appendix A: Git in Other Environments</small></h1>
+</header>
+        <p>If you read through the whole book, you&#8217;ve learned a lot about how to use Git at the command line.
+You can work with local files, connect your repository to others over a network, and work effectively with others.
+But the story doesn&#8217;t end there; Git is usually used as part of a larger ecosystem, and the terminal isn&#8217;t always the best way to work with it.
+Now we&#8217;ll take a look at some of the other kinds of environments where Git can be useful, and how other applications (including yours) work alongside Git.</p>
+<section class="sect2" title="Graphical Interfaces">
+<h2 id="_graphical_interfaces">Graphical Interfaces</h2>
+          <p>
+Git&#8217;s native environment is in the terminal.
+New features show up there first, and only at the command line is the full power of Git completely at your disposal.
+But plain text isn&#8217;t the best choice for all tasks; sometimes a visual representation is what you need, and some users are much more comfortable with a point-and-click interface.</p>
+<p>It&#8217;s important to note that different interfaces are tailored for different workflows.
+Some clients expose only a carefully curated subset of Git functionality, in order to support a specific way of working that the author considers effective.
+When viewed in this light, none of these tools can be called “better” than any of the others, they&#8217;re simply more fit for their intended purpose.
+Also note that there&#8217;s nothing these graphical clients can do that the command-line client can&#8217;t; the command-line is still where you&#8217;ll have the most power and control when working with your repositories.</p>
+<section class="sect3" title="&lt;code class=&quot;literal&quot;&gt;gitk&lt;/code&gt; and &lt;code class=&quot;literal&quot;&gt;git-gui&lt;/code&gt;">
+<h3 id="_gitk_and_git_gui"><code class="literal">gitk</code> and <code class="literal">git-gui</code></h3>
+          <p>
+When you install Git, you also get its visual tools, <code class="literal">gitk</code> and <code class="literal">git-gui</code>.</p>
+<p><code class="literal">gitk</code> is a graphical history viewer.
+Think of it like a powerful GUI shell over <code class="literal">git log</code> and <code class="literal">git grep</code>.
+This is the tool to use when you&#8217;re trying to find something that happened in the past, or visualize your project&#8217;s history.</p>
+<p>Gitk is easiest to invoke from the command-line.
+Just <code class="literal">cd</code> into a Git repository, and type:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ gitk [git log options]</code></pre>
+</figure>
+<p>Gitk accepts many command-line options, most of which are passed through to the underlying <code class="literal">git log</code> action.
+Probably one of the most useful is the <code class="literal">--all</code> flag, which tells <code class="literal">gitk</code> to show commits reachable from <em>any</em> ref, not just HEAD.
+Gitk&#8217;s interface looks like this:</p>
+<figure class="image">
+<div class="content">
+<img src="images/gitk.png" alt="The `gitk` history viewer" />
+</div>
+<figcaption>Figure 177. The <code class="literal">gitk</code> history viewer</figcaption>
+</figure>
+<p>On the top is something that looks a bit like the output of <code class="literal">git log --graph</code>; each dot represents a commit, the lines represent parent relationships, and refs are shown as colored boxes.
+The yellow dot represents HEAD, and the red dot represents changes that are yet to become a commit.
+At the bottom is a view of the selected commit; the comments and patch on the left, and a summary view on the right.
+In between is a collection of controls used for searching history.</p>
+<p><code class="literal">git-gui</code>, on the other hand, is primarily a tool for crafting commits.
+It, too, is easiest to invoke from the command line:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git gui</code></pre>
+</figure>
+<p>And it looks something like this:</p>
+<figure class="image">
+<div class="content">
+<img src="images/git-gui.png" alt="The `git-gui` commit tool" />
+</div>
+<figcaption>Figure 178. The <code class="literal">git-gui</code> commit tool</figcaption>
+</figure>
+<p>On the left is the index; unstaged changes are on top, staged changes on the bottom.
+You can move entire files between the two states by clicking on their icons, or you can select a file for viewing by clicking on its name.</p>
+<p>At top right is the diff view, which shows the changes for the currently-selected file.
+You can stage individual hunks (or individual lines) by right-clicking in this area.</p>
+<p>At the bottom right is the message and action area.
+Type your message into the text box and click “Commit” to do something similar to <code class="literal">git commit</code>.
+You can also choose to amend the last commit by choosing the “Amend” radio button, which will update the “Staged Changes” area with the contents of the last commit.
+Then you can simply stage or unstage some changes, alter the commit message, and click “Commit” again to replace the old commit with a new one.</p>
+<p><code class="literal">gitk</code> and <code class="literal">git-gui</code> are examples of task-oriented tools.
+Each of them is tailored for a specific purpose (viewing history and creating commits, respectively), and omit the features not necessary for that task.</p>
+</section>
+<section class="sect3" title="GitHub for macOS and Windows">
+<h3 id="_github_for_macos_and_windows">GitHub for macOS and Windows</h3>
+          <p>
+GitHub has created two workflow-oriented Git clients: one for Windows, and one for macOS.
+These clients are a good example of workflow-oriented tools – rather than expose <em>all</em> of Git&#8217;s functionality, they instead focus on a curated set of commonly-used features that work well together.
+They look like this:</p>
+<figure class="image">
+<div class="content">
+<img src="images/github_mac.png" alt="GitHub for macOS" />
+</div>
+<figcaption>Figure 179. GitHub for macOS</figcaption>
+</figure>
+<figure class="image">
+<div class="content">
+<img src="images/github_win.png" alt="GitHub for Windows" />
+</div>
+<figcaption>Figure 180. GitHub for Windows</figcaption>
+</figure>
+<p>They are designed to look and work very much alike, so we&#8217;ll treat them like a single product in this chapter.
+We won&#8217;t be doing a detailed rundown of these tools (they have their own documentation), but a quick tour of the “changes” view (which is where you&#8217;ll spend most of your time) is in order.</p>
+<div class="itemized-list">
+<ul>
+<li>
+<span class="principal">On the left is the list of repositories the client is tracking; you can add a repository (either by cloning or attaching locally) by clicking the “+” icon at the top of this area.</span>
+</li>
+<li>
+<span class="principal">In the center is a commit-input area, which lets you input a commit message, and select which files should be included.
+On Windows, the commit history is displayed directly below this; on macOS, it&#8217;s on a separate tab.</span>
+</li>
+<li>
+<span class="principal">On the right is a diff view, which shows what&#8217;s changed in your working directory, or which changes were included in the selected commit.</span>
+</li>
+<li>
+<span class="principal">The last thing to notice is the “Sync” button at the top-right, which is the primary way you interact over the network.</span>
+</li>
+</ul>
+</div>
+<aside class="admonition note" title="Note" epub:type="notice">
+<div class="content">
+<p>You don&#8217;t need a GitHub account to use these tools.
+While they&#8217;re designed to highlight GitHub&#8217;s service and recommended workflow, they will happily work with any repository, and do network operations with any Git host.</p>
+</div>
+</aside>
+<section class="sect4" title="Installation">
+<h4 id="_installation_2">Installation</h4>
+          <p>GitHub for Windows and macOS can be downloaded from <a href="https://desktop.github.com/" class="link">https://desktop.github.com/</a>.
+When the applications are first run, they walk you through all the first-time Git setup, such as configuring your name and email address, and both set up sane defaults for many common configuration options, such as credential caches and CRLF behavior.</p>
+<p>Both are “evergreen” – updates are downloaded and installed in the background while the applications are open.
+This helpfully includes a bundled version of Git, which means you probably won&#8217;t have to worry about manually updating it again.
+On Windows, the client includes a shortcut to launch PowerShell with Posh-git, which we&#8217;ll talk more about later in this chapter.</p>
+<p>The next step is to give the tool some repositories to work with.
+The client shows you a list of the repositories you have access to on GitHub, and can clone them in one step.
+If you already have a local repository, just drag its directory from the Finder or Windows Explorer into the GitHub client window, and it will be included in the list of repositories on the left.</p>
+</section>
+<section class="sect4" title="Recommended Workflow">
+<h4 id="_recommended_workflow">Recommended Workflow</h4>
+          <p>Once it&#8217;s installed and configured, you can use the GitHub client for many common Git tasks.
+The intended workflow for this tool is sometimes called the “GitHub Flow.”
+We cover this in more detail in <a id="xref--ch06-github--ch06-github_flow" href="ch06-github.xhtml#ch06-github_flow" class="xref">The GitHub Flow</a>, but the general gist is that (a) you&#8217;ll be committing to a branch, and (b) you&#8217;ll be syncing up with a remote repository fairly regularly.</p>
+<p>Branch management is one of the areas where the two tools diverge.
+On macOS, there&#8217;s a button at the top of the window for creating a new branch:</p>
+<figure class="image">
+<div class="content">
+<img src="images/branch_widget_mac.png" alt="“Create Branch” button on macOS" />
+</div>
+<figcaption>Figure 181. “Create Branch” button on macOS</figcaption>
+</figure>
+<p>On Windows, this is done by typing the new branch&#8217;s name in the branch-switching widget:</p>
+<figure class="image">
+<div class="content">
+<img src="images/branch_widget_win.png" alt="Creating a branch on Windows" />
+</div>
+<figcaption>Figure 182. Creating a branch on Windows</figcaption>
+</figure>
+<p>Once your branch is created, making new commits is fairly straightforward.
+Make some changes in your working directory, and when you switch to the GitHub client window, it will show you which files changed.
+Enter a commit message, select the files you&#8217;d like to include, and click the “Commit” button (ctrl-enter or ⌘-enter).</p>
+<p>The main way you interact with other repositories over the network is through the “Sync” feature.
+Git internally has separate operations for pushing, fetching, merging, and rebasing, but the GitHub clients collapse all of these into one multi-step feature.
+Here&#8217;s what happens when you click the Sync button:</p>
+<div class="ordered-list arabic">
+<ol class="arabic">
+<li>
+<span class="principal"><code class="literal">git pull --rebase</code>.
+If this fails because of a merge conflict, fall back to <code class="literal">git pull --no-rebase</code>.</span>
+</li>
+<li>
+<span class="principal"><code class="literal">git push</code>.</span>
+</li>
+</ol>
+</div>
+<p>This is the most common sequence of network commands when working in this style, so squashing them into one command saves a lot of time.</p>
+</section>
+<section class="sect4" title="Summary">
+<h4 id="_summary_13">Summary</h4>
+          <p>These tools are very well-suited for the workflow they&#8217;re designed for.
+Developers and non-developers alike can be collaborating on a project within minutes, and many of the best practices for this kind of workflow are baked into the tools.
+However, if your workflow is different, or you want more control over how and when network operations are done, we recommend you use another client or the command line.</p>
+</section>
+</section>
+<section class="sect3" title="Other GUIs">
+<h3 id="_other_guis">Other GUIs</h3>
+          <p>There are a number of other graphical Git clients, and they run the gamut from specialized, single-purpose tools all the way to apps that try to expose everything Git can do.
+The official Git website has a curated list of the most popular clients at <a href="https://git-scm.com/downloads/guis" class="link">https://git-scm.com/downloads/guis</a>.
+A more comprehensive list is available on the Git wiki site, at <a href="https://archive.kernel.org/oldwiki/git.wiki.kernel.org/index.php/Interfaces,_frontends,_and_tools.html#Graphical_Interfaces" class="link">https://archive.kernel.org/oldwiki/git.wiki.kernel.org/index.php/Interfaces,_frontends,_and_tools.html#Graphical_Interfaces</a>.</p>
+</section>
+</section>
+<section class="sect2" title="Git in Visual Studio">
+<h2 id="_git_in_visual_studio">Git in Visual Studio</h2>
+          <p>
+Visual Studio has Git tooling built directly into the IDE, starting with Visual Studio 2019 version 16.8.</p>
+<p>The tooling supports the following Git functionality:</p>
+<div class="itemized-list">
+<ul>
+<li>
+<span class="principal">Create or clone a repository.</span>
+</li>
+<li>
+<span class="principal">Open and browse history of a repository.</span>
+</li>
+<li>
+<span class="principal">Create and checkout branches and tags.</span>
+</li>
+<li>
+<span class="principal">Stash, stage, and commit changes.</span>
+</li>
+<li>
+<span class="principal">Fetch, pull, push, or sync commits.</span>
+</li>
+<li>
+<span class="principal">Merge and rebase branches.</span>
+</li>
+<li>
+<span class="principal">Resolve merge conflicts.</span>
+</li>
+<li>
+<span class="principal">View diffs.</span>
+</li>
+<li>
+<span class="principal">&#8230;&#8203; and more!</span>
+</li>
+</ul>
+</div>
+<p>Read the <a href="https://learn.microsoft.com/en-us/visualstudio/version-control/" class="link">official documentation</a> to learn more.</p>
+</section>
+<section class="sect2" title="Git in Visual Studio Code">
+<h2 id="_git_in_visual_studio_code">Git in Visual Studio Code</h2>
+          <p>
+Visual Studio Code has Git support built in.
+You will need to have Git version 2.0.0 (or newer) installed.</p>
+<p>The main features are:</p>
+<div class="itemized-list">
+<ul>
+<li>
+<span class="principal">See the diff of the file you are editing in the gutter.</span>
+</li>
+<li>
+<span class="principal">The Git Status Bar (lower left) shows the current branch, dirty indicators, incoming and outgoing commits.</span>
+</li>
+<li>
+<span class="principal">You can do the most common git operations from within the editor:</span>
+<div class="itemized-list">
+<ul>
+<li>
+<span class="principal">Initialize a repository.</span>
+</li>
+<li>
+<span class="principal">Clone a repository.</span>
+</li>
+<li>
+<span class="principal">Create branches and tags.</span>
+</li>
+<li>
+<span class="principal">Stage and commit changes.</span>
+</li>
+<li>
+<span class="principal">Push/pull/sync with a remote branch.</span>
+</li>
+<li>
+<span class="principal">Resolve merge conflicts.</span>
+</li>
+<li>
+<span class="principal">View diffs.</span>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<span class="principal">With an extension, you can also handle GitHub Pull Requests:
+<a href="https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github" class="link">https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github</a>.</span>
+</li>
+</ul>
+</div>
+<p>The official documentation can be found here: <a href="https://code.visualstudio.com/docs/sourcecontrol/overview" class="link">https://code.visualstudio.com/docs/sourcecontrol/overview</a>.</p>
+</section>
+<section class="sect2" title="Git in IntelliJ / PyCharm / WebStorm / PhpStorm / RubyMine">
+<h2 id="_git_in_intellij_pycharm_webstorm_phpstorm_rubymine">Git in IntelliJ / PyCharm / WebStorm / PhpStorm / RubyMine</h2>
+          <p>
+JetBrains IDEs (such as IntelliJ IDEA, PyCharm, WebStorm, PhpStorm, RubyMine, and others) ship with a Git Integration plugin.
+It provides a dedicated view in the IDE to work with Git and GitHub Pull Requests.</p>
+<figure class="image">
+<div class="content">
+<img src="images/jb.png" alt="Version Control ToolWindow in JetBrains IDEs" />
+</div>
+<figcaption>Figure 183. Version Control ToolWindow in JetBrains IDEs</figcaption>
+</figure>
+<p>The integration relies on the command-line Git client, and requires one to be installed.
+The official documentation is available at <a href="https://www.jetbrains.com/help/idea/using-git-integration.html" class="link">https://www.jetbrains.com/help/idea/using-git-integration.html</a>.</p>
+</section>
+<section class="sect2" title="Git in Sublime Text">
+<h2 id="_git_in_sublime_text">Git in Sublime Text</h2>
+          <p>
+From version 3.2 onwards, Sublime Text has Git integration in the editor.</p>
+<p>The features are:</p>
+<div class="itemized-list">
+<ul>
+<li>
+<span class="principal">The sidebar will show the <code class="literal">git status</code> of files and folders with a badge/icon.</span>
+</li>
+<li>
+<span class="principal">Files and folders that are in your <code class="literal">.gitignore</code> file will be faded out in the sidebar.</span>
+</li>
+<li>
+<span class="principal">In the status bar, you can see the current Git branch and how many modifications you have made.</span>
+</li>
+<li>
+<span class="principal">All changes to a file are now visible via markers in the gutter.</span>
+</li>
+<li>
+<span class="principal">You can use part of the Sublime Merge Git client functionality from within Sublime Text.
+This requires that Sublime Merge is installed.
+See: <a href="https://www.sublimemerge.com/" class="link">https://www.sublimemerge.com/</a>.</span>
+</li>
+</ul>
+</div>
+<p>The official documentation for Sublime Text can be found here: <a href="https://www.sublimetext.com/docs/git_integration.html" class="link">https://www.sublimetext.com/docs/git_integration.html</a>.</p>
+</section>
+<section class="sect2" title="Git in Bash">
+<h2 id="_git_in_bash">Git in Bash</h2>
+          <p>
+If you&#8217;re a Bash user, you can tap into some of your shell&#8217;s features to make your experience with Git a lot friendlier.
+Git actually ships with plugins for several shells, but it&#8217;s not turned on by default.</p>
+<p>First, you need to get a copy of the completions file from the source code of the Git release you&#8217;re using.
+Check your version by typing <code class="literal">git version</code>, then use <code class="literal">git checkout tags/vX.Y.Z</code>, where <code class="literal">vX.Y.Z</code> corresponds to the version of Git you are using.
+Copy the <code class="literal">contrib/completion/git-completion.bash</code> file somewhere handy, like your home directory, and add this to your <code class="literal">.bashrc</code>:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">. ~/git-completion.bash</code></pre>
+</figure>
+<p>Once that&#8217;s done, change your directory to a Git repository, and type:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git chec&lt;tab&gt;</code></pre>
+</figure>
+<p>…and Bash will auto-complete to <code class="literal">git checkout</code>.
+This works with all of Git&#8217;s subcommands, command-line parameters, and remotes and ref names where appropriate.</p>
+<p>It&#8217;s also useful to customize your prompt to show information about the current directory&#8217;s Git repository.
+This can be as simple or complex as you want, but there are generally a few key pieces of information that most people want, like the current branch, and the status of the working directory.
+To add these to your prompt, just copy the <code class="literal">contrib/completion/git-prompt.sh</code> file from Git&#8217;s source repository to your home directory, add something like this to your <code class="literal">.bashrc</code>:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">. ~/git-prompt.sh
+export GIT_PS1_SHOWDIRTYSTATE=1
+export PS1='\w$(__git_ps1 " (%s)")\$ '</code></pre>
+</figure>
+<p>The <code class="literal">\w</code> means print the current working directory, the <code class="literal">\$</code> prints the <code class="literal">$</code> part of the prompt, and <code class="literal">__git_ps1 " (%s)"</code> calls the function provided by <code class="literal">git-prompt.sh</code> with a formatting argument.
+Now your bash prompt will look like this when you&#8217;re anywhere inside a Git-controlled project:</p>
+<figure class="image">
+<div class="content">
+<img src="images/git-bash.png" alt="Customized `bash` prompt" />
+</div>
+<figcaption>Figure 184. Customized <code class="literal">bash</code> prompt</figcaption>
+</figure>
+<p>Both of these scripts come with helpful documentation; take a look at the contents of <code class="literal">git-completion.bash</code> and <code class="literal">git-prompt.sh</code> for more information.</p>
+</section>
+<section class="sect2" title="Git in Zsh">
+<h2 id="_git_in_zsh">Git in Zsh</h2>
+          <p>
+Zsh also ships with a tab-completion library for Git.
+To use it, simply run <code class="literal">autoload -Uz compinit &amp;&amp; compinit</code> in your <code class="literal">.zshrc</code>.
+Zsh&#8217;s interface is a bit more powerful than Bash&#8217;s:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git che&lt;tab&gt;
+check-attr        -- display gitattributes information
+check-ref-format  -- ensure that a reference name is well formed
+checkout          -- checkout branch or paths to working tree
+checkout-index    -- copy files from index to working directory
+cherry            -- find commits not merged upstream
+cherry-pick       -- apply changes introduced by some existing commits</code></pre>
+</figure>
+<p>Ambiguous tab-completions aren&#8217;t just listed; they have helpful descriptions, and you can graphically navigate the list by repeatedly hitting tab.
+This works with Git commands, their arguments, and names of things inside the repository (like refs and remotes), as well as filenames and all the other things Zsh knows how to tab-complete.</p>
+<p>Zsh ships with a framework for getting information from version control systems, called <code class="literal">vcs_info</code>.
+To include the branch name in the prompt on the right side, add these lines to your <code class="literal">~/.zshrc</code> file:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">autoload -Uz vcs_info
+precmd_vcs_info() { vcs_info }
+precmd_functions+=( precmd_vcs_info )
+setopt prompt_subst
+RPROMPT='${vcs_info_msg_0_}'
+# PROMPT='${vcs_info_msg_0_}%# '
+zstyle ':vcs_info:git:*' formats '%b'</code></pre>
+</figure>
+<p>This results in a display of the current branch on the right-hand side of the terminal window, whenever your shell is inside a Git repository.
+The left side is supported as well, of course; just uncomment the assignment to <code class="literal">PROMPT</code>.
+It looks a bit like this:</p>
+<figure class="image">
+<div class="content">
+<img src="images/zsh-prompt.png" alt="Customized `zsh` prompt" />
+</div>
+<figcaption>Figure 185. Customized <code class="literal">zsh</code> prompt</figcaption>
+</figure>
+<p>For more information on <code class="literal">vcs_info</code>, check out its documentation in the <code class="literal">zshcontrib(1)</code> manual page, or online at <a href="https://zsh.sourceforge.io/Doc/Release/User-Contributions.html#Version-Control-Information" class="link">https://zsh.sourceforge.io/Doc/Release/User-Contributions.html#Version-Control-Information</a>.</p>
+<p>Instead of <code class="literal">vcs_info</code>, you might prefer the prompt customization script that ships with Git, called <code class="literal">git-prompt.sh</code>; see <a href="https://github.com/git/git/blob/master/contrib/completion/git-prompt.sh" class="link">https://github.com/git/git/blob/master/contrib/completion/git-prompt.sh</a> for details.
+<code class="literal">git-prompt.sh</code> is compatible with both Bash and Zsh.</p>
+<p>Zsh is powerful enough that there are entire frameworks dedicated to making it better.
+One of them is called "oh-my-zsh", and it can be found at <a href="https://github.com/ohmyzsh/ohmyzsh" class="link">https://github.com/ohmyzsh/ohmyzsh</a>.
+oh-my-zsh&#8217;s plugin system comes with powerful Git tab-completion, and it has a variety of prompt "themes", many of which display version-control data.
+<a id="xref-oh_my_zsh_git" href="#oh_my_zsh_git" class="xref">An example of an oh-my-zsh theme</a> is just one example of what can be done with this system.</p>
+<figure id="oh_my_zsh_git" class="image">
+<div class="content">
+<img src="images/zsh-oh-my.png" alt="An example of an oh-my-zsh theme" />
+</div>
+<figcaption>Figure 186. An example of an oh-my-zsh theme</figcaption>
+</figure>
+</section>
+<section class="sect2" title="Git in PowerShell">
+<h2 id="_git_powershell">Git in PowerShell</h2>
+          <p>
+
+The legacy command-line terminal on Windows (<code class="literal">cmd.exe</code>) isn&#8217;t really capable of a customized Git experience, but if you&#8217;re using PowerShell, you&#8217;re in luck.
+This also works if you&#8217;re running PowerShell Core on Linux or macOS.
+A package called posh-git (<a href="https://github.com/dahlbyk/posh-git" class="link">https://github.com/dahlbyk/posh-git</a>) provides powerful tab-completion facilities, as well as an enhanced prompt to help you stay on top of your repository status.
+It looks like this:</p>
+<figure class="image">
+<div class="content">
+<img src="images/posh-git.png" alt="PowerShell with Posh-git" />
+</div>
+<figcaption>Figure 187. PowerShell with Posh-git</figcaption>
+</figure>
+<section class="sect3" title="Installation">
+<h3 id="_installation_3">Installation</h3>
+          <section class="sect4" title="Prerequisites (Windows only)">
+<h4 id="_prerequisites_windows_only">Prerequisites (Windows only)</h4>
+          <p>Before you&#8217;re able to run PowerShell scripts on your machine, you need to set your local <code class="literal">ExecutionPolicy</code> to <code class="literal">RemoteSigned</code> (basically, anything except <code class="literal">Undefined</code> and <code class="literal">Restricted</code>).
+If you choose <code class="literal">AllSigned</code> instead of <code class="literal">RemoteSigned</code>, also local scripts (your own) need to be digitally signed in order to be executed.
+With <code class="literal">RemoteSigned</code>, only scripts having the <code class="literal">ZoneIdentifier</code> set to <code class="literal">Internet</code> (were downloaded from the web) need to be signed, others not.
+If you&#8217;re an administrator and want to set it for all users on that machine, use <code class="literal">-Scope LocalMachine</code>.
+If you&#8217;re a normal user, without administrative rights, you can use <code class="literal">-Scope CurrentUser</code> to set it only for you.</p>
+<p>More about PowerShell Scopes: <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_scopes" class="link">https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_scopes</a>.</p>
+<p>More about PowerShell ExecutionPolicy: <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/set-executionpolicy" class="link">https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/set-executionpolicy</a>.</p>
+<p>To set the value of <code class="literal">ExecutionPolicy</code> to <code class="literal">RemoteSigned</code> for all users use the next command:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-powershell" data-lang="powershell">&gt; Set-ExecutionPolicy -Scope LocalMachine -ExecutionPolicy RemoteSigned -Force</code></pre>
+</figure>
+</section>
+<section class="sect4" title="PowerShell Gallery">
+<h4 id="_powershell_gallery">PowerShell Gallery</h4>
+          <p>If you have at least PowerShell 5 or PowerShell 4 with PackageManagement installed, you can use the package manager to install posh-git for you.</p>
+<p>More information about PowerShell Gallery: <a href="https://learn.microsoft.com/en-us/powershell/scripting/gallery/overview" class="link">https://learn.microsoft.com/en-us/powershell/scripting/gallery/overview</a>.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-powershell" data-lang="powershell">&gt; Install-Module posh-git -Scope CurrentUser -Force
+&gt; Install-Module posh-git -Scope CurrentUser -AllowPrerelease -Force # Newer beta version with PowerShell Core support</code></pre>
+</figure>
+<p>If you want to install posh-git for all users, use <code class="literal">-Scope AllUsers</code> instead and execute the command from an elevated PowerShell console.
+If the second command fails with an error like <code class="literal">Module 'PowerShellGet' was not installed by using Install-Module</code>, you&#8217;ll need to run another command first:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-powershell" data-lang="powershell">&gt; Install-Module PowerShellGet -Force -SkipPublisherCheck</code></pre>
+</figure>
+<p>Then you can go back and try again.
+This happens, because the modules that ship with Windows PowerShell are signed with a different publishment certificate.</p>
+</section>
+<section class="sect4" title="Update PowerShell Prompt">
+<h4 id="_update_powershell_prompt">Update PowerShell Prompt</h4>
+          <p>To include Git information in your prompt, the posh-git module needs to be imported.
+To have posh-git imported every time PowerShell starts, execute the <code class="literal">Add-PoshGitToProfile</code> command which will add the import statement into your <code class="literal">$profile</code> script.
+This script is executed everytime you open a new PowerShell console.
+Keep in mind, that there are multiple <code class="literal">$profile</code> scripts.
+E.g. one for the console and a separate one for the ISE.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-powershell" data-lang="powershell">&gt; Import-Module posh-git
+&gt; Add-PoshGitToProfile -AllHosts</code></pre>
+</figure>
+</section>
+<section class="sect4" title="From Source">
+<h4 id="_from_source">From Source</h4>
+          <p>Just download a posh-git release from <a href="https://github.com/dahlbyk/posh-git/releases" class="link">https://github.com/dahlbyk/posh-git/releases</a>, and uncompress it.
+Then import the module using the full path to the <code class="literal">posh-git.psd1</code> file:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-powershell" data-lang="powershell">&gt; Import-Module &lt;path-to-uncompress-folder&gt;\src\posh-git.psd1
+&gt; Add-PoshGitToProfile -AllHosts</code></pre>
+</figure>
+<p>This will add the proper line to your <code class="literal">profile.ps1</code> file, and posh-git will be active the next time you open PowerShell.</p>
+<p>For a description of the Git status summary information displayed in the prompt see: <a href="https://github.com/dahlbyk/posh-git/blob/master/README.md#git-status-summary-information" class="link">https://github.com/dahlbyk/posh-git/blob/master/README.md#git-status-summary-information</a>
+For more details on how to customize your posh-git prompt see: <a href="https://github.com/dahlbyk/posh-git/blob/master/README.md#customization-variables" class="link">https://github.com/dahlbyk/posh-git/blob/master/README.md#customization-variables</a>.</p>
+</section>
+</section>
+</section>
+<section class="sect2" title="Summary">
+<h2 id="_summary_14">Summary</h2>
+          <p>You&#8217;ve learned how to harness Git&#8217;s power from inside the tools that you use during your everyday work, and also how to access Git repositories from your own programs.</p>
+</section>
+</section>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Remote Branches – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch03-git-branching-6.html">
+    <meta name="webbook-page-number" content="24">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Remote Branches">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-9-5">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch03-git-branching-5.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch03-git-branching-7.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Remote Branches" id="section-1">
+<h2 id="_remote_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Remote Branches<a href="#_remote_branches" rel="bookmark" class="webbook" title="Link to Remote Branches" aria-label="Link to Remote Branches" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Remote references are references (pointers) in your remote repositories, including branches, tags, and so on.
+You can get a full list of remote references explicitly with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git ls-remote &lt;remote&gt;</code>, or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git remote show &lt;remote&gt;</code> for remote branches as well as more information.
+Nevertheless, a more common way is to take advantage of remote-tracking branches.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Remote-tracking branches are references to the state of remote branches.
+They’re local references that you can’t move; Git moves them for you whenever you do any network communication, to make sure they accurately represent the state of the remote repository.
+Think of them as bookmarks, to remind you where the branches in your remote repositories were the last time you connected to them.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Remote-tracking branch names take the form <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">&lt;remote&gt;/&lt;branch&gt;</code>.
+For instance, if you wanted to see what the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch on your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin</code> remote looked like as of the last time you communicated with it, you would check the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/master</code> branch.
+If you were working on an issue with a partner and they pushed up an <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code> branch, you might have your own local <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code> branch, but the branch on the server would be represented by the remote-tracking branch <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/iss53</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This may be a bit confusing, so let’s look at an example.
+Let’s say you have a Git server on your network at <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git.ourcompany.com</code>.
+If you clone from this, Git’s <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">clone</code> command automatically names it <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin</code> for you, pulls down all its data, creates a pointer to where its <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch is, and names it <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/master</code> locally.
+Git also gives you your own local <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch starting at the same place as origin’s <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch, so you have something to work from.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 webbook-box epubtype_notice" title="Note: “origin” is not special" data-webbook-epub-type="notice" id="sidebar-1">
+<h2 class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-center" id="h-18" tabindex="-1">“origin” is not special<a href="#h-18" rel="bookmark" class="webbook" title="Link to “origin” is not special" aria-label="Link to “origin” is not special" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Just like the branch name “master” does not have any special meaning in Git, neither does “origin”.
+While “master” is the default name for a starting branch when you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git init</code> which is the only reason it’s widely used, “origin” is the default name for a remote when you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clone</code>.
+If you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clone -o booyah</code> instead, then you will have <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">booyah/master</code> as your default remote branch.</p>
+</div>
+</aside>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/remote-branches-1.png" alt="Server and local repositories after cloning" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 30. Server and local repositories after cloning</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you do some work on your local <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch, and, in the meantime, someone else pushes to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git.ourcompany.com</code> and updates its <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch, then your histories move forward differently.
+Also, as long as you stay out of contact with your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin</code> server, your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/master</code> pointer doesn’t move.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/remote-branches-2.png" alt="Local and remote work can diverge" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 31. Local and remote work can diverge</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To synchronize your work with a given remote, you run a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fetch &lt;remote&gt;</code> command (in our case, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fetch origin</code>).
+This command looks up which server “origin” is (in this case, it’s <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git.ourcompany.com</code>), fetches any data from it that you don’t yet have, and updates your local database, moving your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/master</code> pointer to its new, more up-to-date position.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/remote-branches-3.png" alt="`git fetch` updates your remote-tracking branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 32. <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fetch</code> updates your remote-tracking branches</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To demonstrate having multiple remote servers and what remote branches for those remote projects look like, let’s assume you have another internal Git server that is used only for development by one of your sprint teams.
+This server is at <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git.team1.ourcompany.com</code>.
+You can add it as a new remote reference to the project you’re currently working on by running the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git remote add</code> command as we covered in <a href="ch02-git-basics-chapter.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Basics</a>.
+Name this remote <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">teamone</code>, which will be your shortname for that whole URL.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/remote-branches-4.png" alt="Adding another server as a remote" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 33. Adding another server as a remote</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now, you can run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fetch teamone</code> to fetch everything the remote <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">teamone</code> server has that you don’t have yet.
+Because that server has a subset of the data your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin</code> server has right now, Git fetches no data but sets a remote-tracking branch called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">teamone/master</code> to point to the commit that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">teamone</code> has as its <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/remote-branches-5.png" alt="Remote-tracking branch for `teamone/master`" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 34. Remote-tracking branch for <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">teamone/master</code></figcaption>
+</figure>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Pushing" id="section-2">
+<h3 id="_pushing_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Pushing<a href="#_pushing_branches" rel="bookmark" class="webbook" title="Link to Pushing" aria-label="Link to Pushing" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+When you want to share a branch with the world, you need to push it up to a remote to which you have write access.
+Your local branches aren’t automatically synchronized to the remotes you write to — you have to explicitly push the branches you want to share.
+That way, you can use private branches for work you don’t want to share, and push up only the topic branches you want to collaborate on.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you have a branch named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">serverfix</code> that you want to work on with others, you can push it up the same way you pushed your first branch.
+Run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git push &lt;remote&gt; &lt;branch&gt;</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git push origin serverfix
+Counting objects: 24, done.
+Delta compression using up to 8 threads.
+Compressing objects: 100% (15/15), done.
+Writing objects: 100% (24/24), 1.91 KiB | 0 bytes/s, done.
+Total 24 (delta 2), reused 0 (delta 0)
+To https://github.com/schacon/simplegit
+ * [new branch]      serverfix -&gt; serverfix</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is a bit of a shortcut.
+Git automatically expands the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">serverfix</code> branchname out to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refs/heads/serverfix:refs/heads/serverfix</code>, which means, “Take my <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">serverfix</code> local branch and push it to update the remote’s <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">serverfix</code> branch.”
+We’ll go over the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refs/heads/</code> part in detail in <a href="ch10-git-internals.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Internals</a>, but you can generally leave it off.
+You can also do <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git push origin serverfix:serverfix</code>, which does the same thing — it says, “Take my serverfix and make it the remote’s serverfix.”
+You can use this format to push a local branch into a remote branch that is named differently.
+If you didn’t want it to be called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">serverfix</code> on the remote, you could instead run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git push origin serverfix:awesomebranch</code> to push your local <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">serverfix</code> branch to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">awesomebranch</code> branch on the remote project.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 webbook-box epubtype_notice" title="Note: Don’t type your password every time" data-webbook-epub-type="notice" id="sidebar-2">
+<h2 class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-center" id="h-20" tabindex="-1">Don’t type your password every time<a href="#h-20" rel="bookmark" class="webbook" title="Link to Don’t type your password every time" aria-label="Link to Don’t type your password every time" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you’re using an HTTPS URL to push over, the Git server will ask you for your username and password for authentication.
+By default it will prompt you on the terminal for this information so the server can tell if you’re allowed to push.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you don’t want to type it every single time you push, you can set up a “credential cache”.
+The simplest is just to keep it in memory for a few minutes, which you can easily set up by running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git config --global credential.helper cache</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For more information on the various credential caching options available, see <a href="ch07-git-tools-15.html#_credential_caching" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Credential Storage</a>.</p>
+</div>
+</aside>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The next time one of your collaborators fetches from the server, they will get a reference to where the server’s version of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">serverfix</code> is under the remote branch <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/serverfix</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git fetch origin
+remote: Counting objects: 7, done.
+remote: Compressing objects: 100% (2/2), done.
+remote: Total 3 (delta 0), reused 3 (delta 0)
+Unpacking objects: 100% (3/3), done.
+From https://github.com/schacon/simplegit
+ * [new branch]      serverfix    -&gt; origin/serverfix</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s important to note that when you do a fetch that brings down new remote-tracking branches, you don’t automatically have local, editable copies of them.
+In other words, in this case, you don’t have a new <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">serverfix</code> branch — you have only an <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/serverfix</code> pointer that you can’t modify.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To merge this work into your current working branch, you can run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git merge origin/serverfix</code>.
+If you want your own <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">serverfix</code> branch that you can work on, you can base it off your remote-tracking branch:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout -b serverfix origin/serverfix
+Branch serverfix set up to track remote branch serverfix from origin.
+Switched to a new branch 'serverfix'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This gives you a local branch that you can work on that starts where <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/serverfix</code> is.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Tracking Branches" id="section-3">
+<h3 id="_tracking_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Tracking Branches<a href="#_tracking_branches" rel="bookmark" class="webbook" title="Link to Tracking Branches" aria-label="Link to Tracking Branches" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Checking out a local branch from a remote-tracking branch automatically creates what is called a “tracking branch” (and the branch it tracks is called an “upstream branch”).
+Tracking branches are local branches that have a direct relationship to a remote branch.
+If you’re on a tracking branch and type <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git pull</code>, Git automatically knows which server to fetch from and which branch to merge in.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When you clone a repository, it generally automatically creates a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch that tracks <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/master</code>.
+However, you can set up other tracking branches if you wish — ones that track branches on other remotes, or don’t track the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.
+The simple case is the example you just saw, running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout -b &lt;branch&gt; &lt;remote&gt;/&lt;branch&gt;</code>.
+This is a common enough operation that Git provides the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--track</code> shorthand:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout --track origin/serverfix
+Branch serverfix set up to track remote branch serverfix from origin.
+Switched to a new branch 'serverfix'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In fact, this is so common that there’s even a shortcut for that shortcut.
+If the branch name you’re trying to checkout (a) doesn’t exist and (b) exactly matches a name on only one remote, Git will create a tracking branch for you:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout serverfix
+Branch serverfix set up to track remote branch serverfix from origin.
+Switched to a new branch 'serverfix'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To set up a local branch with a different name than the remote branch, you can easily use the first version with a different local branch name:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-11">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout -b sf origin/serverfix
+Branch sf set up to track remote branch serverfix from origin.
+Switched to a new branch 'sf'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now, your local branch <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">sf</code> will automatically pull from <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/serverfix</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you already have a local branch and want to set it to a remote branch you just pulled down, or want to change the upstream branch you’re tracking, you can use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-u</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--set-upstream-to</code> option to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git branch</code> to explicitly set it at any time.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-12">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git branch -u origin/serverfix
+Branch serverfix set up to track remote branch serverfix from origin.</code></pre>
+</figure>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 webbook-box epubtype_notice" title="Note: Upstream shorthand" data-webbook-epub-type="notice" id="sidebar-3">
+<h2 class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-center" id="h-22" tabindex="-1">Upstream shorthand<a href="#h-22" rel="bookmark" class="webbook" title="Link to Upstream shorthand" aria-label="Link to Upstream shorthand" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When you have a tracking branch set up, you can reference its upstream branch with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">@{upstream}</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">@{u}</code> shorthand.
+So if you’re on the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch and it’s tracking <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/master</code>, you can say something like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git merge @{u}</code> instead of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git merge origin/master</code> if you wish.</p>
+</div>
+</aside>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want to see what tracking branches you have set up, you can use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-vv</code> option to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git branch</code>.
+This will list out your local branches with more information including what each branch is tracking and if your local branch is ahead, behind or both.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-13">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git branch -vv
+  iss53     7e424c3 [origin/iss53: ahead 2] Add forgotten brackets
+  master    1ae2a45 [origin/master] Deploy index fix
+* serverfix f8674d9 [teamone/server-fix-good: ahead 3, behind 1] This should do it
+  testing   5ea463a Try something new</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">So here we can see that our <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code> branch is tracking <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/iss53</code> and is “ahead” by two, meaning that we have two commits locally that are not pushed to the server.
+We can also see that our <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch is tracking <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin/master</code> and is up to date.
+Next we can see that our <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">serverfix</code> branch is tracking the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">server-fix-good</code> branch on our <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">teamone</code> server and is ahead by three and behind by one, meaning that there is one commit on the server we haven’t merged in yet and three commits locally that we haven’t pushed.
+Finally we can see that our <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">testing</code> branch is not tracking any remote branch.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s important to note that these numbers are only since the last time you fetched from each server.
+This command does not reach out to the servers, it’s telling you about what it has cached from these servers locally.
+If you want totally up to date ahead and behind numbers, you’ll need to fetch from all your remotes right before running this.
+You could do that like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-14">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git fetch --all; git branch -vv</code></pre>
+</figure>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Pulling" id="section-4">
+<h3 id="_pulling" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Pulling<a href="#_pulling" rel="bookmark" class="webbook" title="Link to Pulling" aria-label="Link to Pulling" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+While the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fetch</code> command will fetch all the changes on the server that you don’t have yet, it will not modify your working directory at all.
+It will simply get the data for you and let you merge it yourself.
+However, there is a command called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git pull</code> which is essentially a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fetch</code> immediately followed by a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git merge</code> in most cases.
+If you have a tracking branch set up as demonstrated in the last section, either by explicitly setting it or by having it created for you by the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">clone</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> commands, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git pull</code> will look up what server and branch your current branch is tracking, fetch from that server and then try to merge in that remote branch.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Deleting Remote Branches" id="section-5">
+<h3 id="_delete_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Deleting Remote Branches<a href="#_delete_branches" rel="bookmark" class="webbook" title="Link to Deleting Remote Branches" aria-label="Link to Deleting Remote Branches" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Suppose you’re done with a remote branch — say you and your collaborators are finished with a feature and have merged it into your remote’s <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch (or whatever branch your stable codeline is in).
+You can delete a remote branch using the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--delete</code> option to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git push</code>.
+If you want to delete your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">serverfix</code> branch from the server, you run the following:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-15">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git push origin --delete serverfix
+To https://github.com/schacon/simplegit
+ - [deleted]         serverfix</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Basically all this does is to remove the pointer from the server.
+The Git server will generally keep the data there for a while until a garbage collection runs, so if it was accidentally deleted, it’s often easy to recover.</p>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch03-git-branching-5.html" rel="prev" title="Previous: Branching Workflows" aria-label="Previous: Branching Workflows">Previous</a>
+        <a id="webbook-next-document" href="ch03-git-branching-7.html" title="Next: Rebasing" aria-label="Next: Rebasing" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

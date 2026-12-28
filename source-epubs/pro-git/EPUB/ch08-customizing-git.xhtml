@@ -1,0 +1,1199 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xmlns:mml="http://www.w3.org/1998/Math/MathML" xml:lang="en" lang="en">
+<head>
+<title>Customizing Git</title>
+<link rel="stylesheet" type="text/css" href="styles/epub3.css"/>
+<link rel="stylesheet" type="text/css" href="styles/epub3-css3-only.css" media="(min-device-width: 0px)"/>
+<script type="text/javascript"><![CDATA[
+document.addEventListener('DOMContentLoaded', function(event, reader) {
+  if (!(reader = navigator.epubReadingSystem)) {
+    if (navigator.userAgent.indexOf(' calibre/') >= 0) reader = { name: 'calibre-desktop' };
+    else if (window.parent == window || !(reader = window.parent.navigator.epubReadingSystem)) return;
+  }
+  document.body.setAttribute('class', reader.name.toLowerCase().replace(/ /g, '-'));
+});
+]]></script>
+</head>
+<body>
+<section class="chapter" title="Customizing Git" id="ch08-customizing-git">
+<header class="chapter-header">
+<h1 class="chapter-title"><small class="subtitle">Customizing Git</small></h1>
+</header>
+        <p>So far, we&#8217;ve covered the basics of how Git works and how to use it, and we&#8217;ve introduced a number of tools that Git provides to help you use it easily and efficiently.
+In this chapter, we&#8217;ll see how you can make Git operate in a more customized fashion, by introducing several important configuration settings and the hooks system.
+With these tools, it&#8217;s easy to get Git to work exactly the way you, your company, or your group needs it to.</p>
+<section class="sect2" title="Git Configuration">
+<h2 id="_git_config">Git Configuration</h2>
+          <p>
+As you read briefly in <a id="xref--ch01-getting-started" href="ch01-getting-started.xhtml" class="xref">Getting Started</a>, you can specify Git configuration settings with the <code class="literal">git config</code> command.
+One of the first things you did was set up your name and email address:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global user.name "John Doe"
+$ git config --global user.email johndoe@example.com</code></pre>
+</figure>
+<p>Now you&#8217;ll learn a few of the more interesting options that you can set in this manner to customize your Git usage.</p>
+<p>First, a quick review: Git uses a series of configuration files to determine non-default behavior that you may want.
+The first place Git looks for these values is in the system-wide <code class="literal">[path]/etc/gitconfig</code> file, which contains settings that are applied to every user on the system and all of their repositories.
+If you pass the option <code class="literal">--system</code> to <code class="literal">git config</code>, it reads and writes from this file specifically.</p>
+<p>The next place Git looks is the <code class="literal">~/.gitconfig</code> (or <code class="literal">~/.config/git/config</code>) file, which is specific to each user.
+You can make Git read and write to this file by passing the <code class="literal">--global</code> option.</p>
+<p>Finally, Git looks for configuration values in the configuration file in the Git directory (<code class="literal">.git/config</code>) of whatever repository you&#8217;re currently using.
+These values are specific to that single repository, and represent passing the <code class="literal">--local</code> option to <code class="literal">git config</code>.
+If you don&#8217;t specify which level you want to work with, this is the default.</p>
+<p>Each of these “levels” (system, global, local) overwrites values in the previous level, so values in <code class="literal">.git/config</code> trump those in <code class="literal">[path]/etc/gitconfig</code>, for instance.</p>
+<aside class="admonition note" title="Note" epub:type="notice">
+<div class="content">
+<p>Git&#8217;s configuration files are plain-text, so you can also set these values by manually editing the file and inserting the correct syntax.
+It&#8217;s generally easier to run the <code class="literal">git config</code> command, though.</p>
+</div>
+</aside>
+<section class="sect3" title="Basic Client Configuration">
+<h3 id="_basic_client_configuration">Basic Client Configuration</h3>
+          <p>The configuration options recognized by Git fall into two categories: client-side and server-side.
+The majority of the options are client-side&#8201;&#8212;&#8201;configuring your personal working preferences.
+Many, <em>many</em> configuration options are supported, but a large fraction of them are useful only in certain edge cases; we&#8217;ll cover just the most common and useful options here.
+If you want to see a list of all the options your version of Git recognizes, you can run:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ man git-config</code></pre>
+</figure>
+<p>This command lists all the available options in quite a bit of detail.
+You can also find this reference material at <a href="https://git-scm.com/docs/git-config" class="link">https://git-scm.com/docs/git-config</a>.</p>
+<aside class="admonition note" title="Note" epub:type="notice">
+<div class="content">
+<p>For advanced use cases you may want to look up "Conditional includes" in the documentation mentioned above.</p>
+</div>
+</aside>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;core.editor&lt;/code&gt;">
+<h4 id="_core_editor"><code class="literal">core.editor</code></h4>
+          <p>
+By default, Git uses whatever you&#8217;ve set as your default text editor via one of the shell environment variables <code class="literal">VISUAL</code> or <code class="literal">EDITOR</code>, or else falls back to the <code class="literal">vi</code> editor to create and edit your commit and tag messages.
+To change that default to something else, you can use the <code class="literal">core.editor</code> setting:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global core.editor emacs</code></pre>
+</figure>
+<p>Now, no matter what is set as your default shell editor, Git will fire up Emacs to edit messages.</p>
+</section>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;commit.template&lt;/code&gt;">
+<h4 id="_commit_template"><code class="literal">commit.template</code></h4>
+          <p>
+If you set this to the path of a file on your system, Git will use that file as the default initial message when you commit.
+The value in creating a custom commit template is that you can use it to remind yourself (or others) of the proper format and style when creating a commit message.</p>
+<p>For instance, consider a template file at <code class="literal">~/.gitmessage.txt</code> that looks like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-text" data-lang="text">Subject line (try to keep under 50 characters)
+
+Multi-line description of commit,
+feel free to be detailed.
+
+[Ticket: X]</code></pre>
+</figure>
+<p>Note how this commit template reminds the committer to keep the subject line short (for the sake of <code class="literal">git log --oneline</code> output), to add further detail under that, and to refer to an issue or bug tracker ticket number if one exists.</p>
+<p>To tell Git to use it as the default message that appears in your editor when you run <code class="literal">git commit</code>, set the <code class="literal">commit.template</code> configuration value:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global commit.template ~/.gitmessage.txt
+$ git commit</code></pre>
+</figure>
+<p>Then, your editor will open to something like this for your placeholder commit message when you commit:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-text" data-lang="text">Subject line (try to keep under 50 characters)
+
+Multi-line description of commit,
+feel free to be detailed.
+
+[Ticket: X]
+# Please enter the commit message for your changes. Lines starting
+# with '#' will be ignored, and an empty message aborts the commit.
+# On branch master
+# Changes to be committed:
+#   (use "git reset HEAD &lt;file&gt;..." to unstage)
+#
+# modified:   lib/test.rb
+#
+~
+~
+".git/COMMIT_EDITMSG" 14L, 297C</code></pre>
+</figure>
+<p>If your team has a commit-message policy, then putting a template for that policy on your system and configuring Git to use it by default can help increase the chance of that policy being followed regularly.</p>
+</section>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;core.pager&lt;/code&gt;">
+<h4 id="_core_pager"><code class="literal">core.pager</code></h4>
+          <p>
+This setting determines which pager is used when Git pages output such as <code class="literal">log</code> and <code class="literal">diff</code>.
+You can set it to <code class="literal">more</code> or to your favorite pager (by default, it&#8217;s <code class="literal">less</code>), or you can turn it off by setting it to a blank string:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global core.pager ''</code></pre>
+</figure>
+<p>If you run that, Git will print the entire output of all commands, no matter how long they are.</p>
+</section>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;user.signingkey&lt;/code&gt;">
+<h4 id="_user_signingkey"><code class="literal">user.signingkey</code></h4>
+          <p>
+If you&#8217;re making signed annotated tags (as discussed in <a id="xref--ch07-git-tools--_signing" href="ch07-git-tools.xhtml#_signing" class="xref">Signing Your Work</a>), setting your GPG signing key as a configuration setting makes things easier.
+Set your key ID like so:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global user.signingkey &lt;gpg-key-id&gt;</code></pre>
+</figure>
+<p>Now, you can sign tags without having to specify your key every time with the <code class="literal">git tag</code> command:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git tag -s &lt;tag-name&gt;</code></pre>
+</figure>
+</section>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;core.excludesfile&lt;/code&gt;">
+<h4 id="_core_excludesfile"><code class="literal">core.excludesfile</code></h4>
+          <p>
+You can put patterns in your project&#8217;s <code class="literal">.gitignore</code> file to have Git not see them as untracked files or try to stage them when you run <code class="literal">git add</code> on them, as discussed in <a id="xref--ch02-git-basics-chapter--_ignoring" href="ch02-git-basics-chapter.xhtml#_ignoring" class="xref">Ignoring Files</a>.</p>
+<p>But sometimes you want to ignore certain files for all repositories that you work with.
+If your computer is running macOS, you&#8217;re probably familiar with <code class="literal">.DS_Store</code> files.
+If your preferred editor is Emacs or Vim, you know about filenames that end with a <code class="literal">~</code> or <code class="literal">.swp</code>.</p>
+<p>This setting lets you write a kind of global <code class="literal">.gitignore</code> file.
+If you create a <code class="literal">~/.gitignore_global</code> file with these contents:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">*~
+.*.swp
+.DS_Store</code></pre>
+</figure>
+<p>…and you run <code class="literal">git config --global core.excludesfile ~/.gitignore_global</code>, Git will never again bother you about those files.</p>
+</section>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;help.autocorrect&lt;/code&gt;">
+<h4 id="_help_autocorrect"><code class="literal">help.autocorrect</code></h4>
+          <p>
+If you mistype a command, it shows you something like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git chekcout master
+git: 'chekcout' is not a git command. See 'git --help'.
+
+The most similar command is
+    checkout</code></pre>
+</figure>
+<p>Git helpfully tries to figure out what you meant, but it still refuses to do it.
+If you set <code class="literal">help.autocorrect</code> to 1, Git will actually run this command for you:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git chekcout master
+WARNING: You called a Git command named 'chekcout', which does not exist.
+Continuing under the assumption that you meant 'checkout'
+in 0.1 seconds automatically...</code></pre>
+</figure>
+<p>Note that “0.1 seconds” business.
+<code class="literal">help.autocorrect</code> is actually an integer which represents tenths of a second.
+So if you set it to 50, Git will give you 5 seconds to change your mind before executing the autocorrected command.</p>
+</section>
+</section>
+<section class="sect3" title="Colors in Git">
+<h3 id="_colors_in_git">Colors in Git</h3>
+          <p>
+Git fully supports colored terminal output, which greatly aids in visually parsing command output quickly and easily.
+A number of options can help you set the coloring to your preference.</p>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;color.ui&lt;/code&gt;">
+<h4 id="_color_ui"><code class="literal">color.ui</code></h4>
+          <p>Git automatically colors most of its output, but there&#8217;s a master switch if you don&#8217;t like this behavior.
+To turn off all Git&#8217;s colored terminal output, do this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global color.ui false</code></pre>
+</figure>
+<p>The default setting is <code class="literal">auto</code>, which colors output when it&#8217;s going straight to a terminal, but omits the color-control codes when the output is redirected to a pipe or a file.</p>
+<p>You can also set it to <code class="literal">always</code> to ignore the difference between terminals and pipes.
+You&#8217;ll rarely want this; in most scenarios, if you want color codes in your redirected output, you can instead pass a <code class="literal">--color</code> flag to the Git command to force it to use color codes.
+The default setting is almost always what you&#8217;ll want.</p>
+</section>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;color.*&lt;/code&gt;">
+<h4 id="_color"><code class="literal">color.*</code></h4>
+          <p>If you want to be more specific about which commands are colored and how, Git provides verb-specific coloring settings.
+Each of these can be set to <code class="literal">true</code>, <code class="literal">false</code>, or <code class="literal">always</code>:</p>
+<figure class="literalblock">
+
+<div class="content"><pre class="screen">color.branch
+color.diff
+color.interactive
+color.status</pre></div>
+</figure>
+<p>In addition, each of these has subsettings you can use to set specific colors for parts of the output, if you want to override each color.
+For example, to set the meta information in your diff output to blue foreground, black background, and bold text, you can run:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global color.diff.meta "blue black bold"</code></pre>
+</figure>
+<p>You can set the color to any of the following values: <code class="literal">normal</code>, <code class="literal">black</code>, <code class="literal">red</code>, <code class="literal">green</code>, <code class="literal">yellow</code>, <code class="literal">blue</code>, <code class="literal">magenta</code>, <code class="literal">cyan</code>, or <code class="literal">white</code>.
+If you want an attribute like bold in the previous example, you can choose from <code class="literal">bold</code>, <code class="literal">dim</code>, <code class="literal">ul</code> (underline), <code class="literal">blink</code>, and <code class="literal">reverse</code> (swap foreground and background).</p>
+</section>
+</section>
+<section class="sect3" title="External Merge and Diff Tools">
+<h3 id="_external_merge_tools">External Merge and Diff Tools</h3>
+          <p>
+Although Git has an internal implementation of diff, which is what we&#8217;ve been showing in this book, you can set up an external tool instead.
+You can also set up a graphical merge-conflict-resolution tool instead of having to resolve conflicts manually.
+We&#8217;ll demonstrate setting up the Perforce Visual Merge Tool (P4Merge) to do your diffs and merge resolutions, because it&#8217;s a nice graphical tool and it&#8217;s free.</p>
+<p>If you want to try this out, P4Merge works on all major platforms, so you should be able to do so.
+We&#8217;ll use path names in the examples that work on macOS and Linux systems; for Windows, you&#8217;ll have to change <code class="literal">/usr/local/bin</code> to an executable path in your environment.</p>
+<p>To begin, <a href="https://www.perforce.com/products/helix-core-apps/merge-diff-tool-p4merge" class="link">download P4Merge from Perforce</a>.
+Next, you&#8217;ll set up external wrapper scripts to run your commands.
+We&#8217;ll use the macOS path for the executable; in other systems, it will be where your <code class="literal">p4merge</code> binary is installed.
+Set up a merge wrapper script named <code class="literal">extMerge</code> that calls your binary with all the arguments provided:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ cat /usr/local/bin/extMerge
+#!/bin/sh
+/Applications/p4merge.app/Contents/MacOS/p4merge $*</code></pre>
+</figure>
+<p>The diff wrapper checks to make sure seven arguments are provided and passes two of them to your merge script.
+By default, Git passes the following arguments to the diff program:</p>
+<figure class="listing">
+        <pre class="highlight"><code>path old-file old-hex old-mode new-file new-hex new-mode</code></pre>
+</figure>
+<p>Because you only want the <code class="literal">old-file</code> and <code class="literal">new-file</code> arguments, you use the wrapper script to pass the ones you need.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ cat /usr/local/bin/extDiff
+#!/bin/sh
+[ $# -eq 7 ] &amp;&amp; /usr/local/bin/extMerge "$2" "$5"</code></pre>
+</figure>
+<p>You also need to make sure these tools are executable:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ sudo chmod +x /usr/local/bin/extMerge
+$ sudo chmod +x /usr/local/bin/extDiff</code></pre>
+</figure>
+<p>Now you can set up your config file to use your custom merge resolution and diff tools.
+This takes a number of custom settings: <code class="literal">merge.tool</code> to tell Git what strategy to use, <code class="literal">mergetool.&lt;tool&gt;.cmd</code> to specify how to run the command, <code class="literal">mergetool.&lt;tool&gt;.trustExitCode</code> to tell Git if the exit code of that program indicates a successful merge resolution or not, and <code class="literal">diff.external</code> to tell Git what command to run for diffs.
+So, you can either run four config commands:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global merge.tool extMerge
+$ git config --global mergetool.extMerge.cmd \
+  'extMerge "$BASE" "$LOCAL" "$REMOTE" "$MERGED"'
+$ git config --global mergetool.extMerge.trustExitCode false
+$ git config --global diff.external extDiff</code></pre>
+</figure>
+<p>or you can edit your <code class="literal">~/.gitconfig</code> file to add these lines:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">[merge]
+  tool = extMerge
+[mergetool "extMerge"]
+  cmd = extMerge "$BASE" "$LOCAL" "$REMOTE" "$MERGED"
+  trustExitCode = false
+[diff]
+  external = extDiff</code></pre>
+</figure>
+<p>After all this is set, if you run diff commands such as this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git diff 32d1776b1^ 32d1776b1</code></pre>
+</figure>
+<p>Instead of getting the diff output on the command line, Git fires up P4Merge, which looks something like this:</p>
+<figure class="image">
+<div class="content">
+<img src="images/p4merge.png" alt="P4Merge" />
+</div>
+<figcaption>Figure 168. P4Merge</figcaption>
+</figure>
+<p>If you try to merge two branches and subsequently have merge conflicts, you can run the command <code class="literal">git mergetool</code>; it starts P4Merge to let you resolve the conflicts through that GUI tool.</p>
+<p>The nice thing about this wrapper setup is that you can change your diff and merge tools easily.
+For example, to change your <code class="literal">extDiff</code> and <code class="literal">extMerge</code> tools to run the KDiff3 tool instead, all you have to do is edit your <code class="literal">extMerge</code> file:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ cat /usr/local/bin/extMerge
+#!/bin/sh
+/Applications/kdiff3.app/Contents/MacOS/kdiff3 $*</code></pre>
+</figure>
+<p>Now, Git will use the KDiff3 tool for diff viewing and merge conflict resolution.</p>
+<p>Git comes preset to use a number of other merge-resolution tools without your having to set up the cmd configuration.
+To see a list of the tools it supports, try this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git mergetool --tool-help
+'git mergetool --tool=&lt;tool&gt;' may be set to one of the following:
+        emerge
+        gvimdiff
+        gvimdiff2
+        opendiff
+        p4merge
+        vimdiff
+        vimdiff2
+
+The following tools are valid, but not currently available:
+        araxis
+        bc3
+        codecompare
+        deltawalker
+        diffmerge
+        diffuse
+        ecmerge
+        kdiff3
+        meld
+        tkdiff
+        tortoisemerge
+        xxdiff
+
+Some of the tools listed above only work in a windowed
+environment. If run in a terminal-only session, they will fail.</code></pre>
+</figure>
+<p>If you&#8217;re not interested in using KDiff3 for diff but rather want to use it just for merge resolution, and the kdiff3 command is in your path, then you can run:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global merge.tool kdiff3</code></pre>
+</figure>
+<p>If you run this instead of setting up the <code class="literal">extMerge</code> and <code class="literal">extDiff</code> files, Git will use KDiff3 for merge resolution and the normal Git diff tool for diffs.</p>
+</section>
+<section class="sect3" title="Formatting and Whitespace">
+<h3 id="_formatting_and_whitespace">Formatting and Whitespace</h3>
+          <p>
+Formatting and whitespace issues are some of the more frustrating and subtle problems that many developers encounter when collaborating, especially cross-platform.
+It&#8217;s very easy for patches or other collaborated work to introduce subtle whitespace changes because editors silently introduce them, and if your files ever touch a Windows system, their line endings might be replaced.
+Git has a few configuration options to help with these issues.</p>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;core.autocrlf&lt;/code&gt;">
+<h4 id="_core_autocrlf"><code class="literal">core.autocrlf</code></h4>
+          <p>
+If you&#8217;re programming on Windows and working with people who are not (or vice-versa), you&#8217;ll probably run into line-ending issues at some point.
+This is because Windows uses both a carriage-return character and a linefeed character for newlines in its files, whereas macOS and Linux systems use only the linefeed character.
+This is a subtle but incredibly annoying fact of cross-platform work; many editors on Windows silently replace existing LF-style line endings with CRLF, or insert both line-ending characters when the user hits the enter key.</p>
+<p>Git can handle this by auto-converting CRLF line endings into LF when you add a file to the index, and vice versa when it checks out code onto your filesystem.
+You can turn on this functionality with the <code class="literal">core.autocrlf</code> setting.
+If you&#8217;re on a Windows machine, set it to <code class="literal">true</code>&#8201;&#8212;&#8201;this converts LF endings into CRLF when you check out code:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global core.autocrlf true</code></pre>
+</figure>
+<p>If you&#8217;re on a Linux or macOS system that uses LF line endings, then you don&#8217;t want Git to automatically convert them when you check out files; however, if a file with CRLF endings accidentally gets introduced, then you may want Git to fix it.
+You can tell Git to convert CRLF to LF on commit but not the other way around by setting <code class="literal">core.autocrlf</code> to <code class="literal">input</code>:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global core.autocrlf input</code></pre>
+</figure>
+<p>This setup should leave you with CRLF endings in Windows checkouts, but LF endings on macOS and Linux systems and in the repository.</p>
+<p>If you&#8217;re a Windows programmer doing a Windows-only project, then you can turn off this functionality, recording the carriage returns in the repository by setting the config value to <code class="literal">false</code>:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global core.autocrlf false</code></pre>
+</figure>
+</section>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;core.whitespace&lt;/code&gt;">
+<h4 id="_core_whitespace"><code class="literal">core.whitespace</code></h4>
+          <p>Git comes preset to detect and fix some whitespace issues.
+It can look for six primary whitespace issues&#8201;&#8212;&#8201;three are enabled by default and can be turned off, and three are disabled by default but can be activated.</p>
+<p>The three that are turned on by default are <code class="literal">blank-at-eol</code>, which looks for spaces at the end of a line; <code class="literal">blank-at-eof</code>, which notices blank lines at the end of a file; and <code class="literal">space-before-tab</code>, which looks for spaces before tabs at the beginning of a line.</p>
+<p>The three that are disabled by default but can be turned on are <code class="literal">indent-with-non-tab</code>, which looks for lines that begin with spaces instead of tabs (and is controlled by the <code class="literal">tabwidth</code> option); <code class="literal">tab-in-indent</code>, which watches for tabs in the indentation portion of a line; and <code class="literal">cr-at-eol</code>, which tells Git that carriage returns at the end of lines are OK.</p>
+<p>You can tell Git which of these you want enabled by setting <code class="literal">core.whitespace</code> to the values you want on or off, separated by commas.
+You can disable an option by prepending a <code class="literal">-</code> in front of its name, or use the default value by leaving it out of the setting string entirely.
+For example, if you want all but <code class="literal">space-before-tab</code> to be set, you can do this (with <code class="literal">trailing-space</code> being a short-hand to cover both <code class="literal">blank-at-eol</code> and <code class="literal">blank-at-eof</code>):</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global core.whitespace \
+    trailing-space,-space-before-tab,indent-with-non-tab,tab-in-indent,cr-at-eol</code></pre>
+</figure>
+<p>Or you can specify the customizing part only:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global core.whitespace \
+    -space-before-tab,indent-with-non-tab,tab-in-indent,cr-at-eol</code></pre>
+</figure>
+<p>Git will detect these issues when you run a <code class="literal">git diff</code> command and try to color them so you can possibly fix them before you commit.
+It will also use these values to help you when you apply patches with <code class="literal">git apply</code>.
+When you&#8217;re applying patches, you can ask Git to warn you if it&#8217;s applying patches with the specified whitespace issues:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git apply --whitespace=warn &lt;patch&gt;</code></pre>
+</figure>
+<p>Or you can have Git try to automatically fix the issue before applying the patch:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git apply --whitespace=fix &lt;patch&gt;</code></pre>
+</figure>
+<p>These options apply to the <code class="literal">git rebase</code> command as well.
+If you&#8217;ve committed whitespace issues but haven&#8217;t yet pushed upstream, you can run <code class="literal">git rebase --whitespace=fix</code> to have Git automatically fix whitespace issues as it&#8217;s rewriting the patches.</p>
+</section>
+</section>
+<section class="sect3" title="Server Configuration">
+<h3 id="_server_configuration">Server Configuration</h3>
+          <p>Not nearly as many configuration options are available for the server side of Git, but there are a few interesting ones you may want to take note of.</p>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;receive.fsckObjects&lt;/code&gt;">
+<h4 id="_receive_fsckobjects"><code class="literal">receive.fsckObjects</code></h4>
+          <p>Git is capable of making sure every object received during a push still matches its SHA-1 checksum and points to valid objects.
+However, it doesn&#8217;t do this by default; it&#8217;s a fairly expensive operation, and might slow down the operation, especially on large repositories or pushes.
+If you want Git to check object consistency on every push, you can force it to do so by setting <code class="literal">receive.fsckObjects</code> to true:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --system receive.fsckObjects true</code></pre>
+</figure>
+<p>Now, Git will check the integrity of your repository before each push is accepted to make sure faulty (or malicious) clients aren&#8217;t introducing corrupt data.</p>
+</section>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;receive.denyNonFastForwards&lt;/code&gt;">
+<h4 id="_receive_denynonfastforwards"><code class="literal">receive.denyNonFastForwards</code></h4>
+          <p>If you rebase commits that you&#8217;ve already pushed and then try to push again, or otherwise try to push a commit to a remote branch that doesn&#8217;t contain the commit that the remote branch currently points to, you&#8217;ll be denied.
+This is generally good policy; but in the case of the rebase, you may determine that you know what you&#8217;re doing and can force-update the remote branch with a <code class="literal">-f</code> flag to your push command.</p>
+<p>To tell Git to refuse force-pushes, set <code class="literal">receive.denyNonFastForwards</code>:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --system receive.denyNonFastForwards true</code></pre>
+</figure>
+<p>The other way you can do this is via server-side receive hooks, which we&#8217;ll cover in a bit.
+That approach lets you do more complex things like deny non-fast-forwards to a certain subset of users.</p>
+</section>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;receive.denyDeletes&lt;/code&gt;">
+<h4 id="_receive_denydeletes"><code class="literal">receive.denyDeletes</code></h4>
+          <p>One of the workarounds to the <code class="literal">denyNonFastForwards</code> policy is for the user to delete the branch and then push it back up with the new reference.
+To avoid this, set <code class="literal">receive.denyDeletes</code> to true:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --system receive.denyDeletes true</code></pre>
+</figure>
+<p>This denies any deletion of branches or tags&#8201;&#8212;&#8201;no user can do it.
+To remove remote branches, you must remove the ref files from the server manually.
+There are also more interesting ways to do this on a per-user basis via ACLs, as you&#8217;ll learn in <a id="xref-_an_example_git_enforced_policy" href="#_an_example_git_enforced_policy" class="xref">An Example Git-Enforced Policy</a>.</p>
+</section>
+</section>
+</section>
+<section class="sect2" title="Git Attributes">
+<h2 id="_git_attributes">Git Attributes</h2>
+          <p>
+Some of these settings can also be specified for a path, so that Git applies those settings only for a subdirectory or subset of files.
+These path-specific settings are called Git attributes and are set either in a <code class="literal">.gitattributes</code> file in one of your directories (normally the root of your project) or in the <code class="literal">.git/info/attributes</code> file if you don&#8217;t want the attributes file committed with your project.</p>
+<p>Using attributes, you can do things like specify separate merge strategies for individual files or directories in your project, tell Git how to diff non-text files, or have Git filter content before you check it into or out of Git.
+In this section, you&#8217;ll learn about some of the attributes you can set on your paths in your Git project and see a few examples of using this feature in practice.</p>
+<section class="sect3" title="Binary Files">
+<h3 id="_binary_files">Binary Files</h3>
+          <p>
+One cool trick for which you can use Git attributes is telling Git which files are binary (in cases it otherwise may not be able to figure out) and giving Git special instructions about how to handle those files.
+For instance, some text files may be machine generated and not diffable, whereas some binary files can be diffed.
+You&#8217;ll see how to tell Git which is which.</p>
+<section class="sect4" title="Identifying Binary Files">
+<h4 id="_identifying_binary_files">Identifying Binary Files</h4>
+          <p>Some files look like text files but for all intents and purposes are to be treated as binary data.
+For instance, Xcode projects on macOS contain a file that ends in <code class="literal">.pbxproj</code>, which is basically a JSON (plain-text JavaScript data format) dataset written out to disk by the IDE, which records your build settings and so on.
+Although it&#8217;s technically a text file (because it&#8217;s all UTF-8), you don&#8217;t want to treat it as such because it&#8217;s really a lightweight database – you can&#8217;t merge the contents if two people change it, and diffs generally aren&#8217;t helpful.
+The file is meant to be consumed by a machine.
+In essence, you want to treat it like a binary file.</p>
+<p>To tell Git to treat all <code class="literal">pbxproj</code> files as binary data, add the following line to your <code class="literal">.gitattributes</code> file:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">*.pbxproj binary</code></pre>
+</figure>
+<p>Now, Git won&#8217;t try to convert or fix CRLF issues; nor will it try to compute or print a diff for changes in this file when you run <code class="literal">git show</code> or <code class="literal">git diff</code> on your project.</p>
+</section>
+<section class="sect4" title="Diffing Binary Files">
+<h4 id="_diffing_binary_files">Diffing Binary Files</h4>
+          <p>You can also use the Git attributes functionality to effectively diff binary files.
+You do this by telling Git how to convert your binary data to a text format that can be compared via the normal diff.</p>
+<p>First, you&#8217;ll use this technique to solve one of the most annoying problems known to humanity: version-controlling Microsoft Word documents.
+If you want to version-control Word documents, you can stick them in a Git repository and commit every once in a while; but what good does that do?
+If you run <code class="literal">git diff</code> normally, you only see something like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git diff
+diff --git a/chapter1.docx b/chapter1.docx
+index 88839c4..4afcb7c 100644
+Binary files a/chapter1.docx and b/chapter1.docx differ</code></pre>
+</figure>
+<p>You can&#8217;t directly compare two versions unless you check them out and scan them manually, right?
+It turns out you can do this fairly well using Git attributes.
+Put the following line in your <code class="literal">.gitattributes</code> file:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">*.docx diff=word</code></pre>
+</figure>
+<p>This tells Git that any file that matches this pattern (<code class="literal">.docx</code>) should use the “word” filter when you try to view a diff that contains changes.
+What is the “word” filter?
+You have to set it up.
+Here you&#8217;ll configure Git to use the <code class="literal">docx2txt</code> program to convert Word documents into readable text files, which it will then diff properly.</p>
+<p>First, you&#8217;ll need to install <code class="literal">docx2txt</code>; you can download it from <a href="https://sourceforge.net/projects/docx2txt" class="link">https://sourceforge.net/projects/docx2txt</a>.
+Follow the instructions in the <code class="literal">INSTALL</code> file to put it somewhere your shell can find it.
+Next, you&#8217;ll write a wrapper script to convert output to the format Git expects.
+Create a file that&#8217;s somewhere in your path called <code class="literal">docx2txt</code>, and add these contents:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">#!/bin/bash
+docx2txt.pl "$1" -</code></pre>
+</figure>
+<p>Don&#8217;t forget to <code class="literal">chmod a+x</code> that file.
+Finally, you can configure Git to use this script:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config diff.word.textconv docx2txt</code></pre>
+</figure>
+<p>Now Git knows that if it tries to do a diff between two snapshots, and any of the files end in <code class="literal">.docx</code>, it should run those files through the “word” filter, which is defined as the <code class="literal">docx2txt</code> program.
+This effectively makes nice text-based versions of your Word files before attempting to diff them.</p>
+<p>Here&#8217;s an example: Chapter 1 of this book was converted to Word format and committed in a Git repository.
+Then a new paragraph was added.
+Here&#8217;s what <code class="literal">git diff</code> shows:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git diff
+diff --git a/chapter1.docx b/chapter1.docx
+index 0b013ca..ba25db5 100644
+--- a/chapter1.docx
++++ b/chapter1.docx
+@@ -2,6 +2,7 @@
+ This chapter will be about getting started with Git. We will begin at the beginning by explaining some background on version control tools, then move on to how to get Git running on your system and finally how to get it setup to start working with. At the end of this chapter you should understand why Git is around, why you should use it and you should be all setup to do so.
+ 1.1. About Version Control
+ What is "version control", and why should you care? Version control is a system that records changes to a file or set of files over time so that you can recall specific versions later. For the examples in this book you will use software source code as the files being version controlled, though in reality you can do this with nearly any type of file on a computer.
++Testing: 1, 2, 3.
+ If you are a graphic or web designer and want to keep every version of an image or layout (which you would most certainly want to), a Version Control System (VCS) is a very wise thing to use. It allows you to revert files back to a previous state, revert the entire project back to a previous state, compare changes over time, see who last modified something that might be causing a problem, who introduced an issue and when, and more. Using a VCS also generally means that if you screw things up or lose files, you can easily recover. In addition, you get all this for very little overhead.
+ 1.1.1. Local Version Control Systems
+ Many people's version-control method of choice is to copy files into another directory (perhaps a time-stamped directory, if they're clever). This approach is very common because it is so simple, but it is also incredibly error prone. It is easy to forget which directory you're in and accidentally write to the wrong file or copy over files you don't mean to.</code></pre>
+</figure>
+<p>Git successfully and succinctly tells us that we added the string “Testing: 1, 2, 3.”, which is correct.
+It&#8217;s not perfect – formatting changes wouldn&#8217;t show up here – but it certainly works.</p>
+<p>Another interesting problem you can solve this way involves diffing image files.
+One way to do this is to run image files through a filter that extracts their EXIF information – metadata that is recorded with most image formats.
+If you download and install the <code class="literal">exiftool</code> program, you can use it to convert your images into text about the metadata, so at least the diff will show you a textual representation of any changes that happened.
+Put the following line in your <code class="literal">.gitattributes</code> file:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">*.png diff=exif</code></pre>
+</figure>
+<p>Configure Git to use this tool:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config diff.exif.textconv exiftool</code></pre>
+</figure>
+<p>If you replace an image in your project and run <code class="literal">git diff</code>, you see something like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-diff" data-lang="diff">diff --git a/image.png b/image.png
+index 88839c4..4afcb7c 100644
+--- a/image.png
++++ b/image.png
+@@ -1,12 +1,12 @@
+ ExifTool Version Number         : 7.74
+-File Size                       : 70 kB
+-File Modification Date/Time     : 2009:04:21 07:02:45-07:00
++File Size                       : 94 kB
++File Modification Date/Time     : 2009:04:21 07:02:43-07:00
+ File Type                       : PNG
+ MIME Type                       : image/png
+-Image Width                     : 1058
+-Image Height                    : 889
++Image Width                     : 1056
++Image Height                    : 827
+ Bit Depth                       : 8
+ Color Type                      : RGB with Alpha</code></pre>
+</figure>
+<p>You can easily see that the file size and image dimensions have both changed.</p>
+</section>
+</section>
+<section class="sect3" title="Keyword Expansion">
+<h3 id="_keyword_expansion">Keyword Expansion</h3>
+          <p>
+SVN- or CVS-style keyword expansion is often requested by developers used to those systems.
+The main problem with this in Git is that you can&#8217;t modify a file with information about the commit after you&#8217;ve committed, because Git checksums the file first.
+However, you can inject text into a file when it&#8217;s checked out and remove it again before it&#8217;s added to a commit.
+Git attributes offers you two ways to do this.</p>
+<p>First, you can inject the SHA-1 checksum of a blob into an <code class="literal">$Id$</code> field in the file automatically.
+If you set this attribute on a file or set of files, then the next time you check out that branch, Git will replace that field with the SHA-1 of the blob.
+It&#8217;s important to notice that it isn&#8217;t the SHA-1 of the commit, but of the blob itself.
+Put the following line in your <code class="literal">.gitattributes</code> file:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">*.txt ident</code></pre>
+</figure>
+<p>Add an <code class="literal">$Id$</code> reference to a test file:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ echo '$Id$' &gt; test.txt</code></pre>
+</figure>
+<p>The next time you check out this file, Git injects the SHA-1 of the blob:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ rm test.txt
+$ git checkout -- test.txt
+$ cat test.txt
+$Id: 42812b7653c7b88933f8a9d6cad0ca16714b9bb3 $</code></pre>
+</figure>
+<p>However, that result is of limited use.
+If you&#8217;ve used keyword substitution in CVS or Subversion, you can include a datestamp – the SHA-1 isn&#8217;t all that helpful, because it&#8217;s fairly random and you can&#8217;t tell if one SHA-1 is older or newer than another just by looking at them.</p>
+<p>It turns out that you can write your own filters for doing substitutions in files on commit/checkout.
+These are called “clean” and “smudge” filters.
+In the <code class="literal">.gitattributes</code> file, you can set a filter for particular paths and then set up scripts that will process files just before they&#8217;re checked out (“smudge”, see <a id="xref-filters_a" href="#filters_a" class="xref">The “smudge” filter is run on checkout</a>) and just before they&#8217;re staged (“clean”, see <a id="xref-filters_b" href="#filters_b" class="xref">The “clean” filter is run when files are staged</a>).
+These filters can be set to do all sorts of fun things.</p>
+<figure id="filters_a" class="image">
+<div class="content">
+<img src="images/smudge.png" alt="The “smudge” filter is run on checkout" />
+</div>
+<figcaption>Figure 169. The “smudge” filter is run on checkout</figcaption>
+</figure>
+<figure id="filters_b" class="image">
+<div class="content">
+<img src="images/clean.png" alt="The “clean” filter is run when files are staged" />
+</div>
+<figcaption>Figure 170. The “clean” filter is run when files are staged</figcaption>
+</figure>
+<p>The original commit message for this feature gives a simple example of running all your C source code through the <code class="literal">indent</code> program before committing.
+You can set it up by setting the filter attribute in your <code class="literal">.gitattributes</code> file to filter <code class="literal">\*.c</code> files with the “indent” filter:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">*.c filter=indent</code></pre>
+</figure>
+<p>Then, tell Git what the “indent” filter does on smudge and clean:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global filter.indent.clean indent
+$ git config --global filter.indent.smudge cat</code></pre>
+</figure>
+<p>In this case, when you commit files that match <code class="literal">*.c</code>, Git will run them through the indent program before it stages them and then run them through the <code class="literal">cat</code> program before it checks them back out onto disk.
+The <code class="literal">cat</code> program does essentially nothing: it spits out the same data that it comes in.
+This combination effectively filters all C source code files through <code class="literal">indent</code> before committing.</p>
+<p>Another interesting example gets <code class="literal">$Date$</code> keyword expansion, RCS style.
+To do this properly, you need a small script that takes a filename, figures out the last commit date for this project, and inserts the date into the file.
+Here is a small Ruby script that does that:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">#! /usr/bin/env ruby
+data = STDIN.read
+last_date = `git log --pretty=format:"%ad" -1`
+puts data.gsub('$Date$', '$Date: ' + last_date.to_s + '$')</code></pre>
+</figure>
+<p>All the script does is get the latest commit date from the <code class="literal">git log</code> command, stick that into any <code class="literal">$Date$</code> strings it sees in stdin, and print the results – it should be simple to do in whatever language you&#8217;re most comfortable in.
+You can name this file <code class="literal">expand_date</code> and put it in your path.
+Now, you need to set up a filter in Git (call it <code class="literal">dater</code>) and tell it to use your <code class="literal">expand_date</code> filter to smudge the files on checkout.
+You&#8217;ll use a Perl expression to clean that up on commit:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config filter.dater.smudge expand_date
+$ git config filter.dater.clean 'perl -pe "s/\\\$Date[^\\\$]*\\\$/\\\$Date\\\$/"'</code></pre>
+</figure>
+<p>This Perl snippet strips out anything it sees in a <code class="literal">$Date$</code> string, to get back to where you started.
+Now that your filter is ready, you can test it by setting up a Git attribute for that file that engages the new filter and creating a file with your <code class="literal">$Date$</code> keyword:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">date*.txt filter=dater</code></pre>
+</figure>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ echo '# $Date$' &gt; date_test.txt</code></pre>
+</figure>
+<p>If you commit those changes and check out the file again, you see the keyword properly substituted:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git add date_test.txt .gitattributes
+$ git commit -m "Test date expansion in Git"
+$ rm date_test.txt
+$ git checkout date_test.txt
+$ cat date_test.txt
+# $Date: Tue Apr 21 07:26:52 2009 -0700$</code></pre>
+</figure>
+<p>You can see how powerful this technique can be for customized applications.
+You have to be careful, though, because the <code class="literal">.gitattributes</code> file is committed and passed around with the project, but the driver (in this case, <code class="literal">dater</code>) isn&#8217;t, so it won&#8217;t work everywhere.
+When you design these filters, they should be able to fail gracefully and have the project still work properly.</p>
+</section>
+<section class="sect3" title="Exporting Your Repository">
+<h3 id="_exporting_your_repository">Exporting Your Repository</h3>
+          <p>
+Git attribute data also allows you to do some interesting things when exporting an archive of your project.</p>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;export-ignore&lt;/code&gt;">
+<h4 id="_export_ignore"><code class="literal">export-ignore</code></h4>
+          <p>You can tell Git not to export certain files or directories when generating an archive.
+If there is a subdirectory or file that you don&#8217;t want to include in your archive file but that you do want checked into your project, you can determine those files via the <code class="literal">export-ignore</code> attribute.</p>
+<p>For example, say you have some test files in a <code class="literal">test/</code> subdirectory, and it doesn&#8217;t make sense to include them in the tarball export of your project.
+You can add the following line to your Git attributes file:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">test/ export-ignore</code></pre>
+</figure>
+<p>Now, when you run <code class="literal">git archive</code> to create a tarball of your project, that directory won&#8217;t be included in the archive.</p>
+</section>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;export-subst&lt;/code&gt;">
+<h4 id="_export_subst"><code class="literal">export-subst</code></h4>
+          <p>When exporting files for deployment you can apply <code class="literal">git log</code>&#8217;s formatting and keyword-expansion processing to selected portions of files marked with the <code class="literal">export-subst</code> attribute.</p>
+<p>For instance, if you want to include a file named <code class="literal">LAST_COMMIT</code> in your project, and have metadata about the last commit automatically injected into it when <code class="literal">git archive</code> runs, you can for example set up your <code class="literal">.gitattributes</code> and <code class="literal">LAST_COMMIT</code> files like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">LAST_COMMIT export-subst</code></pre>
+</figure>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ echo 'Last commit date: $Format:%cd by %aN$' &gt; LAST_COMMIT
+$ git add LAST_COMMIT .gitattributes
+$ git commit -am 'adding LAST_COMMIT file for archives'</code></pre>
+</figure>
+<p>When you run <code class="literal">git archive</code>, the contents of the archived file will look like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git archive HEAD | tar xCf ../deployment-testing -
+$ cat ../deployment-testing/LAST_COMMIT
+Last commit date: Tue Apr 21 08:38:48 2009 -0700 by Scott Chacon</code></pre>
+</figure>
+<p>The substitutions can include for example the commit message and any <code class="literal">git notes</code>, and <code class="literal">git log</code> can do simple word wrapping:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ echo '$Format:Last commit: %h by %aN at %cd%n%+w(76,6,9)%B$' &gt; LAST_COMMIT
+$ git commit -am 'export-subst uses git log'\''s custom formatter
+
+git archive uses git log'\''s `pretty=format:` processor
+directly, and strips the surrounding `$Format:` and `$`
+markup from the output.
+'
+$ git archive @ | tar xfO - LAST_COMMIT
+Last commit: 312ccc8 by Jim Hill at Fri May 8 09:14:04 2015 -0700
+       export-subst uses git log's custom formatter
+
+         git archive uses git log's `pretty=format:` processor directly, and
+         strips the surrounding `$Format:` and `$` markup from the output.</code></pre>
+</figure>
+<p>The resulting archive is suitable for deployment work, but like any exported archive it isn&#8217;t suitable for further development work.</p>
+</section>
+</section>
+<section class="sect3" title="Merge Strategies">
+<h3 id="_merge_strategies">Merge Strategies</h3>
+          <p>
+You can also use Git attributes to tell Git to use different merge strategies for specific files in your project.
+One very useful option is to tell Git to not try to merge specific files when they have conflicts, but rather to use your side of the merge over someone else&#8217;s.</p>
+<p>This is helpful if a branch in your project has diverged or is specialized, but you want to be able to merge changes back in from it, and you want to ignore certain files.
+Say you have a database settings file called <code class="literal">database.xml</code> that is different in two branches, and you want to merge in your other branch without messing up the database file.
+You can set up an attribute like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">database.xml merge=ours</code></pre>
+</figure>
+<p>And then define a dummy <code class="literal">ours</code> merge strategy with:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git config --global merge.ours.driver true</code></pre>
+</figure>
+<p>If you merge in the other branch, instead of having merge conflicts with the <code class="literal">database.xml</code> file, you see something like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git merge topic
+Auto-merging database.xml
+Merge made by recursive.</code></pre>
+</figure>
+<p>In this case, <code class="literal">database.xml</code> stays at whatever version you originally had.</p>
+</section>
+</section>
+<section class="sect2" title="Git Hooks">
+<h2 id="_git_hooks">Git Hooks</h2>
+          <p>
+Like many other Version Control Systems, Git has a way to fire off custom scripts when certain important actions occur.
+There are two groups of these hooks: client-side and server-side.
+Client-side hooks are triggered by operations such as committing and merging, while server-side hooks run on network operations such as receiving pushed commits.
+You can use these hooks for all sorts of reasons.</p>
+<section class="sect3" title="Installing a Hook">
+<h3 id="_installing_a_hook">Installing a Hook</h3>
+          <p>The hooks are all stored in the <code class="literal">hooks</code> subdirectory of the Git directory.
+In most projects, that&#8217;s <code class="literal">.git/hooks</code>.
+When you initialize a new repository with <code class="literal">git init</code>, Git populates the hooks directory with a bunch of example scripts, many of which are useful by themselves; but they also document the input values of each script.
+All the examples are written as shell scripts, with some Perl thrown in, but any properly named executable scripts will work fine – you can write them in Ruby or Python or whatever language you are familiar with.
+If you want to use the bundled hook scripts, you&#8217;ll have to rename them; their file names all end with <code class="literal">.sample</code>.</p>
+<p>To enable a hook script, put a file in the <code class="literal">hooks</code> subdirectory of your <code class="literal">.git</code> directory that is named appropriately (without any extension) and is executable.
+From that point forward, it should be called.
+We&#8217;ll cover most of the major hook filenames here.</p>
+</section>
+<section class="sect3" title="Client-Side Hooks">
+<h3 id="_client_side_hooks">Client-Side Hooks</h3>
+          <p>There are a lot of client-side hooks.
+This section splits them into committing-workflow hooks, email-workflow scripts, and everything else.</p>
+<aside class="admonition note" title="Note" epub:type="notice">
+<div class="content">
+<p>It&#8217;s important to note that client-side hooks are <strong>not</strong> copied when you clone a repository.
+If your intent with these scripts is to enforce a policy, you&#8217;ll probably want to do that on the server side; see the example in <a href="#_an_example_git_enforced_policy" class="xref">An Example Git-Enforced Policy</a>.</p>
+</div>
+</aside>
+<section class="sect4" title="Committing-Workflow Hooks">
+<h4 id="_committing_workflow_hooks">Committing-Workflow Hooks</h4>
+          <p>The first four hooks have to do with the committing process.</p>
+<p>The <code class="literal">pre-commit</code> hook is run first, before you even type in a commit message.
+It&#8217;s used to inspect the snapshot that&#8217;s about to be committed, to see if you&#8217;ve forgotten something, to make sure tests run, or to examine whatever you need to inspect in the code.
+Exiting non-zero from this hook aborts the commit, although you can bypass it with <code class="literal">git commit --no-verify</code>.
+You can do things like check for code style (run <code class="literal">lint</code> or something equivalent), check for trailing whitespace (the default hook does exactly this), or check for appropriate documentation on new methods.</p>
+<p>The <code class="literal">prepare-commit-msg</code> hook is run before the commit message editor is fired up but after the default message is created.
+It lets you edit the default message before the commit author sees it.
+This hook takes a few parameters: the path to the file that holds the commit message so far, the type of commit, and the commit SHA-1 if this is an amended commit.
+This hook generally isn&#8217;t useful for normal commits; rather, it&#8217;s good for commits where the default message is auto-generated, such as templated commit messages, merge commits, squashed commits, and amended commits.
+You may use it in conjunction with a commit template to programmatically insert information.</p>
+<p>The <code class="literal">commit-msg</code> hook takes one parameter, which again is the path to a temporary file that contains the commit message written by the developer.
+If this script exits non-zero, Git aborts the commit process, so you can use it to validate your project state or commit message before allowing a commit to go through.
+In the last section of this chapter, we&#8217;ll demonstrate using this hook to check that your commit message is conformant to a required pattern.</p>
+<p>After the entire commit process is completed, the <code class="literal">post-commit</code> hook runs.
+It doesn&#8217;t take any parameters, but you can easily get the last commit by running <code class="literal">git log -1 HEAD</code>.
+Generally, this script is used for notification or something similar.</p>
+</section>
+<section class="sect4" title="Email Workflow Hooks">
+<h4 id="_email_hooks">Email Workflow Hooks</h4>
+          <p>You can set up three client-side hooks for an email-based workflow.
+They&#8217;re all invoked by the <code class="literal">git am</code> command, so if you aren&#8217;t using that command in your workflow, you can safely skip to the next section.
+If you&#8217;re taking patches over email prepared by <code class="literal">git format-patch</code>, then some of these may be helpful to you.</p>
+<p>The first hook that is run is <code class="literal">applypatch-msg</code>.
+It takes a single argument: the name of the temporary file that contains the proposed commit message.
+Git aborts the patch if this script exits non-zero.
+You can use this to make sure a commit message is properly formatted, or to normalize the message by having the script edit it in place.</p>
+<p>The next hook to run when applying patches via <code class="literal">git am</code> is <code class="literal">pre-applypatch</code>.
+Somewhat confusingly, it is run <em>after</em> the patch is applied but before a commit is made, so you can use it to inspect the snapshot before making the commit.
+You can run tests or otherwise inspect the working tree with this script.
+If something is missing or the tests don&#8217;t pass, exiting non-zero aborts the <code class="literal">git am</code> script without committing the patch.</p>
+<p>The last hook to run during a <code class="literal">git am</code> operation is <code class="literal">post-applypatch</code>, which runs after the commit is made.
+You can use it to notify a group or the author of the patch you pulled in that you&#8217;ve done so.
+You can&#8217;t stop the patching process with this script.</p>
+</section>
+<section class="sect4" title="Other Client Hooks">
+<h4 id="_other_client_hooks">Other Client Hooks</h4>
+          <p>The <code class="literal">pre-rebase</code> hook runs before you rebase anything and can halt the process by exiting non-zero.
+You can use this hook to disallow rebasing any commits that have already been pushed.
+The example <code class="literal">pre-rebase</code> hook that Git installs does this, although it makes some assumptions that may not match with your workflow.</p>
+<p>The <code class="literal">post-rewrite</code> hook is run by commands that replace commits, such as <code class="literal">git commit --amend</code> and <code class="literal">git rebase</code> (though not by <code class="literal">git filter-branch</code>).
+Its single argument is which command triggered the rewrite, and it receives a list of rewrites on <code class="literal">stdin</code>.
+This hook has many of the same uses as the <code class="literal">post-checkout</code> and <code class="literal">post-merge</code> hooks.</p>
+<p>After you run a successful <code class="literal">git checkout</code>, the <code class="literal">post-checkout</code> hook runs; you can use it to set up your working directory properly for your project environment.
+This may mean moving in large binary files that you don&#8217;t want source controlled, auto-generating documentation, or something along those lines.</p>
+<p>The <code class="literal">post-merge</code> hook runs after a successful <code class="literal">merge</code> command.
+You can use it to restore data in the working tree that Git can&#8217;t track, such as permissions data.
+This hook can likewise validate the presence of files external to Git control that you may want copied in when the working tree changes.</p>
+<p>The <code class="literal">pre-push</code> hook runs during <code class="literal">git push</code>, after the remote refs have been updated but before any objects have been transferred.
+It receives the name and location of the remote as parameters, and a list of to-be-updated refs through <code class="literal">stdin</code>.
+You can use it to validate a set of ref updates before a push occurs (a non-zero exit code will abort the push).</p>
+<p>Git occasionally does garbage collection as part of its normal operation, by invoking <code class="literal">git gc --auto</code>.
+The <code class="literal">pre-auto-gc</code> hook is invoked just before the garbage collection takes place, and can be used to notify you that this is happening, or to abort the collection if now isn&#8217;t a good time.</p>
+</section>
+</section>
+<section class="sect3" title="Server-Side Hooks">
+<h3 id="_server_side_hooks">Server-Side Hooks</h3>
+          <p>In addition to the client-side hooks, you can use a couple of important server-side hooks as a system administrator to enforce nearly any kind of policy for your project.
+These scripts run before and after pushes to the server.
+The pre hooks can exit non-zero at any time to reject the push as well as print an error message back to the client; you can set up a push policy that&#8217;s as complex as you wish.</p>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;pre-receive&lt;/code&gt;">
+<h4 id="_pre_receive"><code class="literal">pre-receive</code></h4>
+          <p>The first script to run when handling a push from a client is <code class="literal">pre-receive</code>.
+It takes a list of references that are being pushed from stdin; if it exits non-zero, none of them are accepted.
+You can use this hook to do things like make sure none of the updated references are non-fast-forwards, or to do access control for all the refs and files they&#8217;re modifying with the push.</p>
+</section>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;update&lt;/code&gt;">
+<h4 id="_update"><code class="literal">update</code></h4>
+          <p>The <code class="literal">update</code> script is very similar to the <code class="literal">pre-receive</code> script, except that it&#8217;s run once for each branch the pusher is trying to update.
+If the pusher is trying to push to multiple branches, <code class="literal">pre-receive</code> runs only once, whereas <code class="literal">update</code> runs once per branch they&#8217;re pushing to.
+Instead of reading from stdin, this script takes three arguments: the name of the reference (branch), the SHA-1 that reference pointed to before the push, and the SHA-1 the user is trying to push.
+If the <code class="literal">update</code> script exits non-zero, only that reference is rejected; other references can still be updated.</p>
+</section>
+<section class="sect4" title="&lt;code class=&quot;literal&quot;&gt;post-receive&lt;/code&gt;">
+<h4 id="_post_receive"><code class="literal">post-receive</code></h4>
+          <p>The <code class="literal">post-receive</code> hook runs after the entire process is completed and can be used to update other services or notify users.
+It takes the same stdin data as the <code class="literal">pre-receive</code> hook.
+Examples include emailing a list, notifying a continuous integration server, or updating a ticket-tracking system – you can even parse the commit messages to see if any tickets need to be opened, modified, or closed.
+This script can&#8217;t stop the push process, but the client doesn&#8217;t disconnect until it has completed, so be careful if you try to do anything that may take a long time.</p>
+<aside class="admonition tip" title="Tip" epub:type="tip">
+<div class="content">
+<p>If you&#8217;re writing a script/hook that others will need to read, prefer the long versions of command-line flags; six months from now you&#8217;ll thank us.</p>
+</div>
+</aside>
+</section>
+</section>
+</section>
+<section class="sect2" title="An Example Git-Enforced Policy">
+<h2 id="_an_example_git_enforced_policy">An Example Git-Enforced Policy</h2>
+          <p>
+In this section, you&#8217;ll use what you&#8217;ve learned to establish a Git workflow that checks for a custom commit message format, and allows only certain users to modify certain subdirectories in a project.
+You&#8217;ll build client scripts that help the developer know if their push will be rejected and server scripts that actually enforce the policies.</p>
+<p>The scripts we&#8217;ll show are written in Ruby; partly because of our intellectual inertia, but also because Ruby is easy to read, even if you can&#8217;t necessarily write it.
+However, any language will work – all the sample hook scripts distributed with Git are in either Perl or Bash, so you can also see plenty of examples of hooks in those languages by looking at the samples.</p>
+<section class="sect3" title="Server-Side Hook">
+<h3 id="_server_side_hook">Server-Side Hook</h3>
+          <p>All the server-side work will go into the <code class="literal">update</code> file in your <code class="literal">hooks</code> directory.
+The <code class="literal">update</code> hook runs once per branch being pushed and takes three arguments:</p>
+<div class="itemized-list">
+<ul>
+<li>
+<span class="principal">The name of the reference being pushed to</span>
+</li>
+<li>
+<span class="principal">The old revision where that branch was</span>
+</li>
+<li>
+<span class="principal">The new revision being pushed</span>
+</li>
+</ul>
+</div>
+<p>You also have access to the user doing the pushing if the push is being run over SSH.
+If you&#8217;ve allowed everyone to connect with a single user (like “git”) via public-key authentication, you may have to give that user a shell wrapper that determines which user is connecting based on the public key, and set an environment variable accordingly.
+Here we&#8217;ll assume the connecting user is in the <code class="literal">$USER</code> environment variable, so your update script begins by gathering all the information you need:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">#!/usr/bin/env ruby
+
+$refname = ARGV[0]
+$oldrev  = ARGV[1]
+$newrev  = ARGV[2]
+$user    = ENV['USER']
+
+puts "Enforcing Policies..."
+puts "(#{$refname}) (#{$oldrev[0,6]}) (#{$newrev[0,6]})"</code></pre>
+</figure>
+<p>Yes, those are global variables.
+Don&#8217;t judge – it&#8217;s easier to demonstrate this way.</p>
+<section class="sect4" title="Enforcing a Specific Commit-Message Format">
+<h4 id="_enforcing_commit_message_format">Enforcing a Specific Commit-Message Format</h4>
+          <p>Your first challenge is to enforce that each commit message adheres to a particular format.
+Just to have a target, assume that each message has to include a string that looks like “ref: 1234” because you want each commit to link to a work item in your ticketing system.
+You must look at each commit being pushed up, see if that string is in the commit message, and, if the string is absent from any of the commits, exit non-zero so the push is rejected.</p>
+<p>You can get a list of the SHA-1 values of all the commits that are being pushed by taking the <code class="literal">$newrev</code> and <code class="literal">$oldrev</code> values and passing them to a Git plumbing command called <code class="literal">git rev-list</code>.
+This is basically the <code class="literal">git log</code> command, but by default it prints out only the SHA-1 values and no other information.
+So, to get a list of all the commit SHA-1s introduced between one commit SHA-1 and another, you can run something like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git rev-list 538c33..d14fc7
+d14fc7c847ab946ec39590d87783c69b031bdfb7
+9f585da4401b0a3999e84113824d15245c13f0be
+234071a1be950e2a8d078e6141f5cd20c1e61ad3
+dfa04c9ef3d5197182f13fb5b9b1fb7717d2222a
+17716ec0f1ff5c77eff40b7fe912f9f6cfd0e475</code></pre>
+</figure>
+<p>You can take that output, loop through each of those commit SHA-1s, grab the message for it, and test that message against a regular expression that looks for a pattern.</p>
+<p>You have to figure out how to get the commit message from each of these commits to test.
+To get the raw commit data, you can use another plumbing command called <code class="literal">git cat-file</code>.
+We&#8217;ll go over all these plumbing commands in detail in <a id="xref--ch10-git-internals" href="ch10-git-internals.xhtml" class="xref">Git Internals</a>; but for now, here&#8217;s what that command gives you:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git cat-file commit ca82a6
+tree cfda3bf379e4f8dba8717dee55aab78aef7f4daf
+parent 085bb3bcb608e1e8451d4b2432f8ecbe6306e7e7
+author Scott Chacon &lt;schacon@gmail.com&gt; 1205815931 -0700
+committer Scott Chacon &lt;schacon@gmail.com&gt; 1240030591 -0700
+
+Change the version number</code></pre>
+</figure>
+<p>A simple way to get the commit message from a commit when you have the SHA-1 value is to go to the first blank line and take everything after that.
+You can do so with the <code class="literal">sed</code> command on Unix systems:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git cat-file commit ca82a6 | sed '1,/^$/d'
+Change the version number</code></pre>
+</figure>
+<p>You can use that incantation to grab the commit message from each commit that is trying to be pushed and exit if you see anything that doesn&#8217;t match.
+To exit the script and reject the push, exit non-zero.
+The whole method looks like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">$regex = /\[ref: (\d+)\]/
+
+# enforced custom commit message format
+def check_message_format
+  missed_revs = `git rev-list #{$oldrev}..#{$newrev}`.split("\n")
+  missed_revs.each do |rev|
+    message = `git cat-file commit #{rev} | sed '1,/^$/d'`
+    if !$regex.match(message)
+      puts "[POLICY] Your message is not formatted correctly"
+      exit 1
+    end
+  end
+end
+check_message_format</code></pre>
+</figure>
+<p>Putting that in your <code class="literal">update</code> script will reject updates that contain commits that have messages that don&#8217;t adhere to your rule.</p>
+</section>
+<section class="sect4" title="Enforcing a User-Based ACL System">
+<h4 id="_enforcing_a_user_based_acl_system">Enforcing a User-Based ACL System</h4>
+          <p>Suppose you want to add a mechanism that uses an access control list (ACL) that specifies which users are allowed to push changes to which parts of your projects.
+Some people have full access, and others can only push changes to certain subdirectories or specific files.
+To enforce this, you&#8217;ll write those rules to a file named <code class="literal">acl</code> that lives in your bare Git repository on the server.
+You&#8217;ll have the <code class="literal">update</code> hook look at those rules, see what files are being introduced for all the commits being pushed, and determine whether the user doing the push has access to update all those files.</p>
+<p>The first thing you&#8217;ll do is write your ACL.
+Here you&#8217;ll use a format very much like the CVS ACL mechanism: it uses a series of lines, where the first field is <code class="literal">avail</code> or <code class="literal">unavail</code>, the next field is a comma-delimited list of the users to which the rule applies, and the last field is the path to which the rule applies (blank meaning open access).
+All of these fields are delimited by a pipe (<code class="literal">|</code>) character.</p>
+<p>In this case, you have a couple of administrators, some documentation writers with access to the <code class="literal">doc</code> directory, and one developer who only has access to the <code class="literal">lib</code> and <code class="literal">tests</code> directories, and your ACL file looks like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code>avail|nickh,pjhyett,defunkt,tpw
+avail|usinclair,cdickens,ebronte|doc
+avail|schacon|lib
+avail|schacon|tests</code></pre>
+</figure>
+<p>You begin by reading this data into a structure that you can use.
+In this case, to keep the example simple, you&#8217;ll only enforce the <code class="literal">avail</code> directives.
+Here is a method that gives you an associative array where the key is the user name and the value is an array of paths to which the user has write access:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">def get_acl_access_data(acl_file)
+  # read in ACL data
+  acl_file = File.read(acl_file).split("\n").reject { |line| line == '' }
+  access = {}
+  acl_file.each do |line|
+    avail, users, path = line.split('|')
+    next unless avail == 'avail'
+    users.split(',').each do |user|
+      access[user] ||= []
+      access[user] &lt;&lt; path
+    end
+  end
+  access
+end</code></pre>
+</figure>
+<p>On the ACL file you looked at earlier, this <code class="literal">get_acl_access_data</code> method returns a data structure that looks like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">{"defunkt"=&gt;[nil],
+ "tpw"=&gt;[nil],
+ "nickh"=&gt;[nil],
+ "pjhyett"=&gt;[nil],
+ "schacon"=&gt;["lib", "tests"],
+ "cdickens"=&gt;["doc"],
+ "usinclair"=&gt;["doc"],
+ "ebronte"=&gt;["doc"]}</code></pre>
+</figure>
+<p>Now that you have the permissions sorted out, you need to determine what paths the commits being pushed have modified, so you can make sure the user who&#8217;s pushing has access to all of them.</p>
+<p>You can pretty easily see what files have been modified in a single commit with the <code class="literal">--name-only</code> option to the <code class="literal">git log</code> command (mentioned briefly in <a id="xref--ch02-git-basics-chapter" href="ch02-git-basics-chapter.xhtml" class="xref">Git Basics</a>):</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git log -1 --name-only --pretty=format:'' 9f585d
+
+README
+lib/test.rb</code></pre>
+</figure>
+<p>If you use the ACL structure returned from the <code class="literal">get_acl_access_data</code> method and check it against the listed files in each of the commits, you can determine whether the user has access to push all of their commits:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby"># only allows certain users to modify certain subdirectories in a project
+def check_directory_perms
+  access = get_acl_access_data('acl')
+
+  # see if anyone is trying to push something they can't
+  new_commits = `git rev-list #{$oldrev}..#{$newrev}`.split("\n")
+  new_commits.each do |rev|
+    files_modified = `git log -1 --name-only --pretty=format:'' #{rev}`.split("\n")
+    files_modified.each do |path|
+      next if path.size == 0
+      has_file_access = false
+      access[$user].each do |access_path|
+        if !access_path  # user has access to everything
+           || (path.start_with? access_path) # access to this path
+          has_file_access = true
+        end
+      end
+      if !has_file_access
+        puts "[POLICY] You do not have access to push to #{path}"
+        exit 1
+      end
+    end
+  end
+end
+
+check_directory_perms</code></pre>
+</figure>
+<p>You get a list of new commits being pushed to your server with <code class="literal">git rev-list</code>.
+Then, for each of those commits, you find which files are modified and make sure the user who&#8217;s pushing has access to all the paths being modified.</p>
+<p>Now your users can&#8217;t push any commits with badly formed messages or with modified files outside of their designated paths.</p>
+</section>
+<section class="sect4" title="Testing It Out">
+<h4 id="_testing_it_out">Testing It Out</h4>
+          <p>If you run <code class="literal">chmod u+x .git/hooks/update</code>, which is the file into which you should have put all this code, and then try to push a commit with a non-compliant message, you get something like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git push -f origin master
+Counting objects: 5, done.
+Compressing objects: 100% (3/3), done.
+Writing objects: 100% (3/3), 323 bytes, done.
+Total 3 (delta 1), reused 0 (delta 0)
+Unpacking objects: 100% (3/3), done.
+Enforcing Policies...
+(refs/heads/master) (8338c5) (c5b616)
+[POLICY] Your message is not formatted correctly
+error: hooks/update exited with error code 1
+error: hook declined to update refs/heads/master
+To git@gitserver:project.git
+ ! [remote rejected] master -&gt; master (hook declined)
+error: failed to push some refs to 'git@gitserver:project.git'</code></pre>
+</figure>
+<p>There are a couple of interesting things here.
+First, you see this where the hook starts running.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">Enforcing Policies...
+(refs/heads/master) (fb8c72) (c56860)</code></pre>
+</figure>
+<p>Remember that you printed that out at the very beginning of your update script.
+Anything your script echoes to <code class="literal">stdout</code> will be transferred to the client.</p>
+<p>The next thing you&#8217;ll notice is the error message.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">[POLICY] Your message is not formatted correctly
+error: hooks/update exited with error code 1
+error: hook declined to update refs/heads/master</code></pre>
+</figure>
+<p>The first line was printed out by you, the other two were Git telling you that the update script exited non-zero and that is what is declining your push.
+Lastly, you have this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">To git@gitserver:project.git
+ ! [remote rejected] master -&gt; master (hook declined)
+error: failed to push some refs to 'git@gitserver:project.git'</code></pre>
+</figure>
+<p>You&#8217;ll see a remote rejected message for each reference that your hook declined, and it tells you that it was declined specifically because of a hook failure.</p>
+<p>Furthermore, if someone tries to edit a file they don&#8217;t have access to and push a commit containing it, they will see something similar.
+For instance, if a documentation author tries to push a commit modifying something in the <code class="literal">lib</code> directory, they see:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">[POLICY] You do not have access to push to lib/test.rb</code></pre>
+</figure>
+<p>From now on, as long as that <code class="literal">update</code> script is there and executable, your repository will never have a commit message without your pattern in it, and your users will be sandboxed.</p>
+</section>
+</section>
+<section class="sect3" title="Client-Side Hooks">
+<h3 id="_client_side_hooks_2">Client-Side Hooks</h3>
+          <p>The downside to this approach is the whining that will inevitably result when your users' commit pushes are rejected.
+Having their carefully crafted work rejected at the last minute can be extremely frustrating and confusing; and furthermore, they will have to edit their history to correct it, which isn&#8217;t always for the faint of heart.</p>
+<p>The answer to this dilemma is to provide some client-side hooks that users can run to notify them when they&#8217;re doing something that the server is likely to reject.
+That way, they can correct any problems before committing and before those issues become more difficult to fix.
+Because hooks aren&#8217;t transferred with a clone of a project, you must distribute these scripts some other way and then have your users copy them to their <code class="literal">.git/hooks</code> directory and make them executable.
+You can distribute these hooks within the project or in a separate project, but Git won&#8217;t set them up automatically.</p>
+<p>To begin, you should check your commit message just before each commit is recorded, so you know the server won&#8217;t reject your changes due to badly formatted commit messages.
+To do this, you can add the <code class="literal">commit-msg</code> hook.
+If you have it read the message from the file passed as the first argument and compare that to the pattern, you can force Git to abort the commit if there is no match:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">#!/usr/bin/env ruby
+message_file = ARGV[0]
+message = File.read(message_file)
+
+$regex = /\[ref: (\d+)\]/
+
+if !$regex.match(message)
+  puts "[POLICY] Your message is not formatted correctly"
+  exit 1
+end</code></pre>
+</figure>
+<p>If that script is in place (in <code class="literal">.git/hooks/commit-msg</code>) and executable, and you commit with a message that isn&#8217;t properly formatted, you see this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git commit -am 'Test'
+[POLICY] Your message is not formatted correctly</code></pre>
+</figure>
+<p>No commit was completed in that instance.
+However, if your message contains the proper pattern, Git allows you to commit:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git commit -am 'Test [ref: 132]'
+[master e05c914] Test [ref: 132]
+ 1 file changed, 1 insertions(+), 0 deletions(-)</code></pre>
+</figure>
+<p>Next, you want to make sure you aren&#8217;t modifying files that are outside your ACL scope.
+If your project&#8217;s <code class="literal">.git</code> directory contains a copy of the ACL file you used previously, then the following <code class="literal">pre-commit</code> script will enforce those constraints for you:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">#!/usr/bin/env ruby
+
+$user    = ENV['USER']
+
+# [ insert acl_access_data method from above ]
+
+# only allows certain users to modify certain subdirectories in a project
+def check_directory_perms
+  access = get_acl_access_data('.git/acl')
+
+  files_modified = `git diff-index --cached --name-only HEAD`.split("\n")
+  files_modified.each do |path|
+    next if path.size == 0
+    has_file_access = false
+    access[$user].each do |access_path|
+    if !access_path || (path.index(access_path) == 0)
+      has_file_access = true
+    end
+    if !has_file_access
+      puts "[POLICY] You do not have access to push to #{path}"
+      exit 1
+    end
+  end
+end
+
+check_directory_perms</code></pre>
+</figure>
+<p>This is roughly the same script as the server-side part, but with two important differences.
+First, the ACL file is in a different place, because this script runs from your working directory, not from your <code class="literal">.git</code> directory.
+You have to change the path to the ACL file from this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">access = get_acl_access_data('acl')</code></pre>
+</figure>
+<p>to this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">access = get_acl_access_data('.git/acl')</code></pre>
+</figure>
+<p>The other important difference is the way you get a listing of the files that have been changed.
+Because the server-side method looks at the log of commits, and, at this point, the commit hasn&#8217;t been recorded yet, you must get your file listing from the staging area instead.
+Instead of:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">files_modified = `git log -1 --name-only --pretty=format:'' #{ref}`</code></pre>
+</figure>
+<p>you have to use:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">files_modified = `git diff-index --cached --name-only HEAD`</code></pre>
+</figure>
+<p>But those are the only two differences – otherwise, the script works the same way.
+One caveat is that it expects you to be running locally as the same user you push as to the remote machine.
+If that is different, you must set the <code class="literal">$user</code> variable manually.</p>
+<p>One other thing we can do here is make sure the user doesn&#8217;t push non-fast-forwarded references.
+To get a reference that isn&#8217;t a fast-forward, you either have to rebase past a commit you&#8217;ve already pushed up or try pushing a different local branch up to the same remote branch.</p>
+<p>Presumably, the server is already configured with <code class="literal">receive.denyDeletes</code> and <code class="literal">receive.denyNonFastForwards</code> to enforce this policy, so the only accidental thing you can try to catch is rebasing commits that have already been pushed.</p>
+<p>Here is an example pre-rebase script that checks for that.
+It gets a list of all the commits you&#8217;re about to rewrite and checks whether they exist in any of your remote references.
+If it sees one that is reachable from one of your remote references, it aborts the rebase.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">#!/usr/bin/env ruby
+
+base_branch = ARGV[0]
+if ARGV[1]
+  topic_branch = ARGV[1]
+else
+  topic_branch = "HEAD"
+end
+
+target_shas = `git rev-list #{base_branch}..#{topic_branch}`.split("\n")
+remote_refs = `git branch -r`.split("\n").map { |r| r.strip }
+
+target_shas.each do |sha|
+  remote_refs.each do |remote_ref|
+    shas_pushed = `git rev-list ^#{sha}^@ refs/remotes/#{remote_ref}`
+    if shas_pushed.split("\n").include?(sha)
+      puts "[POLICY] Commit #{sha} has already been pushed to #{remote_ref}"
+      exit 1
+    end
+  end
+end</code></pre>
+</figure>
+<p>This script uses a syntax that wasn&#8217;t covered in <a id="xref--ch07-git-tools--_revision_selection" href="ch07-git-tools.xhtml#_revision_selection" class="xref">Revision Selection</a>.
+You get a list of commits that have already been pushed up by running this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">`git rev-list ^#{sha}^@ refs/remotes/#{remote_ref}`</code></pre>
+</figure>
+<p>The <code class="literal">SHA^@</code> syntax resolves to all the parents of that commit.
+You&#8217;re looking for any commit that is reachable from the last commit on the remote and that isn&#8217;t reachable from any parent of any of the SHA-1s you&#8217;re trying to push up – meaning it&#8217;s a fast-forward.</p>
+<p>The main drawback to this approach is that it can be very slow and is often unnecessary – if you don&#8217;t try to force the push with <code class="literal">-f</code>, the server will warn you and not accept the push.
+However, it&#8217;s an interesting exercise and can in theory help you avoid a rebase that you might later have to go back and fix.</p>
+</section>
+</section>
+<section class="sect2" title="Summary">
+<h2 id="_summary_10">Summary</h2>
+          <p>We&#8217;ve covered most of the major ways that you can customize your Git client and server to best fit your workflow and projects.
+You&#8217;ve learned about all sorts of configuration settings, file-based attributes, and event hooks, and you&#8217;ve built an example policy-enforcing server.
+You should now be able to make Git fit nearly any workflow you can dream up.</p>
+</section>
+</section>
+</body>
+</html>

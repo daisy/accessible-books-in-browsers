@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Maintaining a Project – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch05-distributed-git-4.html">
+    <meta name="webbook-page-number" content="41">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Maintaining a Project">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-11-3">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch05-distributed-git-3.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch05-distributed-git-5.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Maintaining a Project" id="section-1">
+<h2 id="_maintaining_a_project" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Maintaining a Project<a href="#_maintaining_a_project" rel="bookmark" class="webbook" title="Link to Maintaining a Project" aria-label="Link to Maintaining a Project" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+In addition to knowing how to contribute effectively to a project, you’ll likely need to know how to maintain one.
+This can consist of accepting and applying patches generated via <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">format-patch</code> and emailed to you, or integrating changes in remote branches for repositories you’ve added as remotes to your project.
+Whether you maintain a canonical repository or want to help by verifying or approving patches, you need to know how to accept work in a way that is clearest for other contributors and sustainable by you over the long run.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Working in Topic Branches" id="section-2">
+<h3 id="_working_in_topic_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Working in Topic Branches<a href="#_working_in_topic_branches" rel="bookmark" class="webbook" title="Link to Working in Topic Branches" aria-label="Link to Working in Topic Branches" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+When you’re thinking of integrating new work, it’s generally a good idea to try it out in a <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">topic branch</em> — a temporary branch specifically made to try out that new work.
+This way, it’s easy to tweak a patch individually and leave it if it’s not working until you have time to come back to it.
+If you create a simple branch name based on the theme of the work you’re going to try, such as <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ruby_client</code> or something similarly descriptive, you can easily remember it if you have to abandon it for a while and come back later.
+The maintainer of the Git project tends to namespace these branches as well — such as <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">sc/ruby_client</code>, where <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">sc</code> is short for the person who contributed the work.
+As you’ll remember, you can create the branch based off your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git branch sc/ruby_client master</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Or, if you want to also switch to it immediately, you can use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout -b</code> option:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout -b sc/ruby_client master</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now you’re ready to add the contributed work that you received into this topic branch and determine if you want to merge it into your longer-term branches.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Applying Patches from Email" id="section-3">
+<h3 id="_patches_from_email" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Applying Patches from Email<a href="#_patches_from_email" rel="bookmark" class="webbook" title="Link to Applying Patches from Email" aria-label="Link to Applying Patches from Email" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+If you receive a patch over email that you need to integrate into your project, you need to apply the patch in your topic branch to evaluate it.
+There are two ways to apply an emailed patch: with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git apply</code> or with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git am</code>.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Applying a Patch with <code class=&quot;literal&quot;>apply</code>" id="section-4">
+<h4 id="_applying_a_patch_with_apply" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Applying a Patch with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">apply</code><a href="#_applying_a_patch_with_apply" rel="bookmark" class="webbook" title="Link to Applying a Patch with apply" aria-label="Link to Applying a Patch with apply" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+If you received the patch from someone who generated it with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> or some variation of the Unix <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">diff</code> command (which is not recommended; see the next section), you can apply it with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git apply</code> command.
+Assuming you saved the patch at <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/tmp/patch-ruby-client.patch</code>, you can apply the patch like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git apply /tmp/patch-ruby-client.patch</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This modifies the files in your working directory.
+It’s almost identical to running a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">patch -p1</code> command to apply the patch, although it’s more paranoid and accepts fewer fuzzy matches than patch.
+It also handles file adds, deletes, and renames if they’re described in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> format, which <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">patch</code> won’t do.
+Finally, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git apply</code> is an “apply all or abort all” model where either everything is applied or nothing is, whereas <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">patch</code> can partially apply patchfiles, leaving your working directory in a weird state.
+<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git apply</code> is overall much more conservative than <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">patch</code>.
+It won’t create a commit for you — after running it, you must stage and commit the changes introduced manually.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can also use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git apply</code> to see if a patch applies cleanly before you try actually applying it — you can run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git apply --check</code> with the patch:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git apply --check 0001-see-if-this-helps-the-gem.patch
+error: patch failed: ticgit.gemspec:1
+error: ticgit.gemspec: patch does not apply</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If there is no output, then the patch should apply cleanly.
+This command also exits with a non-zero status if the check fails, so you can use it in scripts if you want.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Applying a Patch with <code class=&quot;literal&quot;>am</code>" id="section-5">
+<h4 id="_git_am" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Applying a Patch with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">am</code><a href="#_git_am" rel="bookmark" class="webbook" title="Link to Applying a Patch with am" aria-label="Link to Applying a Patch with am" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+If the contributor is a Git user and was good enough to use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">format-patch</code> command to generate their patch, then your job is easier because the patch contains author information and a commit message for you.
+If you can, encourage your contributors to use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">format-patch</code> instead of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">diff</code> to generate patches for you.
+You should only have to use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git apply</code> for legacy patches and things like that.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To apply a patch generated by <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">format-patch</code>, you use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git am</code> (the command is named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">am</code> as it is used to "apply a series of patches from a mailbox").
+Technically, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git am</code> is built to read an mbox file, which is a simple, plain-text format for storing one or more email messages in one text file.
+It looks something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">From 330090432754092d704da8e76ca5c05c198e71a8 Mon Sep 17 00:00:00 2001
+From: Jessica Smith &lt;jessica@example.com&gt;
+Date: Sun, 6 Apr 2008 10:17:23 -0700
+Subject: [PATCH 1/2] Add limit to log function
+
+Limit log functionality to the first 20</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is the beginning of the output of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git format-patch</code> command that you saw in the previous section; it also represents a valid mbox email format.
+If someone has emailed you the patch properly using <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git send-email</code>, and you download that into an mbox format, then you can point <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git am</code> to that mbox file, and it will start applying all the patches it sees.
+If you run a mail client that can save several emails out in mbox format, you can save entire patch series into a file and then use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git am</code> to apply them one at a time.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">However, if someone uploaded a patch file generated via <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git format-patch</code> to a ticketing system or something similar, you can save the file locally and then pass that file saved on your disk to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git am</code> to apply it:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git am 0001-limit-log-function.patch
+Applying: Add limit to log function</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can see that it applied cleanly and automatically created the new commit for you.
+The author information is taken from the email’s <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">From</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Date</code> headers, and the message of the commit is taken from the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Subject</code> and body (before the patch) of the email.
+For example, if this patch was applied from the mbox example above, the commit generated would look something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log --pretty=fuller -1
+commit 6c5e70b984a60b3cecd395edd5b48a7575bf58e0
+Author:     Jessica Smith &lt;jessica@example.com&gt;
+AuthorDate: Sun Apr 6 10:17:23 2008 -0700
+Commit:     Scott Chacon &lt;schacon@gmail.com&gt;
+CommitDate: Thu Apr 9 09:19:06 2009 -0700
+
+   Add limit to log function
+
+   Limit log functionality to the first 20</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Commit</code> information indicates the person who applied the patch and the time it was applied.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Author</code> information is the individual who originally created the patch and when it was originally created.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">But it’s possible that the patch won’t apply cleanly.
+Perhaps your main branch has diverged too far from the branch the patch was built from, or the patch depends on another patch you haven’t applied yet.
+In that case, the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git am</code> process will fail and ask you what you want to do:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git am 0001-see-if-this-helps-the-gem.patch
+Applying: See if this helps the gem
+error: patch failed: ticgit.gemspec:1
+error: ticgit.gemspec: patch does not apply
+Patch failed at 0001.
+When you have resolved this problem run "git am --resolved".
+If you would prefer to skip this patch, instead run "git am --skip".
+To restore the original branch and stop patching run "git am --abort".</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This command puts conflict markers in any files it has issues with, much like a conflicted merge or rebase operation.
+You solve this issue much the same way — edit the file to resolve the conflict, stage the new file, and then run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git am --resolved</code> to continue to the next patch:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ (fix the file)
+$ git add ticgit.gemspec
+$ git am --resolved
+Applying: See if this helps the gem</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want Git to try a bit more intelligently to resolve the conflict, you can pass a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-3</code> option to it, which makes Git attempt a three-way merge.
+This option isn’t on by default because it doesn’t work if the commit the patch says it was based on isn’t in your repository.
+If you do have that commit — if the patch was based on a public commit — then the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-3</code> option is generally much smarter about applying a conflicting patch:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git am -3 0001-see-if-this-helps-the-gem.patch
+Applying: See if this helps the gem
+error: patch failed: ticgit.gemspec:1
+error: ticgit.gemspec: patch does not apply
+Using index info to reconstruct a base tree...
+Falling back to patching base and 3-way merge...
+No changes -- Patch already applied.</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In this case, without the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-3</code> option the patch would have been considered as a conflict.
+Since the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-3</code> option was used the patch applied cleanly.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you’re applying a number of patches from an mbox, you can also run the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">am</code> command in interactive mode, which stops at each patch it finds and asks if you want to apply it:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-11">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git am -3 -i mbox
+Commit Body is:
+--------------------------
+See if this helps the gem
+--------------------------
+Apply? [y]es/[n]o/[e]dit/[v]iew patch/[a]ccept all</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is nice if you have a number of patches saved, because you can view the patch first if you don’t remember what it is, or not apply the patch if you’ve already done so.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When all the patches for your topic are applied and committed into your branch, you can choose whether and how to integrate them into a longer-running branch.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Checking Out Remote Branches" id="section-6">
+<h3 id="_checking_out_remotes" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Checking Out Remote Branches<a href="#_checking_out_remotes" rel="bookmark" class="webbook" title="Link to Checking Out Remote Branches" aria-label="Link to Checking Out Remote Branches" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+If your contribution came from a Git user who set up their own repository, pushed a number of changes into it, and then sent you the URL to the repository and the name of the remote branch the changes are in, you can add them as a remote and do merges locally.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For instance, if Jessica sends you an email saying that she has a great new feature in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ruby-client</code> branch of her repository, you can test it by adding the remote and checking out that branch locally:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-12">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git remote add jessica https://github.com/jessica/myproject.git
+$ git fetch jessica
+$ git checkout -b rubyclient jessica/ruby-client</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If she emails you again later with another branch containing another great feature, you could directly <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">fetch</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code> because you already have the remote setup.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is most useful if you’re working with a person consistently.
+If someone only has a single patch to contribute once in a while, then accepting it over email may be less time consuming than requiring everyone to run their own server and having to continually add and remove remotes to get a few patches.
+You’re also unlikely to want to have hundreds of remotes, each for someone who contributes only a patch or two.
+However, scripts and hosted services may make this easier — it depends largely on how you develop and how your contributors develop.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The other advantage of this approach is that you get the history of the commits as well.
+Although you may have legitimate merge issues, you know where in your history their work is based; a proper three-way merge is the default rather than having to supply a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-3</code> and hope the patch was generated off a public commit to which you have access.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you aren’t working with a person consistently but still want to pull from them in this way, you can provide the URL of the remote repository to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git pull</code> command.
+This does a one-time pull and doesn’t save the URL as a remote reference:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-13">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git pull https://github.com/onetimeguy/project
+From https://github.com/onetimeguy/project
+ * branch            HEAD       -&gt; FETCH_HEAD
+Merge made by the 'recursive' strategy.</code></pre>
+</figure>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Determining What Is Introduced" id="section-7">
+<h3 id="_what_is_introduced" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Determining What Is Introduced<a href="#_what_is_introduced" rel="bookmark" class="webbook" title="Link to Determining What Is Introduced" aria-label="Link to Determining What Is Introduced" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Now you have a topic branch that contains contributed work.
+At this point, you can determine what you’d like to do with it.
+This section revisits a couple of commands so you can see how you can use them to review exactly what you’ll be introducing if you merge this into your main branch.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s often helpful to get a review of all the commits that are in this branch but that aren’t in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.
+You can exclude commits in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch by adding the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--not</code> option before the branch name.
+This does the same thing as the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master..contrib</code> format that we used earlier.
+For example, if your contributor sends you two patches and you create a branch called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">contrib</code> and applied those patches there, you can run this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-14">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log contrib --not master
+commit 5b6235bd297351589efc4d73316f0a68d484f118
+Author: Scott Chacon &lt;schacon@gmail.com&gt;
+Date:   Fri Oct 24 09:53:59 2008 -0700
+
+    See if this helps the gem
+
+commit 7482e0d16d04bea79d0dba8988cc78df655f16a0
+Author: Scott Chacon &lt;schacon@gmail.com&gt;
+Date:   Mon Oct 22 19:38:36 2008 -0700
+
+    Update gemspec to hopefully work better</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To see what changes each commit introduces, remember that you can pass the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-p</code> option to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> and it will append the diff introduced to each commit.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To see a full diff of what would happen if you were to merge this topic branch with another branch, you may have to use a weird trick to get the correct results.
+You may think to run this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-15">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git diff master</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This command gives you a diff, but it may be misleading.
+If your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch has moved forward since you created the topic branch from it, then you’ll get seemingly strange results.
+This happens because Git directly compares the snapshots of the last commit of the topic branch you’re on and the snapshot of the last commit on the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.
+For example, if you’ve added a line in a file on the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch, a direct comparison of the snapshots will look like the topic branch is going to remove that line.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> is a direct ancestor of your topic branch, this isn’t a problem; but if the two histories have diverged, the diff will look like you’re adding all the new stuff in your topic branch and removing everything unique to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">What you really want to see are the changes added to the topic branch — the work you’ll introduce if you merge this branch with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>.
+You do that by having Git compare the last commit on your topic branch with the first common ancestor it has with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Technically, you can do that by explicitly figuring out the common ancestor and then running your diff on it:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-16">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git merge-base contrib master
+36c7dba2c95e6bbb78dfa822519ecfec6e1ca649
+$ git diff 36c7db</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">or, more concisely:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-17">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git diff $(git merge-base contrib master)</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">However, neither of those is particularly convenient, so Git provides another shorthand for doing the same thing: the triple-dot syntax.
+In the context of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff</code> command, you can put three periods after another branch to do a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">diff</code> between the last commit of the branch you’re on and its common ancestor with another branch:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-18">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git diff master...contrib</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This command shows you only the work your current topic branch has introduced since its common ancestor with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>.
+That is a very useful syntax to remember.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Integrating Contributed Work" id="section-8">
+<h3 id="_integrating_contributed_work" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Integrating Contributed Work<a href="#_integrating_contributed_work" rel="bookmark" class="webbook" title="Link to Integrating Contributed Work" aria-label="Link to Integrating Contributed Work" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+When all the work in your topic branch is ready to be integrated into a more mainline branch, the question is how to do it.
+Furthermore, what overall workflow do you want to use to maintain your project?
+You have a number of choices, so we’ll cover a few of them.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Merging Workflows" id="section-9">
+<h4 id="_merging_workflows" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Merging Workflows<a href="#_merging_workflows" rel="bookmark" class="webbook" title="Link to Merging Workflows" aria-label="Link to Merging Workflows" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+One basic workflow is to simply merge all that work directly into your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.
+In this scenario, you have a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch that contains basically stable code.
+When you have work in a topic branch that you think you’ve completed, or work that someone else has contributed and you’ve verified, you merge it into your master branch, delete that just-merged topic branch, and repeat.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For instance, if we have a repository with work in two branches named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ruby_client</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">php_client</code> that looks like <a href="#merwf_a" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">History with several topic branches</a>, and we merge <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ruby_client</code> followed by <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">php_client</code>, your history will end up looking like <a href="#merwf_b" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">After a topic branch merge</a>.</p>
+<figure id="merwf_a" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/merging-workflows-1.png" alt="History with several topic branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 72. History with several topic branches</figcaption>
+</figure>
+<figure id="merwf_b" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/merging-workflows-2.png" alt="After a topic branch merge" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 73. After a topic branch merge</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">That is probably the simplest workflow, but it can possibly be problematic if you’re dealing with larger or more stable projects where you want to be really careful about what you introduce.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you have a more important project, you might want to use a two-phase merge cycle.
+In this scenario, you have two long-running branches, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">develop</code>, in which you determine that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> is updated only when a very stable release is cut and all new code is integrated into the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">develop</code> branch.
+You regularly push both of these branches to the public repository.
+Each time you have a new topic branch to merge in (<a href="#merwf_c" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Before a topic branch merge</a>), you merge it into <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">develop</code> (<a href="#merwf_d" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">After a topic branch merge</a>); then, when you tag a release, you fast-forward <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> to wherever the now-stable <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">develop</code> branch is (<a href="#merwf_e" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">After a project release</a>).</p>
+<figure id="merwf_c" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/merging-workflows-3.png" alt="Before a topic branch merge" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 74. Before a topic branch merge</figcaption>
+</figure>
+<figure id="merwf_d" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/merging-workflows-4.png" alt="After a topic branch merge" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 75. After a topic branch merge</figcaption>
+</figure>
+<figure id="merwf_e" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/merging-workflows-5.png" alt="After a project release" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 76. After a project release</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This way, when people clone your project’s repository, they can either check out <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> to build the latest stable version and keep up to date on that easily, or they can check out <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">develop</code>, which is the more cutting-edge content.
+You can also extend this concept by having an <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">integrate</code> branch where all the work is merged together.
+Then, when the codebase on that branch is stable and passes tests, you merge it into a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">develop</code> branch; and when that has proven itself stable for a while, you fast-forward your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Large-Merging Workflows" id="section-10">
+<h4 id="_large_merging_workflows" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Large-Merging Workflows<a href="#_large_merging_workflows" rel="bookmark" class="webbook" title="Link to Large-Merging Workflows" aria-label="Link to Large-Merging Workflows" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+The Git project has four long-running branches: <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">next</code>, and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">seen</code> (formerly 'pu' — proposed updates) for new work, and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">maint</code> for maintenance backports.
+When new work is introduced by contributors, it’s collected into topic branches in the maintainer’s repository in a manner similar to what we’ve described (see <a href="#merwf_f" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Managing a complex series of parallel contributed topic branches</a>).
+At this point, the topics are evaluated to determine whether they’re safe and ready for consumption or whether they need more work.
+If they’re safe, they’re merged into <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">next</code>, and that branch is pushed up so everyone can try the topics integrated together.</p>
+<figure id="merwf_f" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/large-merges-1.png" alt="Managing a complex series of parallel contributed topic branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 77. Managing a complex series of parallel contributed topic branches</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If the topics still need work, they’re merged into <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">seen</code> instead.
+When it’s determined that they’re totally stable, the topics are re-merged into <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">next</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">seen</code> branches are then rebuilt from the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>.
+This means <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> almost always moves forward, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">next</code> is rebased occasionally, and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">seen</code> is rebased even more often:</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-19">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/large-merges-2.png" alt="Merging contributed topic branches into long-term integration branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 78. Merging contributed topic branches into long-term integration branches</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When a topic branch has finally been merged into <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>, it’s removed from the repository.
+The Git project also has a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">maint</code> branch that is forked off from the last release to provide backported patches in case a maintenance release is required.
+Thus, when you clone the Git repository, you have four branches that you can check out to evaluate the project in different stages of development, depending on how cutting edge you want to be or how you want to contribute; and the maintainer has a structured workflow to help them vet new contributions.
+The Git project’s workflow is specialized.
+To clearly understand this you could check out the <a href="https://github.com/git/git/blob/master/Documentation/howto/maintain-git.txt" class="link webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Maintainer’s guide</a>.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Rebasing and Cherry-Picking Workflows" id="section-11">
+<h4 id="_rebase_cherry_pick" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Rebasing and Cherry-Picking Workflows<a href="#_rebase_cherry_pick" rel="bookmark" class="webbook" title="Link to Rebasing and Cherry-Picking Workflows" aria-label="Link to Rebasing and Cherry-Picking Workflows" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Other maintainers prefer to rebase or cherry-pick contributed work on top of their <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch, rather than merging it in, to keep a mostly linear history.
+When you have work in a topic branch and have determined that you want to integrate it, you move to that branch and run the rebase command to rebuild the changes on top of your current <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> (or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">develop</code>, and so on) branch.
+If that works well, you can fast-forward your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch, and you’ll end up with a linear project history.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+The other way to move introduced work from one branch to another is to cherry-pick it.
+A cherry-pick in Git is like a rebase for a single commit.
+It takes the patch that was introduced in a commit and tries to reapply it on the branch you’re currently on.
+This is useful if you have a number of commits on a topic branch and you want to integrate only one of them, or if you only have one commit on a topic branch and you’d prefer to cherry-pick it rather than run rebase.
+For example, suppose you have a project that looks like this:</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-20">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/rebasing-1.png" alt="Example history before a cherry-pick" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 79. Example history before a cherry-pick</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want to pull commit <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">e43a6</code> into your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch, you can run:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-21">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git cherry-pick e43a6
+Finished one cherry-pick.
+[master]: created a0a41a9: "More friendly message when locking the index fails."
+ 3 files changed, 17 insertions(+), 3 deletions(-)</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This pulls the same change introduced in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">e43a6</code>, but you get a new commit SHA-1 value, because the date applied is different.
+Now your history looks like this:</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-22">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/rebasing-2.png" alt="History after cherry-picking a commit on a topic branch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 80. History after cherry-picking a commit on a topic branch</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now you can remove your topic branch and drop the commits you didn’t want to pull in.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Rerere" id="section-12">
+<h4 id="_rerere" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Rerere<a href="#_rerere" rel="bookmark" class="webbook" title="Link to Rerere" aria-label="Link to Rerere" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+If you’re doing lots of merging and rebasing, or you’re maintaining a long-lived topic branch, Git has a feature called “rerere” that can help.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Rerere stands for “reuse recorded resolution” — it’s a way of shortcutting manual conflict resolution.
+When rerere is enabled, Git will keep a set of pre- and post-images from successful merges, and if it notices that there’s a conflict that looks exactly like one you’ve already fixed, it’ll just use the fix from last time, without bothering you with it.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This feature comes in two parts: a configuration setting and a command.
+The configuration setting is <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">rerere.enabled</code>, and it’s handy enough to put in your global config:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-23">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git config --global rerere.enabled true</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now, whenever you do a merge that resolves conflicts, the resolution will be recorded in the cache in case you need it in the future.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you need to, you can interact with the rerere cache using the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git rerere</code> command.
+When it’s invoked alone, Git checks its database of resolutions and tries to find a match with any current merge conflicts and resolve them (although this is done automatically if <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">rerere.enabled</code> is set to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">true</code>).
+There are also subcommands to see what will be recorded, to erase specific resolution from the cache, and to clear the entire cache.
+We will cover rerere in more detail in <a href="ch07-git-tools-10.html#ref_rerere" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Rerere</a>.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Tagging Your Releases" id="section-13">
+<h3 id="_tagging_releases" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Tagging Your Releases<a href="#_tagging_releases" rel="bookmark" class="webbook" title="Link to Tagging Your Releases" aria-label="Link to Tagging Your Releases" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+When you’ve decided to cut a release, you’ll probably want to assign a tag so you can re-create that release at any point going forward.
+You can create a new tag as discussed in <a href="ch02-git-basics-chapter.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Basics</a>.
+If you decide to sign the tag as the maintainer, the tagging may look something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-24">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git tag -s v1.5 -m 'my signed 1.5 tag'
+You need a passphrase to unlock the secret key for
+user: "Scott Chacon &lt;schacon@gmail.com&gt;"
+1024-bit DSA key, ID F721C45A, created 2009-02-09</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you do sign your tags, you may have the problem of distributing the public PGP key used to sign your tags.
+The maintainer of the Git project has solved this issue by including their public key as a blob in the repository and then adding a tag that points directly to that content.
+To do this, you can figure out which key you want by running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">gpg --list-keys</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-25">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ gpg --list-keys
+/Users/schacon/.gnupg/pubring.gpg
+---------------------------------
+pub   1024D/F721C45A 2009-02-09 [expires: 2010-02-09]
+uid                  Scott Chacon &lt;schacon@gmail.com&gt;
+sub   2048g/45D02282 2009-02-09 [expires: 2010-02-09]</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Then, you can directly import the key into the Git database by exporting it and piping that through <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git hash-object</code>, which writes a new blob with those contents into Git and gives you back the SHA-1 of the blob:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-26">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ gpg -a --export F721C45A | git hash-object -w --stdin
+659ef797d181633c87ec71ac3f9ba29fe5775b92</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now that you have the contents of your key in Git, you can create a tag that points directly to it by specifying the new SHA-1 value that the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">hash-object</code> command gave you:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-27">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git tag -a maintainer-pgp-pub 659ef797d181633c87ec71ac3f9ba29fe5775b92</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git push --tags</code>, the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">maintainer-pgp-pub</code> tag will be shared with everyone.
+If anyone wants to verify a tag, they can directly import your PGP key by pulling the blob directly out of the database and importing it into GPG:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-28">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git show maintainer-pgp-pub | gpg --import</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">They can use that key to verify all your signed tags.
+Also, if you include instructions in the tag message, running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git show &lt;tag&gt;</code> will let you give the end user more specific instructions about tag verification.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Generating a Build Number" id="section-14">
+<h3 id="_build_number" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Generating a Build Number<a href="#_build_number" rel="bookmark" class="webbook" title="Link to Generating a Build Number" aria-label="Link to Generating a Build Number" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Because Git doesn’t have monotonically increasing numbers like 'v123' or the equivalent to go with each commit, if you want to have a human-readable name to go with a commit, you can run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git describe</code> on that commit.
+In response, Git generates a string consisting of the name of the most recent tag earlier than that commit, followed by the number of commits since that tag, followed finally by a partial SHA-1 value of the commit being described (prefixed with the letter "g" meaning Git):</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-29">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git describe master
+v1.6.2-rc1-20-g8c5b85c</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This way, you can export a snapshot or build and name it something understandable to people.
+In fact, if you build Git from source code cloned from the Git repository, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git --version</code> gives you something that looks like this.
+If you’re describing a commit that you have directly tagged, it gives you simply the tag name.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">By default, the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git describe</code> command requires annotated tags (tags created with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-a</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-s</code> flag); if you want to take advantage of lightweight (non-annotated) tags as well, add the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--tags</code> option to the command.
+You can also use this string as the target of a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git show</code> command, although it relies on the abbreviated SHA-1 value at the end, so it may not be valid forever.
+For instance, the Linux kernel recently jumped from 8 to 10 characters to ensure SHA-1 object uniqueness, so older <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git describe</code> output names were invalidated.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Preparing a Release" id="section-15">
+<h3 id="_preparing_release" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Preparing a Release<a href="#_preparing_release" rel="bookmark" class="webbook" title="Link to Preparing a Release" aria-label="Link to Preparing a Release" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Now you want to release a build.
+One of the things you’ll want to do is create an archive of the latest snapshot of your code for those poor souls who don’t use Git.
+The command to do this is <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git archive</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-30">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git archive master --prefix='project/' | gzip &gt; `git describe master`.tar.gz
+$ ls *.tar.gz
+v1.6.2-rc1-20-g8c5b85c.tar.gz</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If someone opens that tarball, they get the latest snapshot of your project under a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">project</code> directory.
+You can also create a zip archive in much the same way, but by passing the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--format=zip</code> option to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git archive</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-31">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git archive master --prefix='project/' --format=zip &gt; `git describe master`.zip</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You now have a nice tarball and a zip archive of your project release that you can upload to your website or email to people.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Shortlog" id="section-16">
+<h3 id="_the_shortlog" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Shortlog<a href="#_the_shortlog" rel="bookmark" class="webbook" title="Link to The Shortlog" aria-label="Link to The Shortlog" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+It’s time to email your mailing list of people who want to know what’s happening in your project.
+A nice way of quickly getting a sort of changelog of what has been added to your project since your last release or email is to use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git shortlog</code> command.
+It summarizes all the commits in the range you give it; for example, the following gives you a summary of all the commits since your last release, if your last release was named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">v1.0.1</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-32">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git shortlog --no-merges master --not v1.0.1
+Chris Wanstrath (6):
+      Add support for annotated tags to Grit::Tag
+      Add packed-refs annotated tag support.
+      Add Grit::Commit#to_patch
+      Update version and History.txt
+      Remove stray `puts`
+      Make ls_tree ignore nils
+
+Tom Preston-Werner (4):
+      fix dates in history
+      dynamic version method
+      Version bump to 1.0.2
+      Regenerated gemspec for version 1.0.2</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You get a clean summary of all the commits since <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">v1.0.1</code>, grouped by author, that you can email to your list.</p>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch05-distributed-git-3.html" rel="prev" title="Previous: Contributing to a Project" aria-label="Previous: Contributing to a Project">Previous</a>
+        <a id="webbook-next-document" href="ch05-distributed-git-5.html" title="Next: Summary" aria-label="Next: Summary" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

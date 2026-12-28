@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Interactive Staging – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-facd0ce0fc75f6fbc99f.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch07-git-tools-3.html">
+    <meta name="webbook-page-number" content="52">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Interactive Staging">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-13-2">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch07-git-tools-2.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch07-git-tools-4.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Interactive Staging" id="section-1">
+<h2 id="_interactive_staging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Interactive Staging<a href="#_interactive_staging" rel="bookmark" class="webbook" title="Link to Interactive Staging" aria-label="Link to Interactive Staging" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In this section, you’ll look at a few interactive Git commands that can help you craft your commits to include only certain combinations and parts of files.
+These tools are helpful if you modify a number of files extensively, then decide that you want those changes to be partitioned into several focused commits rather than one big messy commit.
+This way, you can make sure your commits are logically separate changesets and can be reviewed easily by the developers working with you.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-i</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--interactive</code> option, Git enters an interactive shell mode, displaying something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git add -i
+           staged     unstaged path
+  1:    unchanged        +0/-1 TODO
+  2:    unchanged        +1/-1 index.html
+  3:    unchanged        +5/-1 lib/simplegit.rb
+
+*** Commands ***
+  1: [s]tatus     2: [u]pdate      3: [r]evert     4: [a]dd untracked
+  5: [p]atch      6: [d]iff        7: [q]uit       8: [h]elp
+What now&gt;</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can see that this command shows you a much different view of your staging area than you’re probably used to — basically, the same information you get with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> but a bit more succinct and informative.
+It lists the changes you’ve staged on the left and unstaged changes on the right.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">After this comes a “Commands” section, which allows you to do a number of things like staging and unstaging files, staging parts of files, adding untracked files, and displaying diffs of what has been staged.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Staging and Unstaging Files" id="section-2">
+<h3 id="_staging_and_unstaging_files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Staging and Unstaging Files<a href="#_staging_and_unstaging_files" rel="bookmark" class="webbook" title="Link to Staging and Unstaging Files" aria-label="Link to Staging and Unstaging Files" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you type <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">u</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">2</code> (for update) at the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">What now&gt;</code> prompt, you’re prompted for which files you want to stage:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">What now&gt; u
+           staged     unstaged path
+  1:    unchanged        +0/-1 TODO
+  2:    unchanged        +1/-1 index.html
+  3:    unchanged        +5/-1 lib/simplegit.rb
+Update&gt;&gt;</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To stage the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">TODO</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">index.html</code> files, you can type the numbers:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">Update&gt;&gt; 1,2
+           staged     unstaged path
+* 1:    unchanged        +0/-1 TODO
+* 2:    unchanged        +1/-1 index.html
+  3:    unchanged        +5/-1 lib/simplegit.rb
+Update&gt;&gt;</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">*</code> next to each file means the file is selected to be staged.
+If you press Enter after typing nothing at the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Update&gt;&gt;</code> prompt, Git takes anything selected and stages it for you:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">Update&gt;&gt;
+updated 2 paths
+
+*** Commands ***
+  1: [s]tatus     2: [u]pdate      3: [r]evert     4: [a]dd untracked
+  5: [p]atch      6: [d]iff        7: [q]uit       8: [h]elp
+What now&gt; s
+           staged     unstaged path
+  1:        +0/-1      nothing TODO
+  2:        +1/-1      nothing index.html
+  3:    unchanged        +5/-1 lib/simplegit.rb</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now you can see that the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">TODO</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">index.html</code> files are staged and the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">simplegit.rb</code> file is still unstaged.
+If you want to unstage the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">TODO</code> file at this point, you use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">r</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">3</code> (for revert) option:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">*** Commands ***
+  1: [s]tatus     2: [u]pdate      3: [r]evert     4: [a]dd untracked
+  5: [p]atch      6: [d]iff        7: [q]uit       8: [h]elp
+What now&gt; r
+           staged     unstaged path
+  1:        +0/-1      nothing TODO
+  2:        +1/-1      nothing index.html
+  3:    unchanged        +5/-1 lib/simplegit.rb
+Revert&gt;&gt; 1
+           staged     unstaged path
+* 1:        +0/-1      nothing TODO
+  2:        +1/-1      nothing index.html
+  3:    unchanged        +5/-1 lib/simplegit.rb
+Revert&gt;&gt; [enter]
+reverted one path</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Looking at your Git status again, you can see that you’ve unstaged the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">TODO</code> file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">*** Commands ***
+  1: [s]tatus     2: [u]pdate      3: [r]evert     4: [a]dd untracked
+  5: [p]atch      6: [d]iff        7: [q]uit       8: [h]elp
+What now&gt; s
+           staged     unstaged path
+  1:    unchanged        +0/-1 TODO
+  2:        +1/-1      nothing index.html
+  3:    unchanged        +5/-1 lib/simplegit.rb</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To see the diff of what you’ve staged, you can use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">d</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">6</code> (for diff) command.
+It shows you a list of your staged files, and you can select the ones for which you would like to see the staged diff.
+This is much like specifying <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git diff --cached</code> on the command line:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">*** Commands ***
+  1: [s]tatus     2: [u]pdate      3: [r]evert     4: [a]dd untracked
+  5: [p]atch      6: [d]iff        7: [q]uit       8: [h]elp
+What now&gt; d
+           staged     unstaged path
+  1:        +1/-1      nothing index.html
+Review diff&gt;&gt; 1
+diff --git a/index.html b/index.html
+index 4d07108..4335f49 100644
+--- a/index.html
++++ b/index.html
+@@ -16,7 +16,7 @@ Date Finder
+
+ &lt;p id="out"&gt;...&lt;/p&gt;
+
+-&lt;div id="footer"&gt;contact : support@github.com&lt;/div&gt;
++&lt;div id="footer"&gt;contact : email.support@github.com&lt;/div&gt;
+
+ &lt;script type="text/javascript"&gt;</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">With these basic commands, you can use the interactive add mode to deal with your staging area a little more easily.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Staging Patches" id="section-3">
+<h3 id="_staging_patches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Staging Patches<a href="#_staging_patches" rel="bookmark" class="webbook" title="Link to Staging Patches" aria-label="Link to Staging Patches" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s also possible for Git to stage certain <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">parts</em> of files and not the rest.
+For example, if you make two changes to your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">simplegit.rb</code> file and want to stage one of them and not the other, doing so is very easy in Git.
+From the same interactive prompt explained in the previous section, type <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">p</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">5</code> (for patch).
+Git will ask you which files you would like to partially stage; then, for each section of the selected files, it will display hunks of the file diff and ask if you would like to stage them, one by one:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">diff --git a/lib/simplegit.rb b/lib/simplegit.rb
+index dd5ecc4..57399e0 100644
+--- a/lib/simplegit.rb
++++ b/lib/simplegit.rb
+@@ -22,7 +22,7 @@ class SimpleGit
+   end
+
+   def log(treeish = 'master')
+-    command("git log -n 25 #{treeish}")
++    command("git log -n 30 #{treeish}")
+   end
+
+   def blame(path)
+Stage this hunk [y,n,a,d,/,j,J,g,e,?]?</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You have a lot of options at this point.
+Typing <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">?</code> shows a list of what you can do:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">Stage this hunk [y,n,a,d,/,j,J,g,e,?]? ?
+y - stage this hunk
+n - do not stage this hunk
+a - stage this and all the remaining hunks in the file
+d - do not stage this hunk nor any of the remaining hunks in the file
+g - select a hunk to go to
+/ - search for a hunk matching the given regex
+j - leave this hunk undecided, see next undecided hunk
+J - leave this hunk undecided, see next hunk
+k - leave this hunk undecided, see previous undecided hunk
+K - leave this hunk undecided, see previous hunk
+s - split the current hunk into smaller hunks
+e - manually edit the current hunk
+? - print help</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Generally, you’ll type <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">y</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">n</code> if you want to stage each hunk, but staging all of them in certain files or skipping a hunk decision until later can be helpful too.
+If you stage one part of the file and leave another part unstaged, your status output will look like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">What now&gt; 1
+           staged     unstaged path
+  1:    unchanged        +0/-1 TODO
+  2:        +1/-1      nothing index.html
+  3:        +1/-1        +4/-0 lib/simplegit.rb</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The status of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">simplegit.rb</code> file is interesting.
+It shows you that a couple of lines are staged and a couple are unstaged.
+You’ve partially staged this file.
+At this point, you can exit the interactive adding script and run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> to commit the partially staged files.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You also don’t need to be in interactive add mode to do the partial-file staging — you can start the same script by using <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add -p</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add --patch</code> on the command line.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Furthermore, you can use patch mode for partially resetting files with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset --patch</code> command, for checking out parts of files with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout --patch</code> command and for stashing parts of files with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git stash save --patch</code> command.
+We’ll go into more details on each of these as we get to more advanced usages of these commands.</p>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch07-git-tools-2.html" rel="prev" title="Previous: Revision Selection" aria-label="Previous: Revision Selection">Previous</a>
+        <a id="webbook-next-document" href="ch07-git-tools-4.html" title="Next: Stashing and Cleaning" aria-label="Next: Stashing and Cleaning" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

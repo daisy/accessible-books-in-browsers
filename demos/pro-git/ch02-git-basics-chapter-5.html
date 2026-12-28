@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Undoing Things – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-c3c7448260a062a60210.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch02-git-basics-chapter-5.html">
+    <meta name="webbook-page-number" content="14">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Undoing Things">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-8-4">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch02-git-basics-chapter-4.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch02-git-basics-chapter-6.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Undoing Things" id="section-1">
+<h2 id="_undoing" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Undoing Things<a href="#_undoing" rel="bookmark" class="webbook" title="Link to Undoing Things" aria-label="Link to Undoing Things" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">At any stage, you may want to undo something.
+Here, we’ll review a few basic tools for undoing changes that you’ve made.
+Be careful, because you can’t always undo some of these undos.
+This is one of the few areas in Git where you may lose some work if you do it wrong.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">One of the common undos takes place when you commit too early and possibly forget to add some files, or you mess up your commit message.
+If you want to redo that commit, make the additional changes you forgot, stage them, and commit again using the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--amend</code> option:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git commit --amend</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This command takes your staging area and uses it for the commit.
+If you’ve made no changes since your last commit (for instance, you run this command immediately after your previous commit), then your snapshot will look exactly the same, and all you’ll change is your commit message.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The same commit-message editor fires up, but it already contains the message of your previous commit.
+You can edit the message the same as always, but it overwrites your previous commit.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">As an example, if you commit and then realize you forgot to stage the changes in a file you wanted to add to this commit, you can do something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git commit -m 'Initial commit'
+$ git add forgotten_file
+$ git commit --amend</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You end up with a single commit — the second commit replaces the results of the first.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s important to understand that when you’re amending your last commit, you’re not so much fixing it as <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">replacing</em> it entirely with a new, improved commit that pushes the old commit out of the way and puts the new commit in its place.
+Effectively, it’s as if the previous commit never happened, and it won’t show up in your repository history.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The obvious value to amending commits is to make minor improvements to your last commit, without cluttering your repository history with commit messages of the form, “Oops, forgot to add a file” or “Darn, fixing a typo in last commit”.</p>
+</div>
+</aside>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-2">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Only amend commits that are still local and have not been pushed somewhere.
+Amending previously pushed commits and force pushing the branch will cause problems for your collaborators.
+For more on what happens when you do this and how to recover if you’re on the receiving end read <a href="ch03-git-branching-7.html#_rebase_peril" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Perils of Rebasing</a>.</p>
+</div>
+</aside>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Unstaging a Staged File" id="section-2">
+<h3 id="_unstaging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Unstaging a Staged File<a href="#_unstaging" rel="bookmark" class="webbook" title="Link to Unstaging a Staged File" aria-label="Link to Unstaging a Staged File" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The next two sections demonstrate how to work with your staging area and working directory changes.
+The nice part is that the command you use to determine the state of those two areas also reminds you how to undo changes to them.
+For example, let’s say you’ve changed two files and want to commit them as two separate changes, but you accidentally type <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add *</code> and stage them both.
+How can you unstage one of the two?
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> command reminds you:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git add *
+$ git status
+On branch master
+Changes to be committed:
+  (use "git reset HEAD &lt;file&gt;..." to unstage)
+
+    renamed:    README.md -&gt; README
+    modified:   CONTRIBUTING.md</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Right below the “Changes to be committed” text, it says use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset HEAD &lt;file&gt;…​</code> to unstage.
+So, let’s use that advice to unstage the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git reset HEAD CONTRIBUTING.md
+Unstaged changes after reset:
+M	CONTRIBUTING.md
+$ git status
+On branch master
+Changes to be committed:
+  (use "git reset HEAD &lt;file&gt;..." to unstage)
+
+    renamed:    README.md -&gt; README
+
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git checkout -- &lt;file&gt;..." to discard changes in working directory)
+
+    modified:   CONTRIBUTING.md</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The command is a bit strange, but it works.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> file is modified but once again unstaged.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-3">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s true that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset</code> can be a dangerous command, especially if you provide the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--hard</code> flag.
+However, in the scenario described above, the file in your working directory is not touched, so it’s relatively safe.</p>
+</div>
+</aside>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For now this magic invocation is all you need to know about the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset</code> command.
+We’ll go into much more detail about what <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">reset</code> does and how to master it to do really interesting things in <a href="ch07-git-tools-8.html#_git_reset" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Reset Demystified</a>.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Unmodifying a Modified File" id="section-3">
+<h3 id="_unmodifying_a_modified_file" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Unmodifying a Modified File<a href="#_unmodifying_a_modified_file" rel="bookmark" class="webbook" title="Link to Unmodifying a Modified File" aria-label="Link to Unmodifying a Modified File" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">What if you realize that you don’t want to keep your changes to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> file?
+How can you easily unmodify it — revert it back to what it looked like when you last committed (or initially cloned, or however you got it into your working directory)?
+Luckily, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> tells you how to do that, too.
+In the last example output, the unstaged area looks like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git checkout -- &lt;file&gt;..." to discard changes in working directory)
+
+    modified:   CONTRIBUTING.md</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It tells you pretty explicitly how to discard the changes you’ve made.
+Let’s do what it says:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout -- CONTRIBUTING.md
+$ git status
+On branch master
+Changes to be committed:
+  (use "git reset HEAD &lt;file&gt;..." to unstage)
+
+    renamed:    README.md -&gt; README</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can see that the changes have been reverted.</p>
+<aside class="admonition important webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Important" data-webbook-epub-type="notice" id="sidebar-4">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s important to understand that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout -- &lt;file&gt;</code> is a dangerous command.
+Any local changes you made to that file are gone — Git just replaced that file with the last staged or committed version.
+Don’t ever use this command unless you absolutely know that you don’t want those unsaved local changes.</p>
+</div>
+</aside>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you would like to keep the changes you’ve made to that file but still need to get it out of the way for now, we’ll go over stashing and branching in <a href="ch03-git-branching.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Branching</a>; these are generally better ways to go.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Remember, anything that is <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">committed</em> in Git can almost always be recovered.
+Even commits that were on branches that were deleted or commits that were overwritten with an <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--amend</code> commit can be recovered (see <a href="ch10-git-internals-8.html#_data_recovery" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Data Recovery</a> for data recovery).
+However, anything you lose that was never committed is likely never to be seen again.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Undoing things with git restore" id="section-4">
+<h3 id="undoing_git_restore" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Undoing things with git restore<a href="#undoing_git_restore" rel="bookmark" class="webbook" title="Link to Undoing things with git restore" aria-label="Link to Undoing things with git restore" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git version 2.23.0 introduced a new command: <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git restore</code>.
+It’s basically an alternative to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset</code> which we just covered.
+From Git version 2.23.0 onwards, Git will use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git restore</code> instead of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset</code> for many undo operations.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s retrace our steps, and undo things with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git restore</code> instead of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git reset</code>.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Unstaging a Staged File with git restore" id="section-5">
+<h4 id="_unstaging_a_staged_file_with_git_restore" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Unstaging a Staged File with git restore<a href="#_unstaging_a_staged_file_with_git_restore" rel="bookmark" class="webbook" title="Link to Unstaging a Staged File with git restore" aria-label="Link to Unstaging a Staged File with git restore" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The next two sections demonstrate how to work with your staging area and working directory changes with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git restore</code>.
+The nice part is that the command you use to determine the state of those two areas also reminds you how to undo changes to them.
+For example, let’s say you’ve changed two files and want to commit them as two separate changes, but you accidentally type <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add *</code> and stage them both.
+How can you unstage one of the two?
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> command reminds you:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git add *
+$ git status
+On branch master
+Changes to be committed:
+  (use "git restore --staged &lt;file&gt;..." to unstage)
+	modified:   CONTRIBUTING.md
+	renamed:    README.md -&gt; README</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Right below the “Changes to be committed” text, it says use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git restore --staged &lt;file&gt;…​</code> to unstage.
+So, let’s use that advice to unstage the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> file:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git restore --staged CONTRIBUTING.md
+$ git status
+On branch master
+Changes to be committed:
+  (use "git restore --staged &lt;file&gt;..." to unstage)
+	renamed:    README.md -&gt; README
+
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git restore &lt;file&gt;..." to discard changes in working directory)
+	modified:   CONTRIBUTING.md</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> file is modified but once again unstaged.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Unmodifying a Modified File with git restore" id="section-6">
+<h4 id="_unmodifying_a_modified_file_with_git_restore" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Unmodifying a Modified File with git restore<a href="#_unmodifying_a_modified_file_with_git_restore" rel="bookmark" class="webbook" title="Link to Unmodifying a Modified File with git restore" aria-label="Link to Unmodifying a Modified File with git restore" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">What if you realize that you don’t want to keep your changes to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING.md</code> file?
+How can you easily unmodify it — revert it back to what it looked like when you last committed (or initially cloned, or however you got it into your working directory)?
+Luckily, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> tells you how to do that, too.
+In the last example output, the unstaged area looks like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git restore &lt;file&gt;..." to discard changes in working directory)
+	modified:   CONTRIBUTING.md</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It tells you pretty explicitly how to discard the changes you’ve made.
+Let’s do what it says:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git restore CONTRIBUTING.md
+$ git status
+On branch master
+Changes to be committed:
+  (use "git restore --staged &lt;file&gt;..." to unstage)
+	renamed:    README.md -&gt; README</code></pre>
+</figure>
+<aside class="admonition important webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Important" data-webbook-epub-type="notice" id="sidebar-5">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s important to understand that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git restore &lt;file&gt;</code> is a dangerous command.
+Any local changes you made to that file are gone — Git just replaced that file with the last staged or committed version.
+Don’t ever use this command unless you absolutely know that you don’t want those unsaved local changes.</p>
+</div>
+</aside>
+</section>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch02-git-basics-chapter-4.html" rel="prev" title="Previous: Viewing the Commit History" aria-label="Previous: Viewing the Commit History">Previous</a>
+        <a id="webbook-next-document" href="ch02-git-basics-chapter-6.html" title="Next: Working with Remotes" aria-label="Next: Working with Remotes" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

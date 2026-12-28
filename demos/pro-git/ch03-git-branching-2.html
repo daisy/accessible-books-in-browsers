@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Branches in a Nutshell – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch03-git-branching-2.html">
+    <meta name="webbook-page-number" content="20">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Branches in a Nutshell">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-9-1">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch03-git-branching.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch03-git-branching-3.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Branches in a Nutshell" id="section-1">
+<h2 id="_git_branches_overview" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Branches in a Nutshell<a href="#_git_branches_overview" rel="bookmark" class="webbook" title="Link to Branches in a Nutshell" aria-label="Link to Branches in a Nutshell" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To really understand the way Git does branching, we need to take a step back and examine how Git stores its data.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">As you may remember from <a href="ch01-getting-started.html#what_is_git_section" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">What is Git?</a>, Git doesn’t store data as a series of changesets or differences, but instead as a series of <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">snapshots</em>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When you make a commit, Git stores a commit object that contains a pointer to the snapshot of the content you staged.
+This object also contains the author’s name and email address, the message that you typed, and pointers to the commit or commits that directly came before this commit (its parent or parents): zero parents for the initial commit, one parent for a normal commit, and multiple parents for a commit that results from a merge of two or more branches.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To visualize this, let’s assume that you have a directory containing three files, and you stage them all and commit.
+Staging the files computes a checksum for each one (the SHA-1 hash we mentioned in <a href="ch01-getting-started.html#what_is_git_section" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">What is Git?</a>), stores that version of the file in the Git repository (Git refers to them as <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">blobs</em>), and adds that checksum to the staging area:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git add README test.rb LICENSE
+$ git commit -m 'Initial commit'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When you create the commit by running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code>, Git checksums each subdirectory (in this case, just the root project directory) and stores them as a tree object in the Git repository.
+Git then creates a commit object that has the metadata and a pointer to the root project tree so it can re-create that snapshot when needed.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Your Git repository now contains five objects: three <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">blobs</em> (each representing the contents of one of the three files), one <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">tree</em> that lists the contents of the directory and specifies which file names are stored as which blobs, and one <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">commit</em> with the pointer to that root tree and all the commit metadata.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/commit-and-tree.png" alt="A commit and its tree" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 9. A commit and its tree</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you make some changes and commit again, the next commit stores a pointer to the commit that came immediately before it.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/commits-and-parents.png" alt="Commits and their parents" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 10. Commits and their parents</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A branch in Git is simply a lightweight movable pointer to one of these commits.
+The default branch name in Git is <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>.
+As you start making commits, you’re given a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch that points to the last commit you made.
+Every time you commit, the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch pointer moves forward automatically.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The “master” branch in Git is not a special branch.
+It is exactly like any other branch.
+The only reason nearly every repository has one is that the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git init</code> command creates it by default and most people don’t bother to change it.</p>
+</div>
+</aside>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/branch-and-history.png" alt="A branch and its commit history" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 11. A branch and its commit history</figcaption>
+</figure>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Creating a New Branch" id="section-2">
+<h3 id="_create_new_branch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Creating a New Branch<a href="#_create_new_branch" rel="bookmark" class="webbook" title="Link to Creating a New Branch" aria-label="Link to Creating a New Branch" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+What happens when you create a new branch?
+Well, doing so creates a new pointer for you to move around.
+Let’s say you want to create a new branch called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">testing</code>.
+You do this with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git branch</code> command:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git branch testing</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This creates a new pointer to the same commit you’re currently on.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/two-branches.png" alt="Two branches pointing into the same series of commits" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 12. Two branches pointing into the same series of commits</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">How does Git know what branch you’re currently on?
+It keeps a special pointer called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD</code>.
+Note that this is a lot different than the concept of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD</code> in other VCSs you may be used to, such as Subversion or CVS.
+In Git, this is a pointer to the local branch you’re currently on.
+In this case, you’re still on <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git branch</code> command only <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">created</em> a new branch — it didn’t switch to that branch.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/head-to-master.png" alt="HEAD pointing to a branch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 13. HEAD pointing to a branch</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can easily see this by running a simple <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> command that shows you where the branch pointers are pointing.
+This option is called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--decorate</code>.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log --oneline --decorate
+f30ab (HEAD -&gt; master, testing) Add feature #32 - ability to add new formats to the central interface
+34ac2 Fix bug #1328 - stack overflow under certain conditions
+98ca9 Initial commit</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can see the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">testing</code> branches that are right there next to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">f30ab</code> commit.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Switching Branches" id="section-3">
+<h3 id="_switching_branches" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Switching Branches<a href="#_switching_branches" rel="bookmark" class="webbook" title="Link to Switching Branches" aria-label="Link to Switching Branches" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+To switch to an existing branch, you run the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout</code> command.
+Let’s switch to the new <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">testing</code> branch:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout testing</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This moves <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD</code> to point to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">testing</code> branch.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/head-to-testing.png" alt="HEAD points to the current branch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 14. HEAD points to the current branch</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">What is the significance of that?
+Well, let’s do another commit:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-11">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ vim test.rb
+$ git commit -a -m 'Make a change'</code></pre>
+</figure>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-12">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/advance-testing.png" alt="The HEAD branch moves forward when a commit is made" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 15. The HEAD branch moves forward when a commit is made</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is interesting, because now your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">testing</code> branch has moved forward, but your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch still points to the commit you were on when you ran <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout</code> to switch branches.
+Let’s switch back to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-13">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout master</code></pre>
+</figure>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 webbook-box epubtype_notice" title="Note: git log doesn’t show all the branches all the time" data-webbook-epub-type="notice" id="sidebar-2">
+<h2 class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-center" id="h-4" tabindex="-1"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> doesn’t show <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">all</em> the branches <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">all</em> the time<a href="#h-4" rel="bookmark" class="webbook" title="Link to git log doesn’t show all the branches all the time" aria-label="Link to git log doesn’t show all the branches all the time" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you were to run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> right now, you might wonder where the "testing" branch you just created went, as it would not appear in the output.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The branch hasn’t disappeared; Git just doesn’t know that you’re interested in that branch and it is trying to show you what it thinks you’re interested in.
+In other words, by default, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> will only show commit history below the branch you’ve checked out.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To show commit history for the desired branch you have to explicitly specify it: <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log testing</code>.
+To show all of the branches, add <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--all</code> to your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> command.</p>
+</div>
+</aside>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-14">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/checkout-master.png" alt="HEAD moves when you checkout" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 16. HEAD moves when you checkout</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">That command did two things.
+It moved the HEAD pointer back to point to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch, and it reverted the files in your working directory back to the snapshot that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> points to.
+This also means the changes you make from this point forward will diverge from an older version of the project.
+It essentially rewinds the work you’ve done in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">testing</code> branch so you can go in a different direction.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 webbook-box epubtype_notice" title="Note: Switching branches changes files in your working directory" data-webbook-epub-type="notice" id="sidebar-3">
+<h2 class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-center" id="h-5" tabindex="-1">Switching branches changes files in your working directory<a href="#h-5" rel="bookmark" class="webbook" title="Link to Switching branches changes files in your working directory" aria-label="Link to Switching branches changes files in your working directory" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s important to note that when you switch branches in Git, files in your working directory will change.
+If you switch to an older branch, your working directory will be reverted to look like it did the last time you committed on that branch.
+If Git cannot do it cleanly, it will not let you switch at all.</p>
+</div>
+</aside>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s make a few changes and commit again:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-15">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ vim test.rb
+$ git commit -a -m 'Make other changes'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now your project history has diverged (see <a href="#divergent_history" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Divergent history</a>).
+You created and switched to a branch, did some work on it, and then switched back to your main branch and did other work.
+Both of those changes are isolated in separate branches: you can switch back and forth between the branches and merge them together when you’re ready.
+And you did all that with simple <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">branch</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">checkout</code>, and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">commit</code> commands.</p>
+<figure id="divergent_history" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/advance-master.png" alt="Divergent history" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 17. Divergent history</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can also see this easily with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> command.
+If you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log --oneline --decorate --graph --all</code> it will print out the history of your commits, showing where your branch pointers are and how your history has diverged.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-16">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log --oneline --decorate --graph --all
+* c2b9e (HEAD, master) Make other changes
+| * 87ab2 (testing) Make a change
+|/
+* f30ab Add feature #32 - ability to add new formats to the central interface
+* 34ac2 Fix bug #1328 - stack overflow under certain conditions
+* 98ca9 Initial commit of my project</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Because a branch in Git is actually a simple file that contains the 40 character SHA-1 checksum of the commit it points to, branches are cheap to create and destroy.
+Creating a new branch is as quick and simple as writing 41 bytes to a file (40 characters and a newline).</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is in sharp contrast to the way most older VCS tools branch, which involves copying all of the project’s files into a second directory.
+This can take several seconds or even minutes, depending on the size of the project, whereas in Git the process is always instantaneous.
+Also, because we’re recording the parents when we commit, finding a proper merge base for merging is automatically done for us and is generally very easy to do.
+These features help encourage developers to create and use branches often.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s see why you should do so.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 webbook-box epubtype_notice" title="Note: Creating a new branch and switching to it at the same time" data-webbook-epub-type="notice" id="sidebar-4">
+<h2 class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-center" id="h-6" tabindex="-1">Creating a new branch and switching to it at the same time<a href="#h-6" rel="bookmark" class="webbook" title="Link to Creating a new branch and switching to it at the same time" aria-label="Link to Creating a new branch and switching to it at the same time" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s typical to create a new branch and want to switch to that new branch at the same time — this can be done in one operation with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout -b &lt;newbranchname&gt;</code>.</p>
+</div>
+</aside>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-5">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">From Git version 2.23 onwards you can use <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git switch</code> instead of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout</code> to:</p>
+<div class="itemized-list webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<ul class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="list-1">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Switch to an existing branch: <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git switch testing-branch</code>.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Create a new branch and switch to it: <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git switch -c new-branch</code>.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-c</code> flag stands for create, you can also use the full flag: <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--create</code>.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Return to your previously checked out branch: <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git switch -</code>.</span>
+</li>
+</ul>
+</div>
+</div>
+</aside>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch03-git-branching.html" rel="prev" title="Previous: Git Branching" aria-label="Previous: Git Branching">Previous</a>
+        <a id="webbook-next-document" href="ch03-git-branching-3.html" title="Next: Basic Branching and Merging" aria-label="Next: Basic Branching and Merging" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

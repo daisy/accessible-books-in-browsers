@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "contract": 0,
+  "revision": "e55bdef32e3e8bbfb643b594113a8d2cd228aa07f76f32e0ed1b6cd0a78a5b86",
+  "files": [
+    {
+      "href": "src/css/fonts.css",
+      "bytes": 1018,
+      "sha256": "064997c7c2822aea362d0e38a7b650866adbc71d8c27f71f9c901cf4518d33e8"
+    },
+    {
+      "href": "src/css/offline-books.css",
+      "bytes": 971,
+      "sha256": "87d0f4dbb1748b8dbbba1df1538e936012e623c390c1e5f9a729c96601984a5b"
+    },
+    {
+      "href": "src/css/style.css",
+      "bytes": 91951,
+      "sha256": "1a706194c139fc515f69ece2ef5f735a1ebe99671bdb20c1767f0b62de8ea863"
+    },
+    {
+      "href": "src/fonts/Luciole-Bold.woff2",
+      "bytes": 42108,
+      "sha256": "b25e139960a6eb48d0df6ce6ee61d10c7adf233b8347e1a6617655ac8133b9e4"
+    },
+    {
+      "href": "src/fonts/Luciole-BoldItalic.woff2",
+      "bytes": 44552,
+      "sha256": "b5f64948188b08ff454ff1bddd750c2dfb6ed9d0a637777a56032784e2c3f3de"
+    },
+    {
+      "href": "src/fonts/Luciole-Italic.woff2",
+      "bytes": 45072,
+      "sha256": "0b6d80dfb233d4a7a1cbcccf5e32df3b33af3748ed3f3fee7f96a7fe5874a914"
+    },
+    {
+      "href": "src/fonts/Luciole-LICENSE.txt",
+      "bytes": 513,
+      "sha256": "aa0fc79e20dfba2cec3cf0cf764a15200697b04d1f7fea818c83fb2913ba2f5d"
+    },
+    {
+      "href": "src/fonts/Luciole-Regular.woff2",
+      "bytes": 42416,
+      "sha256": "976698d86b3da2f0986f6ecac74c6de8fee3a19826fb8e27fc60e43667d411af"
+    },
+    {
+      "href": "src/icons/book.svg",
+      "bytes": 384,
+      "sha256": "31a31f579efab8bdba6de584729dc2fe1c54b2b9a2bd76dd5876219ea80d54d0"
+    },
+    {
+      "href": "src/js/bootstrap.js",
+      "bytes": 20555,
+      "sha256": "e000cf12d35faa3d26baebf93800cdc331b484950a2ef5c4ca2b7c69423ac85f"
+    },
+    {
+      "href": "src/js/chunk-CQENM7MV.js",
+      "bytes": 4760,
+      "sha256": "e2d98f7e66abfcd968374751c67f3bd2309ffd768f3303b9b28f079d337020ac"
+    },
+    {
+      "href": "src/js/chunk-F443KPQR.js",
+      "bytes": 140086,
+      "sha256": "6dd02881f257683edb5dbbc9bef529b3eda58e1828886cf360dc5188fbf156fe"
+    },
+    {
+      "href": "src/js/chunk-FKETWL6Y.js",
+      "bytes": 64129,
+      "sha256": "ed1936774bd39cd4f616c5668842f8adb06033f5f26020379bb50b62dbec7af3"
+    },
+    {
+      "href": "src/js/chunk-I6I6QJSX.js",
+      "bytes": 253771,
+      "sha256": "b94d30ef511088582bfbfa33918e5d196d262db5da61084e190a45e049523a21"
+    },
+    {
+      "href": "src/js/chunk-JJPBXBH7.js",
+      "bytes": 1629,
+      "sha256": "757d830e2920ca12a3d4bd8ab4a21db87e1e06406cbcaf4a6f8b35bef1041c5e"
+    },
+    {
+      "href": "src/js/chunk-KTP4I5TB.js",
+      "bytes": 3053,
+      "sha256": "12e298cc422da94665bb955f373f7af2101ed2aa0f670b07d6f9f3772f940557"
+    },
+    {
+      "href": "src/js/chunk-RD5ZSQFT.js",
+      "bytes": 17399,
+      "sha256": "445e769ed65d88134358929ab8c58daa0bcb2a755cc637f8d1f52b95c0e10a63"
+    },
+    {
+      "href": "src/js/chunk-VKFVGLPJ.js",
+      "bytes": 13505,
+      "sha256": "b31dfc7302adaedc9544ff19a9705cb1a11f7ce6276845bad180db094f8370dc"
+    },
+    {
+      "href": "src/js/chunk-WQFXWDZ7.js",
+      "bytes": 217,
+      "sha256": "a698ca2470b22ed55fea425481a1f2cd10c9a0b1a04626c9fc65fafa4ffe6d29"
+    },
+    {
+      "href": "src/js/main.js",
+      "bytes": 162406,
+      "sha256": "120be2cd7d92a9df3b0fe3c8b7c772cbf8a9db99d88d66e87398137071c712a5"
+    },
+    {
+      "href": "src/js/offline-books.js",
+      "bytes": 49415,
+      "sha256": "5d3acac74bb7e96c239c87197ebfd27467e3e701c5b344b9edad276a27612c6f"
+    },
+    {
+      "href": "src/js/offline-download-worker.js",
+      "bytes": 1755,
+      "sha256": "c46873635a621c4ab939eb068e71f5c1ffeb08e1d47da1fb5c322ea8ae274b3e"
+    },
+    {
+      "href": "src/js/offline-network.js",
+      "bytes": 1010,
+      "sha256": "186122bf5234274244cb64fd3951d8ca590036fa1aed6760a1dc62435bf11abe"
+    },
+    {
+      "href": "src/js/offline-range.js",
+      "bytes": 1748,
+      "sha256": "cb5e2940e240b1fa6879157ce220a3ad9e21c22257445e23d4cb903ea74a01e7"
+    },
+    {
+      "href": "src/js/offline-worker-core.js",
+      "bytes": 28760,
+      "sha256": "3b6fb17f43a2315f0915b800cc39fd653e6411f75c1d4dc54e93654fa01b7059"
+    },
+    {
+      "href": "src/js/offline-worker.js",
+      "bytes": 1599,
+      "sha256": "24576ecc2ab5199d8c43db2e68b871e39b08d91b8ae13ac92d9af965181b497e"
+    },
+    {
+      "href": "src/js/startup.js",
+      "bytes": 4978,
+      "sha256": "9a9aa97754db2da1c2ce2c43ba30f23b703aebbf82e57b70a519a407d9c6a47c"
+    },
+    {
+      "href": "src/js/vendor/mathml-to-latex.README.md",
+      "bytes": 977,
+      "sha256": "f73ab47d2c63b992af710b8a1ba2f64f91a7d36da70374a3761fd3efe349dde1"
+    },
+    {
+      "href": "src/offline-books.html",
+      "bytes": 680,
+      "sha256": "20921a24cf09f4a2246145fb523a6c2ea6094daf8f18f83933a8d62cfa065c33"
+    }
+  ]
+}

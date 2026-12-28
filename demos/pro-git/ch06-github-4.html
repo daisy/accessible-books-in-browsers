@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Maintaining a Project – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch06-github-4.html">
+    <meta name="webbook-page-number" content="46">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Maintaining a Project">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-12-3">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch06-github-3.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch06-github-5.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Maintaining a Project" id="section-1">
+<h2 id="_maintaining_gh_project" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Maintaining a Project<a href="#_maintaining_gh_project" rel="bookmark" class="webbook" title="Link to Maintaining a Project" aria-label="Link to Maintaining a Project" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now that we’re comfortable contributing to a project, let’s look at the other side: creating, maintaining and administering your own project.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Creating a New Repository" id="section-2">
+<h3 id="_creating_a_new_repository" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Creating a New Repository<a href="#_creating_a_new_repository" rel="bookmark" class="webbook" title="Link to Creating a New Repository" aria-label="Link to Creating a New Repository" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s create a new repository to share our project code with.
+Start by clicking the “New repository” button on the right-hand side of the dashboard, or from the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">+</code> button in the top toolbar next to your username as seen in <a href="#_new_repo_dropdown" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The “New repository” dropdown</a>.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/newrepo.png" alt="The “Your repositories” area" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 109. The “Your repositories” area</figcaption>
+</figure>
+<figure id="_new_repo_dropdown" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/new-repo.png" alt="The “New repository” dropdown" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 110. The “New repository” dropdown</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This takes you to the “new repository” form:</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/newrepoform.png" alt="The “new repository” form" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 111. The “new repository” form</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">All you really have to do here is provide a project name; the rest of the fields are completely optional.
+For now, just click the “Create Repository” button, and boom — you have a new repository on GitHub, named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">&lt;user&gt;/&lt;project_name&gt;</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Since you have no code there yet, GitHub will show you instructions for how to create a brand-new Git repository, or connect an existing Git project.
+We won’t belabor this here; if you need a refresher, check out <a href="ch02-git-basics-chapter.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Basics</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now that your project is hosted on GitHub, you can give the URL to anyone you want to share your project with.
+Every project on GitHub is accessible over HTTPS as <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">https://github.com/&lt;user&gt;/&lt;project_name&gt;</code>, and over SSH as <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git@github.com:&lt;user&gt;/&lt;project_name&gt;</code>.
+Git can fetch from and push to both of these URLs, but they are access-controlled based on the credentials of the user connecting to them.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It is often preferable to share the HTTPS based URL for a public project, since the user does not have to have a GitHub account to access it for cloning.
+Users will have to have an account and an uploaded SSH key to access your project if you give them the SSH URL.
+The HTTPS one is also exactly the same URL they would paste into a browser to view the project there.</p>
+</div>
+</aside>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Adding Collaborators" id="section-3">
+<h3 id="_adding_collaborators" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Adding Collaborators<a href="#_adding_collaborators" rel="bookmark" class="webbook" title="Link to Adding Collaborators" aria-label="Link to Adding Collaborators" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you’re working with other people who you want to give commit access to, you need to add them as “collaborators”.
+If Ben, Jeff, and Louise all sign up for accounts on GitHub, and you want to give them push access to your repository, you can add them to your project.
+Doing so will give them “push” access, which means they have both read and write access to the project and Git repository.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Click the “Settings” link at the bottom of the right-hand sidebar.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/reposettingslink.png" alt="The repository settings link" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 112. The repository settings link</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Then select “Collaborators” from the menu on the left-hand side.
+Then, just type a username into the box, and click “Add collaborator.”
+You can repeat this as many times as you like to grant access to everyone you like.
+If you need to revoke access, just click the “X” on the right-hand side of their row.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/collaborators.png" alt="The repository collaborators box" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 113. The repository collaborators box</figcaption>
+</figure>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Managing Pull Requests" id="section-4">
+<h3 id="_managing_pull_requests" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Managing Pull Requests<a href="#_managing_pull_requests" rel="bookmark" class="webbook" title="Link to Managing Pull Requests" aria-label="Link to Managing Pull Requests" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now that you have a project with some code in it and maybe even a few collaborators who also have push access, let’s go over what to do when you get a Pull Request yourself.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Pull Requests can either come from a branch in a fork of your repository or they can come from another branch in the same repository.
+The only difference is that the ones in a fork are often from people where you can’t push to their branch and they can’t push to yours, whereas with internal Pull Requests generally both parties can access the branch.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For these examples, let’s assume you are “tonychacon” and you’ve created a new Arduino code project named “fade”.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Email Notifications" id="section-5">
+<h4 id="_email_notifications" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Email Notifications<a href="#_email_notifications" rel="bookmark" class="webbook" title="Link to Email Notifications" aria-label="Link to Email Notifications" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Someone comes along and makes a change to your code and sends you a Pull Request.
+You should get an email notifying you about the new Pull Request and it should look something like <a href="#_email_pr" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Email notification of a new Pull Request</a>.</p>
+<figure id="_email_pr" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/maint-01-email.png" alt="Email notification of a new Pull Request" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 114. Email notification of a new Pull Request</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There are a few things to notice about this email.
+It will give you a small diffstat — a list of files that have changed in the Pull Request and by how much.
+It gives you a link to the Pull Request on GitHub.
+It also gives you a few URLs that you can use from the command line.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you notice the line that says <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git pull &lt;url&gt; patch-1</code>, this is a simple way to merge in a remote branch without having to add a remote.
+We went over this quickly in <a href="ch05-distributed-git-4.html#_checking_out_remotes" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Checking Out Remote Branches</a>.
+If you wish, you can create and switch to a topic branch and then run this command to merge in the Pull Request changes.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The other interesting URLs are the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.diff</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.patch</code> URLs, which as you may guess, provide unified diff and patch versions of the Pull Request.
+You could technically merge in the Pull Request work with something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ curl https://github.com/tonychacon/fade/pull/1.patch | git am</code></pre>
+</figure>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Collaborating on the Pull Request" id="section-6">
+<h4 id="_collaborating_on_the_pull_request" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Collaborating on the Pull Request<a href="#_collaborating_on_the_pull_request" rel="bookmark" class="webbook" title="Link to Collaborating on the Pull Request" aria-label="Link to Collaborating on the Pull Request" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">As we covered in <a href="ch06-github-3.html#ch06-github_flow" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The GitHub Flow</a>, you can now have a conversation with the person who opened the Pull Request.
+You can comment on specific lines of code, comment on whole commits or comment on the entire Pull Request itself, using GitHub Flavored Markdown everywhere.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Every time someone else comments on the Pull Request you will continue to get email notifications so you know there is activity happening.
+They will each have a link to the Pull Request where the activity is happening and you can also directly respond to the email to comment on the Pull Request thread.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/maint-03-email-resp.png" alt="Responses to emails are included in the thread" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 115. Responses to emails are included in the thread</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Once the code is in a place you like and want to merge it in, you can either pull the code down and merge it locally, either with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git pull &lt;url&gt; &lt;branch&gt;</code> syntax we saw earlier, or by adding the fork as a remote and fetching and merging.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If the merge is trivial, you can also just hit the “Merge” button on the GitHub site.
+This will do a “non-fast-forward” merge, creating a merge commit even if a fast-forward merge was possible.
+This means that no matter what, every time you hit the merge button, a merge commit is created.
+As you can see in <a href="#_merge_button" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Merge button and instructions for merging a Pull Request manually</a>, GitHub gives you all of this information if you click the hint link.</p>
+<figure id="_merge_button" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/maint-02-merge.png" alt="Merge button and instructions for merging a Pull Request manually" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 116. Merge button and instructions for merging a Pull Request manually</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you decide you don’t want to merge it, you can also just close the Pull Request and the person who opened it will be notified.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Pull Request Refs" id="section-7">
+<h4 id="_pr_refs" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Pull Request Refs<a href="#_pr_refs" rel="bookmark" class="webbook" title="Link to Pull Request Refs" aria-label="Link to Pull Request Refs" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you’re dealing with a <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">lot</strong> of Pull Requests and don’t want to add a bunch of remotes or do one time pulls every time, there is a neat trick that GitHub allows you to do.
+This is a bit of an advanced trick and we’ll go over the details of this a bit more in <a href="ch10-git-internals-6.html#_refspec" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The Refspec</a>, but it can be pretty useful.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GitHub actually advertises the Pull Request branches for a repository as sort of pseudo-branches on the server.
+By default you don’t get them when you clone, but they are there in an obscured way and you can access them pretty easily.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To demonstrate this, we’re going to use a low-level command (often referred to as a “plumbing” command, which we’ll read about more in <a href="ch10-git-internals-2.html#_plumbing_porcelain" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Plumbing and Porcelain</a>) called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">ls-remote</code>.
+This command is generally not used in day-to-day Git operations but it’s useful to show us what references are present on the server.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If we run this command against the “blink” repository we were using earlier, we will get a list of all the branches and tags and other references in the repository.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git ls-remote https://github.com/schacon/blink
+10d539600d86723087810ec636870a504f4fee4d	HEAD
+10d539600d86723087810ec636870a504f4fee4d	refs/heads/master
+6a83107c62950be9453aac297bb0193fd743cd6e	refs/pull/1/head
+afe83c2d1a70674c9505cc1d8b7d380d5e076ed3	refs/pull/1/merge
+3c8d735ee16296c242be7a9742ebfbc2665adec1	refs/pull/2/head
+15c9f4f80973a2758462ab2066b6ad9fe8dcf03d	refs/pull/2/merge
+a5a7751a33b7e86c5e9bb07b26001bb17d775d1a	refs/pull/4/head
+31a45fc257e8433c8d8804e3e848cf61c9d3166c	refs/pull/4/merge</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Of course, if you’re in your repository and you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git ls-remote origin</code> or whatever remote you want to check, it will show you something similar to this.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If the repository is on GitHub and you have any Pull Requests that have been opened, you’ll get these references that are prefixed with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refs/pull/</code>.
+These are basically branches, but since they’re not under <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refs/heads/</code> you don’t get them normally when you clone or fetch from the server — the process of fetching ignores them normally.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There are two references per Pull Request - the one that ends in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">/head</code> points to exactly the same commit as the last commit in the Pull Request branch.
+So if someone opens a Pull Request in our repository and their branch is named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">bug-fix</code> and it points to commit <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">a5a775</code>, then in <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">our</strong> repository we will not have a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">bug-fix</code> branch (since that’s in their fork), but we <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">will</em> have <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">pull/&lt;pr#&gt;/head</code> that points to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">a5a775</code>.
+This means that we can pretty easily pull down every Pull Request branch in one go without having to add a bunch of remotes.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now, you could do something like fetching the reference directly.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git fetch origin refs/pull/958/head
+From https://github.com/libgit2/libgit2
+ * branch            refs/pull/958/head -&gt; FETCH_HEAD</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This tells Git, “Connect to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin</code> remote, and download the ref named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refs/pull/958/head</code>.”
+Git happily obeys, and downloads everything you need to construct that ref, and puts a pointer to the commit you want under <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git/FETCH_HEAD</code>.
+You can follow that up with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git merge FETCH_HEAD</code> into a branch you want to test it in, but that merge commit message looks a bit weird.
+Also, if you’re reviewing a <strong class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps">lot</strong> of pull requests, this gets tedious.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There’s also a way to fetch <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">all</em> of the pull requests, and keep them up to date whenever you connect to the remote.
+Open up <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git/config</code> in your favorite editor, and look for the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin</code> remote.
+It should look a bit like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">[remote "origin"]
+    url = https://github.com/libgit2/libgit2
+    fetch = +refs/heads/*:refs/remotes/origin/*</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">That line that begins with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">fetch =</code> is a “refspec.”
+It’s a way of mapping names on the remote with names in your local <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git</code> directory.
+This particular one tells Git, "the things on the remote that are under <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refs/heads</code> should go in my local repository under <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refs/remotes/origin</code>."
+You can modify this section to add another refspec:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-ini webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="ini">[remote "origin"]
+    url = https://github.com/libgit2/libgit2.git
+    fetch = +refs/heads/*:refs/remotes/origin/*
+    fetch = +refs/pull/*/head:refs/remotes/origin/pr/*</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">That last line tells Git, “All the refs that look like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refs/pull/123/head</code> should be stored locally like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refs/remotes/origin/pr/123</code>.”
+Now, if you save that file, and do a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fetch</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-11">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git fetch
+# …
+ * [new ref]         refs/pull/1/head -&gt; origin/pr/1
+ * [new ref]         refs/pull/2/head -&gt; origin/pr/2
+ * [new ref]         refs/pull/4/head -&gt; origin/pr/4
+# …</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now all of the remote pull requests are represented locally with refs that act much like tracking branches; they’re read-only, and they update when you do a fetch.
+This makes it super easy to try the code from a pull request locally:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-12">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout pr/2
+Checking out files: 100% (3769/3769), done.
+Branch pr/2 set up to track remote branch pr/2 from origin.
+Switched to a new branch 'pr/2'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The eagle-eyed among you would note the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">head</code> on the end of the remote portion of the refspec.
+There’s also a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">refs/pull/#/merge</code> ref on the GitHub side, which represents the commit that would result if you push the “merge” button on the site.
+This can allow you to test the merge before even hitting the button.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Pull Requests on Pull Requests" id="section-8">
+<h4 id="_pull_requests_on_pull_requests" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Pull Requests on Pull Requests<a href="#_pull_requests_on_pull_requests" rel="bookmark" class="webbook" title="Link to Pull Requests on Pull Requests" aria-label="Link to Pull Requests on Pull Requests" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Not only can you open Pull Requests that target the main or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch, you can actually open a Pull Request targeting any branch in the network.
+In fact, you can even target another Pull Request.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you see a Pull Request that is moving in the right direction and you have an idea for a change that depends on it or you’re not sure is a good idea, or you just don’t have push access to the target branch, you can open a Pull Request directly to it.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When you go to open a Pull Request, there is a box at the top of the page that specifies which branch you’re requesting to pull to and which you’re requesting to pull from.
+If you hit the “Edit” button at the right of that box you can change not only the branches but also which fork.</p>
+<figure id="_pr_targets" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/maint-04-target.png" alt="Manually change the Pull Request target fork and branch" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 117. Manually change the Pull Request target fork and branch</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Here you can fairly easily specify to merge your new branch into another Pull Request or another fork of the project.</p>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Mentions and Notifications" id="section-9">
+<h3 id="_mentions_and_notifications" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Mentions and Notifications<a href="#_mentions_and_notifications" rel="bookmark" class="webbook" title="Link to Mentions and Notifications" aria-label="Link to Mentions and Notifications" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">GitHub also has a pretty nice notifications system built in that can come in handy when you have questions or need feedback from specific individuals or teams.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In any comment you can start typing a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">@</code> character and it will begin to autocomplete with the names and usernames of people who are collaborators or contributors in the project.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-13">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/maint-05-mentions.png" alt="Start typing @ to mention someone" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 118. Start typing @ to mention someone</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can also mention a user who is not in that dropdown, but often the autocompleter can make it faster.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Once you post a comment with a user mention, that user will be notified.
+This means that this can be a really effective way of pulling people into conversations rather than making them poll.
+Very often in  Pull Requests on GitHub people will pull in other people on their teams or in their company to review an Issue or Pull Request.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If someone gets mentioned on a Pull Request or Issue, they will be “subscribed” to it and will continue getting notifications any time some activity occurs on it.
+You will also be subscribed to something if you opened it, if you’re watching the repository or if you comment on something.
+If you no longer wish to receive notifications, there is an “Unsubscribe” button on the page you can click to stop receiving updates on it.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-14">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/maint-06-unsubscribe.png" alt="Unsubscribe from an Issue or Pull Request" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 119. Unsubscribe from an Issue or Pull Request</figcaption>
+</figure>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="The Notifications Page" id="section-10">
+<h4 id="_the_notifications_page" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">The Notifications Page<a href="#_the_notifications_page" rel="bookmark" class="webbook" title="Link to The Notifications Page" aria-label="Link to The Notifications Page" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When we mention “notifications” here with respect to GitHub, we mean a specific way that GitHub tries to get in touch with you when events happen and there are a few different ways you can configure them.
+If you go to the “Notification center” tab from the settings page, you can see some of the options you have.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-15">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/maint-07-notifications.png" alt="Notification center options" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 120. Notification center options</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The two choices are to get notifications over “Email” and over “Web” and you can choose either, neither or both for when you actively participate in things and for activity on repositories you are watching.</p>
+<section class="sect5 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Web Notifications" id="section-11">
+<h5 id="_web_notifications" class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left webbook-style-uppercase" tabindex="-1">Web Notifications<a href="#_web_notifications" rel="bookmark" class="webbook" title="Link to Web Notifications" aria-label="Link to Web Notifications" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h5>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Web notifications only exist on GitHub and you can only check them on GitHub.
+If you have this option selected in your preferences and a notification is triggered for you, you will see a small blue dot over your notifications icon at the top of your screen as seen in <a href="#_not_center" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Notification center</a>.</p>
+<figure id="_not_center" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/maint-08-notifications-page.png" alt="Notification center" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 121. Notification center</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you click on that, you will see a list of all the items you have been notified about, grouped by project.
+You can filter to the notifications of a specific project by clicking on its name in the left hand sidebar.
+You can also acknowledge the notification by clicking the checkmark icon next to any notification, or acknowledge <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">all</em> of the notifications in a project by clicking the checkmark at the top of the group.
+There is also a mute button next to each checkmark that you can click to not receive any further notifications on that item.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">All of these tools are very useful for handling large numbers of notifications.
+Many GitHub power users will simply turn off email notifications entirely and manage all of their notifications through this screen.</p>
+</section>
+<section class="sect5 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Email Notifications" id="section-12">
+<h5 id="_email_notifications_2" class="webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left webbook-style-uppercase" tabindex="-1">Email Notifications<a href="#_email_notifications_2" rel="bookmark" class="webbook" title="Link to Email Notifications" aria-label="Link to Email Notifications" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h5>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Email notifications are the other way you can handle notifications through GitHub.
+If you have this turned on you will get emails for each notification.
+We saw examples of this in <a href="ch06-github-3.html#_email_notification" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Comments sent as email notifications</a> and <a href="#_email_pr" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Email notification of a new Pull Request</a>.
+The emails will also be threaded properly, which is nice if you’re using a threading email client.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There is also a fair amount of metadata embedded in the headers of the emails that GitHub sends you, which can be really helpful for setting up custom filters and rules.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For instance, if we look at the actual email headers sent to Tony in the email shown in <a href="#_email_pr" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Email notification of a new Pull Request</a>, we will see the following among the information sent:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-16">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-mbox webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="mbox">To: tonychacon/fade &lt;fade@noreply.github.com&gt;
+Message-ID: &lt;tonychacon/fade/pull/1@github.com&gt;
+Subject: [fade] Wait longer to see the dimming effect better (#1)
+X-GitHub-Recipient: tonychacon
+List-ID: tonychacon/fade &lt;fade.tonychacon.github.com&gt;
+List-Archive: https://github.com/tonychacon/fade
+List-Post: &lt;mailto:reply+i-4XXX@reply.github.com&gt;
+List-Unsubscribe: &lt;mailto:unsub+i-XXX@reply.github.com&gt;,...
+X-GitHub-Recipient-Address: tchacon@example.com</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There are a couple of interesting things here.
+If you want to highlight or re-route emails to this particular project or even Pull Request, the information in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Message-ID</code> gives you all the data in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">&lt;user&gt;/&lt;project&gt;/&lt;type&gt;/&lt;id&gt;</code> format.
+If this was an issue, for example, the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">&lt;type&gt;</code> field would have been “issues” rather than “pull”.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">List-Post</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">List-Unsubscribe</code> fields mean that if you have a mail client that understands those, you can easily post to the list or “Unsubscribe” from the thread.
+That would be essentially the same as clicking the “mute” button on the web version of the notification or “Unsubscribe” on the Issue or Pull Request page itself.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s also worth noting that if you have both email and web notifications enabled and you read the email version of the notification, the web version will be marked as read as well if you have images allowed in your mail client.</p>
+</section>
+</section>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Special Files" id="section-13">
+<h3 id="_special_files" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Special Files<a href="#_special_files" rel="bookmark" class="webbook" title="Link to Special Files" aria-label="Link to Special Files" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There are a couple of special files that GitHub will notice if they are present in your repository.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="README" id="section-14">
+<h3 id="_readme" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">README<a href="#_readme" rel="bookmark" class="webbook" title="Link to README" aria-label="Link to README" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The first is the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README</code> file, which can be of nearly any format that GitHub recognizes as prose.
+For example, it could be <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README.md</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README.asciidoc</code>, etc.
+If GitHub sees a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">README</code> file in your source, it will render it on the landing page of the project.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Many teams use this file to hold all the relevant project information for someone who might be new to the repository or project.
+This generally includes things like:</p>
+<div class="itemized-list webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<ul class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="list-1">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">What the project is for</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">How to configure and install it</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">An example of how to use it or get it running</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The license that the project is offered under</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">How to contribute to it</span>
+</li>
+</ul>
+</div>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Since GitHub will render this file, you can embed images or links in it for added ease of understanding.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="CONTRIBUTING" id="section-15">
+<h3 id="_contributing" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">CONTRIBUTING<a href="#_contributing" rel="bookmark" class="webbook" title="Link to CONTRIBUTING" aria-label="Link to CONTRIBUTING" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The other special file that GitHub recognizes is the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING</code> file.
+If you have a file named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">CONTRIBUTING</code> with any file extension, GitHub will show <a href="#_contrib_file" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Opening a Pull Request when a CONTRIBUTING file exists</a> when anyone starts opening a Pull Request.</p>
+<figure id="_contrib_file" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/maint-09-contrib.png" alt="Opening a Pull Request when a CONTRIBUTING file exists" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 122. Opening a Pull Request when a CONTRIBUTING file exists</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The idea here is that you can specify specific things you want or don’t want in a Pull Request sent to your project.
+This way people may actually read the guidelines before opening the Pull Request.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Project Administration" id="section-16">
+<h3 id="_project_administration" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Project Administration<a href="#_project_administration" rel="bookmark" class="webbook" title="Link to Project Administration" aria-label="Link to Project Administration" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Generally there are not a lot of administrative things you can do with a single project, but there are a couple of items that might be of interest.</p>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Changing the Default Branch" id="section-17">
+<h4 id="_changing_the_default_branch" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Changing the Default Branch<a href="#_changing_the_default_branch" rel="bookmark" class="webbook" title="Link to Changing the Default Branch" aria-label="Link to Changing the Default Branch" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you are using a branch other than “master” as your default branch that you want people to open Pull Requests on or see by default, you can change that in your repository’s settings page under the “Options” tab.</p>
+<figure id="_default_branch" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/maint-10-default-branch.png" alt="Change the default branch for a project" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 123. Change the default branch for a project</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Simply change the default branch in the dropdown and that will be the default for all major operations from then on, including which branch is checked out by default when someone clones the repository.</p>
+</section>
+<section class="sect4 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Transferring a Project" id="section-18">
+<h4 id="_transferring_a_project" class="webbook-style-not-italic webbook-style-no-small-caps webbook-style-left" tabindex="-1">Transferring a Project<a href="#_transferring_a_project" rel="bookmark" class="webbook" title="Link to Transferring a Project" aria-label="Link to Transferring a Project" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h4>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you would like to transfer a project to another user or an organization in GitHub, there is a “Transfer ownership” option at the bottom of the same “Options” tab of your repository settings page that allows you to do this.</p>
+<figure id="_transfer_project" class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/maint-11-transfer.png" alt="Transfer a project to another GitHub user or Organization" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 124. Transfer a project to another GitHub user or Organization</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is helpful if you are abandoning a project and someone wants to take it over, or if your project is getting bigger and want to move it into an organization.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Not only does this move the repository along with all its watchers and stars to another place, it also sets up a redirect from your URL to the new place.
+It will also redirect clones and fetches from Git, not just web requests.</p>
+</section>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch06-github-3.html" rel="prev" title="Previous: Contributing to a Project" aria-label="Previous: Contributing to a Project">Previous</a>
+        <a id="webbook-next-document" href="ch06-github-5.html" title="Next: Managing an organization" aria-label="Next: Managing an organization" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

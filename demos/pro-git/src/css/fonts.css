@@ -1,0 +1,9 @@
+/* The book's own fonts, linked from each page next to the reader's stylesheet rather than in it:
+   a reader release's stylesheet carries no files, and the fonts stay with the book.
+   Luciole, a typeface designed for low-vision readers (CC BY 4.0; credit in
+   ../fonts/Luciole-LICENSE.txt and on the book's About page). A browser downloads it only when
+   the Font setting chooses it. */
+@font-face { font-family: Luciole; src: url("../fonts/Luciole-Regular.woff2") format("woff2"); font-weight: normal; font-style: normal; font-display: swap; }
+@font-face { font-family: Luciole; src: url("../fonts/Luciole-Bold.woff2") format("woff2"); font-weight: bold; font-style: normal; font-display: swap; }
+@font-face { font-family: Luciole; src: url("../fonts/Luciole-Italic.woff2") format("woff2"); font-weight: normal; font-style: italic; font-display: swap; }
+@font-face { font-family: Luciole; src: url("../fonts/Luciole-BoldItalic.woff2") format("woff2"); font-weight: bold; font-style: italic; font-display: swap; }

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Viewing the Commit History – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-c3c7448260a062a60210.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch02-git-basics-chapter-4.html">
+    <meta name="webbook-page-number" content="13">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Viewing the Commit History">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-8-3">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch02-git-basics-chapter-3.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch02-git-basics-chapter-5.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Viewing the Commit History" id="section-1">
+<h2 id="_viewing_history" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Viewing the Commit History<a href="#_viewing_history" rel="bookmark" class="webbook" title="Link to Viewing the Commit History" aria-label="Link to Viewing the Commit History" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">After you have created several commits, or if you have cloned a repository with an existing commit history, you’ll probably want to look back to see what has happened.
+The most basic and powerful tool to do this is the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> command.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">These examples use a very simple project called “simplegit”.
+To get the project, run:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git clone https://github.com/schacon/simplegit-progit</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">When you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> in this project, you should get output that looks something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log
+commit ca82a6dff817ec66f44342007202690a93763949
+Author: Scott Chacon &lt;schacon@gee-mail.com&gt;
+Date:   Mon Mar 17 21:52:11 2008 -0700
+
+    Change version number
+
+commit 085bb3bcb608e1e8451d4b2432f8ecbe6306e7e7
+Author: Scott Chacon &lt;schacon@gee-mail.com&gt;
+Date:   Sat Mar 15 16:40:33 2008 -0700
+
+    Remove unnecessary test
+
+commit a11bef06a3f659402fe7563abf99ad00de2209e6
+Author: Scott Chacon &lt;schacon@gee-mail.com&gt;
+Date:   Sat Mar 15 10:31:28 2008 -0700
+
+    Initial commit</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">By default, with no arguments, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> lists the commits made in that repository in reverse chronological order; that is, the most recent commits show up first.
+As you can see, this command lists each commit with its SHA-1 checksum, the author’s name and email, the date written, and the commit message.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">A huge number and variety of options to the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> command are available to show you exactly what you’re looking for.
+Here, we’ll show you some of the most popular.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">One of the more helpful options is <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-p</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--patch</code>, which shows the difference (the <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">patch</em> output) introduced in each commit.
+You can also limit the number of log entries displayed, such as using <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-2</code> to show only the last two entries.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log -p -2
+commit ca82a6dff817ec66f44342007202690a93763949
+Author: Scott Chacon &lt;schacon@gee-mail.com&gt;
+Date:   Mon Mar 17 21:52:11 2008 -0700
+
+    Change version number
+
+diff --git a/Rakefile b/Rakefile
+index a874b73..8f94139 100644
+--- a/Rakefile
++++ b/Rakefile
+@@ -5,7 +5,7 @@ require 'rake/gempackagetask'
+ spec = Gem::Specification.new do |s|
+     s.platform  =   Gem::Platform::RUBY
+     s.name      =   "simplegit"
+-    s.version   =   "0.1.0"
++    s.version   =   "0.1.1"
+     s.author    =   "Scott Chacon"
+     s.email     =   "schacon@gee-mail.com"
+     s.summary   =   "A simple gem for using Git in Ruby code."
+
+commit 085bb3bcb608e1e8451d4b2432f8ecbe6306e7e7
+Author: Scott Chacon &lt;schacon@gee-mail.com&gt;
+Date:   Sat Mar 15 16:40:33 2008 -0700
+
+    Remove unnecessary test
+
+diff --git a/lib/simplegit.rb b/lib/simplegit.rb
+index a0a60ae..47c6340 100644
+--- a/lib/simplegit.rb
++++ b/lib/simplegit.rb
+@@ -18,8 +18,3 @@ class SimpleGit
+     end
+
+ end
+-
+-if $0 == __FILE__
+-  git = SimpleGit.new
+-  puts git.show
+-end</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This option displays the same information but with a diff directly following each entry.
+This is very helpful for code review or to quickly browse what happened during a series of commits that a collaborator has added.
+You can also use a series of summarizing options with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code>.
+For example, if you want to see some abbreviated stats for each commit, you can use the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--stat</code> option:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log --stat
+commit ca82a6dff817ec66f44342007202690a93763949
+Author: Scott Chacon &lt;schacon@gee-mail.com&gt;
+Date:   Mon Mar 17 21:52:11 2008 -0700
+
+    Change version number
+
+ Rakefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+commit 085bb3bcb608e1e8451d4b2432f8ecbe6306e7e7
+Author: Scott Chacon &lt;schacon@gee-mail.com&gt;
+Date:   Sat Mar 15 16:40:33 2008 -0700
+
+    Remove unnecessary test
+
+ lib/simplegit.rb | 5 -----
+ 1 file changed, 5 deletions(-)
+
+commit a11bef06a3f659402fe7563abf99ad00de2209e6
+Author: Scott Chacon &lt;schacon@gee-mail.com&gt;
+Date:   Sat Mar 15 10:31:28 2008 -0700
+
+    Initial commit
+
+ README           |  6 ++++++
+ Rakefile         | 23 +++++++++++++++++++++++
+ lib/simplegit.rb | 25 +++++++++++++++++++++++++
+ 3 files changed, 54 insertions(+)</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">As you can see, the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--stat</code> option prints below each commit entry a list of modified files, how many files were changed, and how many lines in those files were added and removed.
+It also puts a summary of the information at the end.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Another really useful option is <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--pretty</code>.
+This option changes the log output to formats other than the default.
+A few prebuilt option values are available for you to use.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">oneline</code> value for this option prints each commit on a single line, which is useful if you’re looking at a lot of commits.
+In addition, the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">short</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">full</code>, and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">fuller</code> values show the output in roughly the same format but with less or more information, respectively:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log --pretty=oneline
+ca82a6dff817ec66f44342007202690a93763949 Change version number
+085bb3bcb608e1e8451d4b2432f8ecbe6306e7e7 Remove unnecessary test
+a11bef06a3f659402fe7563abf99ad00de2209e6 Initial commit</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The most interesting option value is <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">format</code>, which allows you to specify your own log output format.
+This is especially useful when you’re generating output for machine parsing — because you specify the format explicitly, you know it won’t change with updates to Git:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log --pretty=format:"%h - %an, %ar : %s"
+ca82a6d - Scott Chacon, 6 years ago : Change version number
+085bb3b - Scott Chacon, 6 years ago : Remove unnecessary test
+a11bef0 - Scott Chacon, 6 years ago : Initial commit</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><a href="#pretty_format" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Useful specifiers for <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log --pretty=format</code></a> lists some of the more useful specifiers that <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">format</code> takes.</p>
+<div class="table webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="webbook-table-scroll" role="region" tabindex="0" aria-labelledby="table-caption-1" data-webbook-reader=""><table id="pretty_format" class="table table-framed-rows table-grid-rows webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-webbook-inline-style="1">
+<caption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" id="table-caption-1">Table 1. Useful specifiers for <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log --pretty=format</code></caption>
+<colgroup>
+<col data-webbook-inline-style="2">
+<col data-webbook-inline-style="3">
+</colgroup>
+<thead class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col">Specifier</th>
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col">Description of Output</th>
+</tr>
+</thead>
+<tbody class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%H</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Commit hash</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%h</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Abbreviated commit hash</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%T</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Tree hash</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%t</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Abbreviated tree hash</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%P</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Parent hashes</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%p</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Abbreviated parent hashes</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%an</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Author name</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%ae</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Author email</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%ad</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Author date (format respects the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--date=option</code>)</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%ar</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Author date, relative</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%cn</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Committer name</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%ce</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Committer email</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%cd</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Committer date</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%cr</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Committer date, relative</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">%s</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Subject</p></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You may be wondering what the difference is between <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">author</em> and <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">committer</em>.
+The author is the person who originally wrote the work, whereas the committer is the person who last applied the work.
+So, if you send in a patch to a project and one of the core members applies the patch, both of you get credit — you as the author, and the core member as the committer.
+We’ll cover this distinction a bit more in <a href="ch05-distributed-git.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Distributed Git</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">oneline</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">format</code> option values are particularly useful with another <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">log</code> option called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--graph</code>.
+This option adds a nice little ASCII graph showing your branch and merge history:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log --pretty=format:"%h %s" --graph
+* 2d3acf9 Ignore errors from SIGCHLD on trap
+*  5e3ee11 Merge branch 'master' of https://github.com/dustin/grit.git
+|\
+| * 420eac9 Add method for getting the current branch
+* | 30e367c Timeout code and tests
+* | 5a09431 Add timeout protection to grit
+* | e1193f8 Support for heads with slashes in them
+|/
+* d6016bc Require time for xmlschema
+*  11d191e Merge branch 'defunkt' into local</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This type of output will become more interesting as we go through branching and merging in the next chapter.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Those are only some simple output-formatting options to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> — there are many more.
+<a href="#log_options" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Common options to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code></a> lists the options we’ve covered so far, as well as some other common formatting options that may be useful, along with how they change the output of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">log</code> command.</p>
+<div class="table webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="webbook-table-scroll" role="region" tabindex="0" aria-labelledby="table-caption-2" data-webbook-reader=""><table id="log_options" class="table table-framed-rows table-grid-rows webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-webbook-inline-style="4">
+<caption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" id="table-caption-2">Table 2. Common options to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code></caption>
+<colgroup>
+<col data-webbook-inline-style="5">
+<col data-webbook-inline-style="6">
+</colgroup>
+<thead class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col">Option</th>
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col">Description</th>
+</tr>
+</thead>
+<tbody class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-p</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Show the patch introduced with each commit.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--stat</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Show statistics for files modified in each commit.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--shortstat</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Display only the changed/insertions/deletions line from the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--stat</code> command.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--name-only</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Show the list of files modified after the commit information.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--name-status</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Show the list of files affected with added/modified/deleted information as well.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--abbrev-commit</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Show only the first few characters of the SHA-1 checksum instead of all 40.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--relative-date</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Display the date in a relative format (for example, “2 weeks ago”) instead of using the full date format.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--graph</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Display an ASCII graph of the branch and merge history beside the log output.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--pretty</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Show commits in an alternate format. Option values include <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">oneline</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">short</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">full</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">fuller</code>, and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">format</code> (where you specify your own format).</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--oneline</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Shorthand for <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--pretty=oneline --abbrev-commit</code> used together.</p></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Limiting Log Output" id="section-2">
+<h3 id="_limiting_log_output" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Limiting Log Output<a href="#_limiting_log_output" rel="bookmark" class="webbook" title="Link to Limiting Log Output" aria-label="Link to Limiting Log Output" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In addition to output-formatting options, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> takes a number of useful limiting options; that is, options that let you show only a subset of commits.
+You’ve seen one such option already — the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-2</code> option, which displays only the last two commits.
+In fact, you can do <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-&lt;n&gt;</code>, where <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">n</code> is any integer to show the last <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">n</code> commits.
+In reality, you’re unlikely to use that often, because Git by default pipes all output through a pager so you see only one page of log output at a time.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">However, the time-limiting options such as <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--since</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--until</code> are very useful.
+For example, this command gets the list of commits made in the last two weeks:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log --since=2.weeks</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This command works with lots of formats — you can specify a specific date like <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">"2008-01-15"</code>, or a relative date such as <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">"2 years 1 day 3 minutes ago"</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can also filter the list to commits that match some search criteria.
+The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--author</code> option allows you to filter on a specific author, and the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--grep</code> option lets you search for keywords in the commit messages.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can specify more than one instance of both the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--author</code> and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--grep</code> search criteria, which will limit the commit output to commits that match <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">any</em> of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--author</code> patterns and <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">any</em> of the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--grep</code> patterns; however, adding the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--all-match</code> option further limits the output to just those commits that match <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">all</em> <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--grep</code> patterns.</p>
+</div>
+</aside>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Another really helpful filter is the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-S</code> option (colloquially referred to as Git’s “pickaxe” option), which takes a string and shows only those commits that changed the number of occurrences of that string.
+For instance, if you wanted to find the last commit that added or removed a reference to a specific function, you could call:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log -S function_name</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The last really useful option to pass to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code> as a filter is a path.
+If you specify a directory or file name, you can limit the log output to commits that introduced a change to those files.
+This is always the last option and is generally preceded by double dashes (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--</code>) to separate the paths from the options:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log -- path/to/file</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In <a href="#limit_options" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Options to limit the output of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code></a> we’ll list these and a few other common options for your reference.</p>
+<div class="table webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<div class="webbook-table-scroll" role="region" tabindex="0" aria-labelledby="table-caption-3" data-webbook-reader=""><table id="limit_options" class="table table-framed-rows table-grid-rows webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-webbook-inline-style="7">
+<caption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" id="table-caption-3">Table 3. Options to limit the output of <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git log</code></caption>
+<colgroup>
+<col data-webbook-inline-style="8">
+<col data-webbook-inline-style="9">
+</colgroup>
+<thead class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col">Option</th>
+<th class="halign-left valign-top webbook-style-not-italic webbook-style-bold webbook-style-no-small-caps webbook-style-left" scope="col">Description</th>
+</tr>
+</thead>
+<tbody class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-&lt;n&gt;</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Show only the last n commits.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--since</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--after</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Limit the commits to those made after the specified date.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--until</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--before</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Limit the commits to those made before the specified date.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--author</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Only show commits in which the author entry matches the specified string.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--committer</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Only show commits in which the committer entry matches the specified string.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--grep</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Only show commits with a commit message containing the string.</p></td>
+</tr>
+<tr class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-S</code></p></td>
+<td class="halign-left valign-top webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left"><p class="tableblock webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Only show commits adding or removing code matching the string.</p></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">For example, if you want to see which commits modifying test files in the Git source code history were committed by Junio Hamano in the month of October 2008 and are not merge commits, you can run something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-11">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git log --pretty="%h - %s" --author='Junio C Hamano' --since="2008-10-01" \
+   --before="2008-11-01" --no-merges -- t/
+5610e3b - Fix testcase failure when extended attributes are in use
+acd3b9e - Enhance hold_lock_file_for_{update,append}() API
+f563754 - demonstrate breakage of detached checkout with symbolic link HEAD
+d1a43f2 - reset --hard/read-tree --reset -u: remove unmerged new paths
+51a94af - Fix "checkout --track -b newbranch" on detached HEAD
+b0ad11e - pull: allow "git pull origin $something:$current_branch" into an unborn branch</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Of the nearly 40,000 commits in the Git source code history, this command shows the 6 that match those criteria.</p>
+<aside class="admonition tip webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 webbook-box epubtype_tip" title="Tip: Preventing the display of merge commits" data-webbook-epub-type="tip" id="sidebar-2">
+<h2 class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-center" id="h-18" tabindex="-1">Preventing the display of merge commits<a href="#h-18" rel="bookmark" class="webbook" title="Link to Preventing the display of merge commits" aria-label="Link to Preventing the display of merge commits" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Depending on the workflow used in your repository, it’s possible that a sizable percentage of the commits in your log history are just merge commits, which typically aren’t very informative.
+To prevent the display of merge commits cluttering up your log history, simply add the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">log</code> option <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--no-merges</code>.</p>
+</div>
+</aside>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch02-git-basics-chapter-3.html" rel="prev" title="Previous: Recording Changes to the Repository" aria-label="Previous: Recording Changes to the Repository">Previous</a>
+        <a id="webbook-next-document" href="ch02-git-basics-chapter-5.html" title="Next: Undoing Things" aria-label="Next: Undoing Things" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

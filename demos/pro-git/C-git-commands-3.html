@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Getting and Creating Projects – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-abc8715c78321432ea25.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="C-git-commands-3.html">
+    <meta name="webbook-page-number" content="90">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Getting and Creating Projects">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-19-2">Contents</a>
+      <a href="about.html">About</a>
+      <a href="C-git-commands-2.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="C-git-commands-4.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Getting and Creating Projects" id="section-1">
+<h2 id="_getting_and_creating_projects" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Getting and Creating Projects<a href="#_getting_and_creating_projects" rel="bookmark" class="webbook" title="Link to Getting and Creating Projects" aria-label="Link to Getting and Creating Projects" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">There are two ways to get a Git repository.
+One is to copy it from an existing repository on the network or elsewhere and the other is to create a new one in an existing directory.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="git init" id="section-2">
+<h3 id="_git_init" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">git init<a href="#_git_init" rel="bookmark" class="webbook" title="Link to git init" aria-label="Link to git init" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">To take a directory and turn it into a new Git repository so you can start version controlling it, you can simply run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git init</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We first introduce this in <a href="ch02-git-basics-chapter-2.html#_getting_a_repo" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting a Git Repository</a>, where we show creating a brand new repository to start working with.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We talk briefly about how you can change the default branch name from “master” in <a href="ch03-git-branching-6.html#_remote_branches" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Remote Branches</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We use this command to create an empty bare repository for a server in <a href="ch04-git-on-the-server-3.html#_bare_repo" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Putting the Bare Repository on a Server</a>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Finally, we go through some of the details of what it actually does behind the scenes in <a href="ch10-git-internals-2.html#_plumbing_porcelain" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Plumbing and Porcelain</a>.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="git clone" id="section-3">
+<h3 id="_git_clone" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">git clone<a href="#_git_clone" rel="bookmark" class="webbook" title="Link to git clone" aria-label="Link to git clone" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clone</code> command is actually something of a wrapper around several other commands.
+It creates a new directory, goes into it and runs <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git init</code> to make it an empty Git repository, adds a remote (<code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git remote add</code>) to the URL that you pass it (by default named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">origin</code>), runs a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git fetch</code> from that remote repository and then checks out the latest commit into your working directory with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clone</code> command is used in dozens of places throughout the book, but we’ll just list a few interesting places.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s basically introduced and explained in <a href="ch02-git-basics-chapter-2.html#_git_cloning" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Cloning an Existing Repository</a>, where we go through a few examples.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In <a href="ch04-git-on-the-server-3.html#_getting_git_on_a_server" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting Git on a Server</a> we look at using the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--bare</code> option to create a copy of a Git repository with no working directory.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In <a href="ch07-git-tools-13.html#_bundling" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Bundling</a> we use it to unbundle a bundled Git repository.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Finally, in <a href="ch07-git-tools-12.html#_cloning_submodules" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Cloning a Project with Submodules</a> we learn the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">--recurse-submodules</code> option to make cloning a repository with submodules a little simpler.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Though it’s used in many other places through the book, these are the ones that are somewhat unique or where it is used in ways that are a little different.</p>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="C-git-commands-2.html" rel="prev" title="Previous: Setup and Config" aria-label="Previous: Setup and Config">Previous</a>
+        <a id="webbook-next-document" href="C-git-commands-4.html" title="Next: Basic Snapshotting" aria-label="Next: Basic Snapshotting" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

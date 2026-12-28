@@ -1,0 +1,1407 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xmlns:mml="http://www.w3.org/1998/Math/MathML" xml:lang="en" lang="en">
+<head>
+<title>GitHub</title>
+<link rel="stylesheet" type="text/css" href="styles/epub3.css"/>
+<link rel="stylesheet" type="text/css" href="styles/epub3-css3-only.css" media="(min-device-width: 0px)"/>
+<script type="text/javascript"><![CDATA[
+document.addEventListener('DOMContentLoaded', function(event, reader) {
+  if (!(reader = navigator.epubReadingSystem)) {
+    if (navigator.userAgent.indexOf(' calibre/') >= 0) reader = { name: 'calibre-desktop' };
+    else if (window.parent == window || !(reader = window.parent.navigator.epubReadingSystem)) return;
+  }
+  document.body.setAttribute('class', reader.name.toLowerCase().replace(/ /g, '-'));
+});
+]]></script>
+</head>
+<body>
+<section class="chapter" title="GitHub" id="ch06-github">
+<header class="chapter-header">
+<h1 class="chapter-title"><small class="subtitle">GitHub</small></h1>
+</header>
+        <p>
+GitHub is the single largest host for Git repositories, and is the central point of collaboration for millions of developers and projects.
+A large percentage of all Git repositories are hosted on GitHub, and many open-source projects use it for Git hosting, issue tracking, code review, and other things.
+So while it&#8217;s not a direct part of the Git open source project, there&#8217;s a good chance that you&#8217;ll want or need to interact with GitHub at some point while using Git professionally.</p>
+<p>This chapter is about using GitHub effectively.
+We&#8217;ll cover signing up for and managing an account, creating and using Git repositories, common workflows to contribute to projects and to accept contributions to yours, GitHub&#8217;s programmatic interface and lots of little tips to make your life easier in general.</p>
+<p>If you are not interested in using GitHub to host your own projects or to collaborate with other projects that are hosted on GitHub, you can safely skip to <a id="xref--ch07-git-tools" href="ch07-git-tools.xhtml" class="xref">Git Tools</a>.</p>
+<aside class="admonition warning" title="Warning: Interfaces Change" epub:type="notice">
+<h2>Interfaces Change</h2>
+<div class="content">
+<p>It&#8217;s important to note that like many active websites, the UI elements in these screenshots are bound to change over time.
+Hopefully the general idea of what we&#8217;re trying to accomplish here will still be there, but if you want more up to date versions of these screens, the online versions of this book may have newer screenshots.</p>
+</div>
+</aside>
+<section class="sect2" title="Account Setup and Configuration">
+<h2 id="_account_setup_and_configuration">Account Setup and Configuration</h2>
+          <p>
+The first thing you need to do is set up a free user account.
+Simply visit <a href="https://github.com" class="link">https://github.com</a>, choose a user name that isn&#8217;t already taken, provide an email address and a password, and click the big green “Sign up for GitHub” button.</p>
+<figure class="image">
+<div class="content">
+<img src="images/signup.png" alt="The GitHub sign-up form" />
+</div>
+<figcaption>Figure 81. The GitHub sign-up form</figcaption>
+</figure>
+<p>The next thing you&#8217;ll see is the pricing page for upgraded plans, but it&#8217;s safe to ignore this for now.
+GitHub will send you an email to verify the address you provided.
+Go ahead and do this; it&#8217;s pretty important (as we&#8217;ll see later).</p>
+<aside class="admonition note" title="Note" epub:type="notice">
+<div class="content">
+<p>GitHub provides almost all of its functionality with free accounts, except some advanced features.</p>
+<p>GitHub&#8217;s paid plans include advanced tools and features as well as increased limits for free services, but we won&#8217;t be covering those in this book.
+To get more information about available plans and their comparison, visit <a href="https://github.com/pricing" class="link">https://github.com/pricing</a>.</p>
+</div>
+</aside>
+<p>Clicking the Octocat logo at the top-left of the screen will take you to your dashboard page.
+You&#8217;re now ready to use GitHub.</p>
+<section class="sect3" title="SSH Access">
+<h3 id="_ssh_access_2">SSH Access</h3>
+          <p>
+As of right now, you&#8217;re fully able to connect with Git repositories using the <code class="literal">https://</code> protocol, authenticating with the username and password you just set up.
+However, to simply clone public projects, you don&#8217;t even need to sign up - the account we just created comes into play when we fork projects and push to our forks a bit later.</p>
+<p>If you&#8217;d like to use SSH remotes, you&#8217;ll need to configure a public key.
+If you don&#8217;t already have one, see <a id="xref--ch04-git-on-the-server--_generate_ssh_key" href="ch04-git-on-the-server.xhtml#_generate_ssh_key" class="xref">Generating Your SSH Public Key</a>.
+Open up your account settings using the link at the top-right of the window:</p>
+<figure class="image">
+<div class="content">
+<img src="images/account-settings.png" alt="The “Account settings” link" />
+</div>
+<figcaption>Figure 82. The “Account settings” link</figcaption>
+</figure>
+<p>Then select the “SSH keys” section along the left-hand side.</p>
+<figure class="image">
+<div class="content">
+<img src="images/ssh-keys.png" alt="The “SSH keys” link" />
+</div>
+<figcaption>Figure 83. The “SSH keys” link</figcaption>
+</figure>
+<p>From there, click the “Add an SSH key” button, give your key a name, paste the contents of your <code class="literal">~/.ssh/id_rsa.pub</code> (or whatever you named it) public-key file into the text area, and click “Add key”.</p>
+<aside class="admonition note" title="Note" epub:type="notice">
+<div class="content">
+<p>Be sure to name your SSH key something you can remember.
+You can name each of your keys (e.g. "My Laptop" or "Work Account") so that if you need to revoke a key later, you can easily tell which one you&#8217;re looking for.</p>
+</div>
+</aside>
+</section>
+<section class="sect3" title="Your Avatar">
+<h3 id="_personal_avatar">Your Avatar</h3>
+          <p>Next, if you wish, you can replace the avatar that is generated for you with an image of your choosing.
+First go to the “Profile” tab (above the SSH Keys tab) and click “Upload new picture”.</p>
+<figure class="image">
+<div class="content">
+<img src="images/your-profile.png" alt="The “Profile” link" />
+</div>
+<figcaption>Figure 84. The “Profile” link</figcaption>
+</figure>
+<p>We&#8217;ll choose a copy of the Git logo that is on our hard drive and then we get a chance to crop it.</p>
+<figure class="image">
+<div class="content">
+<img src="images/avatar-crop.png" alt="Crop your uploaded avatar" />
+</div>
+<figcaption>Figure 85. Crop your uploaded avatar</figcaption>
+</figure>
+<p>Now anywhere you interact on the site, people will see your avatar next to your username.</p>
+<p>If you happen to have uploaded an avatar to the popular Gravatar service (often used for WordPress accounts), that avatar will be used by default and you don&#8217;t need to do this step.</p>
+</section>
+<section class="sect3" title="Your Email Addresses">
+<h3 id="_your_email_addresses">Your Email Addresses</h3>
+          <p>The way that GitHub maps your Git commits to your user is by email address.
+If you use multiple email addresses in your commits and you want GitHub to link them up properly, you need to add all the email addresses you have used to the Emails section of the admin section.</p>
+<figure id="_add_email_addresses" class="image">
+<div class="content">
+<img src="images/email-settings.png" alt="Add all your email addresses" />
+</div>
+<figcaption>Figure 86. Add all your email addresses</figcaption>
+</figure>
+<p>In <a id="xref-_add_email_addresses" href="#_add_email_addresses" class="xref">Add all your email addresses</a> we can see some of the different states that are possible.
+The top address is verified and set as the primary address, meaning that is where you&#8217;ll get any notifications and receipts.
+The second address is verified and so can be set as the primary if you wish to switch them.
+The final address is unverified, meaning that you can&#8217;t make it your primary address.
+If GitHub sees any of these in commit messages in any repository on the site, it will be linked to your user now.</p>
+</section>
+<section class="sect3" title="Two Factor Authentication">
+<h3 id="_two_factor_authentication">Two Factor Authentication</h3>
+          <p>Finally, for extra security, you should definitely set up Two-factor Authentication or “2FA”.
+Two-factor Authentication is an authentication mechanism that is becoming more and more popular recently to mitigate the risk of your account being compromised if your password is stolen somehow.
+Turning it on will make GitHub ask you for two different methods of authentication, so that if one of them is compromised, an attacker will not be able to access your account.</p>
+<p>You can find the Two-factor Authentication setup under the Security tab of your Account settings.</p>
+<figure class="image">
+<div class="content">
+<img src="images/2fa-1.png" alt="2FA in the Security Tab" />
+</div>
+<figcaption>Figure 87. 2FA in the Security Tab</figcaption>
+</figure>
+<p>If you click on the “Set up two-factor authentication” button, it will take you to a configuration page where you can choose to use a phone app to generate your secondary code (a “time based one-time password”), or you can have GitHub send you a code via SMS each time you need to log in.</p>
+<p>After you choose which method you prefer and follow the instructions for setting up 2FA, your account will then be a little more secure and you will have to provide a code in addition to your password whenever you log into GitHub.</p>
+</section>
+</section>
+<section class="sect2" title="Contributing to a Project">
+<h2 id="_contributing_to_a_project">Contributing to a Project</h2>
+          <p>Now that our account is set up, let&#8217;s walk through some details that could be useful in helping you contribute to an existing project.</p>
+<section class="sect3" title="Forking Projects">
+<h3 id="_forking_projects">Forking Projects</h3>
+          <p>
+If you want to contribute to an existing project to which you don&#8217;t have push access, you can “fork” the project.
+When you “fork” a project, GitHub will make a copy of the project that is entirely yours; it lives in your namespace, and you can push to it.</p>
+<aside class="admonition note" title="Note" epub:type="notice">
+<div class="content">
+<p>Historically, the term “fork” has been somewhat negative in context, meaning that someone took an open source project in a different direction, sometimes creating a competing project and splitting the contributors.
+In GitHub, a “fork” is simply the same project in your own namespace, allowing you to make changes to a project publicly as a way to contribute in a more open manner.</p>
+</div>
+</aside>
+<p>This way, projects don&#8217;t have to worry about adding users as collaborators to give them push access.
+People can fork a project, push to it, and contribute their changes back to the original repository by creating what&#8217;s called a Pull Request, which we&#8217;ll cover next.
+This opens up a discussion thread with code review, and the owner and the contributor can then communicate about the change until the owner is happy with it, at which point the owner can merge it in.</p>
+<p>To fork a project, visit the project page and click the “Fork” button at the top-right of the page.</p>
+<figure class="image">
+<div class="content">
+<img src="images/forkbutton.png" alt="The “Fork” button" />
+</div>
+<figcaption>Figure 88. The “Fork” button</figcaption>
+</figure>
+<p>After a few seconds, you&#8217;ll be taken to your new project page, with your own writeable copy of the code.</p>
+</section>
+<section class="sect3" title="The GitHub Flow">
+<h3 id="ch06-github_flow">The GitHub Flow</h3>
+          <p>
+GitHub is designed around a particular collaboration workflow, centered on Pull Requests.
+This flow works whether you&#8217;re collaborating with a tightly-knit team in a single shared repository, or a globally-distributed company or network of strangers contributing to a project through dozens of forks.
+It is centered on the <a id="xref--ch03-git-branching--_topic_branch" href="ch03-git-branching.xhtml#_topic_branch" class="xref">Topic Branches</a> workflow covered in <a id="xref--ch03-git-branching" href="ch03-git-branching.xhtml" class="xref">Git Branching</a>.</p>
+<p>Here&#8217;s how it generally works:</p>
+<div class="ordered-list arabic">
+<ol class="arabic">
+<li>
+<span class="principal">Fork the project.</span>
+</li>
+<li>
+<span class="principal">Create a topic branch from <code class="literal">master</code>.</span>
+</li>
+<li>
+<span class="principal">Make some commits to improve the project.</span>
+</li>
+<li>
+<span class="principal">Push this branch to your GitHub project.</span>
+</li>
+<li>
+<span class="principal">Open a Pull Request on GitHub.</span>
+</li>
+<li>
+<span class="principal">Discuss, and optionally continue committing.</span>
+</li>
+<li>
+<span class="principal">The project owner merges or closes the Pull Request.</span>
+</li>
+<li>
+<span class="principal">Sync the updated <code class="literal">master</code> back to your fork.</span>
+</li>
+</ol>
+</div>
+<p>This is basically the Integration Manager workflow covered in <a id="xref--ch05-distributed-git--_integration_manager" href="ch05-distributed-git.xhtml#_integration_manager" class="xref">Integration-Manager Workflow</a>, but instead of using email to communicate and review changes, teams use GitHub&#8217;s web based tools.</p>
+<p>Let&#8217;s walk through an example of proposing a change to an open source project hosted on GitHub using this flow.</p>
+<aside class="admonition tip" title="Tip" epub:type="tip">
+<div class="content">
+<p>You can use the official <strong>GitHub CLI</strong> tool instead of the GitHub web interface for most things.
+The tool can be used on Windows, macOS, and Linux systems.
+Go to the <a href="https://cli.github.com/" class="link">GitHub CLI homepage</a> for installation instructions and the manual.</p>
+</div>
+</aside>
+<section class="sect4" title="Creating a Pull Request">
+<h4 id="_creating_a_pull_request">Creating a Pull Request</h4>
+          <p>Tony is looking for code to run on his Arduino programmable microcontroller and has found a great program file on GitHub at <a href="https://github.com/schacon/blink" class="link">https://github.com/schacon/blink</a>.</p>
+<figure class="image">
+<div class="content">
+<img src="images/blink-01-start.png" alt="The project we want to contribute to" />
+</div>
+<figcaption>Figure 89. The project we want to contribute to</figcaption>
+</figure>
+<p>The only problem is that the blinking rate is too fast.
+We think it&#8217;s much nicer to wait 3 seconds instead of 1 in between each state change.
+So let&#8217;s improve the program and submit it back to the project as a proposed change.</p>
+<p>First, we click the 'Fork' button as mentioned earlier to get our own copy of the project.
+Our user name here is “tonychacon” so our copy of this project is at <code class="literal"><a href="https://github.com/tonychacon/blink" class="link">https://github.com/tonychacon/blink</a></code> and that&#8217;s where we can edit it.
+We will clone it locally, create a topic branch, make the code change and finally push that change back up to GitHub.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git clone https://github.com/tonychacon/blink <i class="conum" data-value="1">①</i>
+Cloning into 'blink'...
+
+$ cd blink
+$ git checkout -b slow-blink <i class="conum" data-value="2">②</i>
+Switched to a new branch 'slow-blink'
+
+$ sed -i '' 's/1000/3000/' blink.ino (macOS) <i class="conum" data-value="3">③</i>
+# If you're on a Linux system, do this instead:
+# $ sed -i 's/1000/3000/' blink.ino <i class="conum" data-value="3">③</i>
+
+$ git diff --word-diff <i class="conum" data-value="4">④</i>
+diff --git a/blink.ino b/blink.ino
+index 15b9911..a6cc5a5 100644
+--- a/blink.ino
++++ b/blink.ino
+@@ -18,7 +18,7 @@ void setup() {
+// the loop routine runs over and over again forever:
+void loop() {
+  digitalWrite(led, HIGH);   // turn the LED on (HIGH is the voltage level)
+  [-delay(1000);-]{+delay(3000);+}               // wait for a second
+  digitalWrite(led, LOW);    // turn the LED off by making the voltage LOW
+  [-delay(1000);-]{+delay(3000);+}               // wait for a second
+}
+
+$ git commit -a -m 'Change delay to 3 seconds' <i class="conum" data-value="5">⑤</i>
+[slow-blink 5ca509d] Change delay to 3 seconds
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+$ git push origin slow-blink <i class="conum" data-value="6">⑥</i>
+Username for 'https://github.com': tonychacon
+Password for 'https://tonychacon@github.com':
+Counting objects: 5, done.
+Delta compression using up to 8 threads.
+Compressing objects: 100% (3/3), done.
+Writing objects: 100% (3/3), 340 bytes | 0 bytes/s, done.
+Total 3 (delta 1), reused 0 (delta 0)
+To https://github.com/tonychacon/blink
+ * [new branch]      slow-blink -&gt; slow-blink</code></pre>
+</figure>
+<div class="callout-list">
+<ol>
+<li><i class="conum" data-value="1">①</i> Clone our fork of the project locally.</li>
+<li><i class="conum" data-value="2">②</i> Create a descriptive topic branch.</li>
+<li><i class="conum" data-value="3">③</i> Make our change to the code.</li>
+<li><i class="conum" data-value="4">④</i> Check that the change is good.</li>
+<li><i class="conum" data-value="5">⑤</i> Commit our change to the topic branch.</li>
+<li><i class="conum" data-value="6">⑥</i> Push our new topic branch back up to our GitHub fork.</li>
+</ol>
+</div>
+<p>Now if we go back to our fork on GitHub, we can see that GitHub noticed that we pushed a new topic branch up and presents us with a big green button to check out our changes and open a Pull Request to the original project.</p>
+<p>You can alternatively go to the “Branches” page at <code class="literal">https://github.com/&lt;user&gt;/&lt;project&gt;/branches</code> to locate your branch and open a new Pull Request from there.</p>
+<figure class="image">
+<div class="content">
+<img src="images/blink-02-pr.png" alt="Pull Request button" />
+</div>
+<figcaption>Figure 90. Pull Request button</figcaption>
+</figure>
+<p>
+If we click that green button, we&#8217;ll see a screen that asks us to give our Pull Request a title and description.
+It is almost always worthwhile to put some effort into this, since a good description helps the owner of the original project determine what you were trying to do, whether your proposed changes are correct, and whether accepting the changes would improve the original project.</p>
+<p>We also see a list of the commits in our topic branch that are “ahead” of the <code class="literal">master</code> branch (in this case, just the one) and a unified diff of all the changes that will be made should this branch get merged by the project owner.</p>
+<figure class="image">
+<div class="content">
+<img src="images/blink-03-pull-request-open.png" alt="Pull Request creation page" />
+</div>
+<figcaption>Figure 91. Pull Request creation page</figcaption>
+</figure>
+<p>When you hit the 'Create pull request' button on this screen, the owner of the project you forked will get a notification that someone is suggesting a change and will link to a page that has all of this information on it.</p>
+<aside class="admonition note" title="Note" epub:type="notice">
+<div class="content">
+<p>Though Pull Requests are used commonly for public projects like this when the contributor has a complete change ready to be made, it&#8217;s also often used in internal projects <em>at the beginning</em> of the development cycle.
+Since you can keep pushing to the topic branch even <strong>after</strong> the Pull Request is opened, it&#8217;s often opened early and used as a way to iterate on work as a team within a context, rather than opened at the very end of the process.</p>
+</div>
+</aside>
+</section>
+<section class="sect4" title="Iterating on a Pull Request">
+<h4 id="_iterating_on_a_pull_request">Iterating on a Pull Request</h4>
+          <p>At this point, the project owner can look at the suggested change and merge it, reject it or comment on it.
+Let&#8217;s say that he likes the idea, but would prefer a slightly longer time for the light to be off than on.</p>
+<p>Where this conversation may take place over email in the workflows presented in <a id="xref--ch05-distributed-git" href="ch05-distributed-git.xhtml" class="xref">Distributed Git</a>, on GitHub this happens online.
+The project owner can review the unified diff and leave a comment by clicking on any of the lines.</p>
+<figure class="image">
+<div class="content">
+<img src="images/blink-04-pr-comment.png" alt="Comment on a specific line of code in a Pull Request" />
+</div>
+<figcaption>Figure 92. Comment on a specific line of code in a Pull Request</figcaption>
+</figure>
+<p>Once the maintainer makes this comment, the person who opened the Pull Request (and indeed, anyone else watching the repository) will get a notification.
+We&#8217;ll go over customizing this later, but if he had email notifications turned on, Tony would get an email like this:</p>
+<figure id="_email_notification" class="image">
+<div class="content">
+<img src="images/blink-04-email.png" alt="Comments sent as email notifications" />
+</div>
+<figcaption>Figure 93. Comments sent as email notifications</figcaption>
+</figure>
+<p>Anyone can also leave general comments on the Pull Request.
+In <a id="xref-_pr_discussion" href="#_pr_discussion" class="xref">Pull Request discussion page</a> we can see an example of the project owner both commenting on a line of code and then leaving a general comment in the discussion section.
+You can see that the code comments are brought into the conversation as well.</p>
+<figure id="_pr_discussion" class="image">
+<div class="content">
+<img src="images/blink-05-general-comment.png" alt="Pull Request discussion page" />
+</div>
+<figcaption>Figure 94. Pull Request discussion page</figcaption>
+</figure>
+<p>Now the contributor can see what they need to do in order to get their change accepted.
+Luckily this is very straightforward.
+Where over email you may have to re-roll your series and resubmit it to the mailing list, with GitHub you simply commit to the topic branch again and push, which will automatically update the Pull Request.
+In <a id="xref-_pr_final" href="#_pr_final" class="xref">Pull Request final</a> you can also see that the old code comment has been collapsed in the updated Pull Request, since it was made on a line that has since been changed.</p>
+<p>Adding commits to an existing Pull Request doesn&#8217;t trigger a notification, so once Tony has pushed his corrections he decides to leave a comment to inform the project owner that he made the requested change.</p>
+<figure id="_pr_final" class="image">
+<div class="content">
+<img src="images/blink-06-final.png" alt="Pull Request final" />
+</div>
+<figcaption>Figure 95. Pull Request final</figcaption>
+</figure>
+<p>An interesting thing to notice is that if you click on the “Files Changed” tab on this Pull Request, you&#8217;ll get the “unified” diff&#8201;&#8212;&#8201;that is, the total aggregate difference that would be introduced to your main branch if this topic branch was merged in.
+In <code class="literal">git diff</code> terms, it basically automatically shows you <code class="literal">git diff master&#8230;&#8203;&lt;branch&gt;</code> for the branch this Pull Request is based on.
+See <a id="xref--ch05-distributed-git--_what_is_introduced" href="ch05-distributed-git.xhtml#_what_is_introduced" class="xref">Determining What Is Introduced</a> for more about this type of diff.</p>
+<p>The other thing you&#8217;ll notice is that GitHub checks to see if the Pull Request merges cleanly and provides a button to do the merge for you on the server.
+This button only shows up if you have write access to the repository and a trivial merge is possible.
+If you click it GitHub will perform a “non-fast-forward” merge, meaning that even if the merge <strong>could</strong> be a fast-forward, it will still create a merge commit.</p>
+<p>If you would prefer, you can simply pull the branch down and merge it locally.
+If you merge this branch into the <code class="literal">master</code> branch and push it to GitHub, the Pull Request will automatically be closed.</p>
+<p>This is the basic workflow that most GitHub projects use.
+Topic branches are created, Pull Requests are opened on them, a discussion ensues, possibly more work is done on the branch and eventually the request is either closed or merged.</p>
+<aside class="admonition note" title="Note: Not Only Forks" epub:type="notice">
+<h2>Not Only Forks</h2>
+<div class="content">
+<p>It&#8217;s important to note that you can also open a Pull Request between two branches in the same repository.
+If you&#8217;re working on a feature with someone and you both have write access to the project, you can push a topic branch to the repository and open a Pull Request on it to the <code class="literal">master</code> branch of that same project to initiate the code review and discussion process.
+No forking necessary.</p>
+</div>
+</aside>
+</section>
+</section>
+<section class="sect3" title="Advanced Pull Requests">
+<h3 id="_advanced_pull_requests">Advanced Pull Requests</h3>
+          <p>Now that we&#8217;ve covered the basics of contributing to a project on GitHub, let&#8217;s cover a few interesting tips and tricks about Pull Requests so you can be more effective in using them.</p>
+<section class="sect4" title="Pull Requests as Patches">
+<h4 id="_pull_requests_as_patches">Pull Requests as Patches</h4>
+          <p>It&#8217;s important to understand that many projects don&#8217;t really think of Pull Requests as queues of perfect patches that should apply cleanly in order, as most mailing list-based projects think of patch series contributions.
+Most GitHub projects think about Pull Request branches as iterative conversations around a proposed change, culminating in a unified diff that is applied by merging.</p>
+<p>This is an important distinction, because generally the change is suggested before the code is thought to be perfect, which is far more rare with mailing list based patch series contributions.
+This enables an earlier conversation with the maintainers so that arriving at the proper solution is more of a community effort.
+When code is proposed with a Pull Request and the maintainers or community suggest a change, the patch series is generally not re-rolled, but instead the difference is pushed as a new commit to the branch, moving the conversation forward with the context of the previous work intact.</p>
+<p>For instance, if you go back and look again at <a href="#_pr_final" class="xref">Pull Request final</a>, you&#8217;ll notice that the contributor did not rebase his commit and send another Pull Request.
+Instead they added new commits and pushed them to the existing branch.
+This way if you go back and look at this Pull Request in the future, you can easily find all of the context of why decisions were made.
+Pushing the “Merge” button on the site purposefully creates a merge commit that references the Pull Request so that it&#8217;s easy to go back and research the original conversation if necessary.</p>
+</section>
+<section class="sect4" title="Keeping up with Upstream">
+<h4 id="_keeping_up_with_upstream">Keeping up with Upstream</h4>
+          <p>If your Pull Request becomes out of date or otherwise doesn&#8217;t merge cleanly, you will want to fix it so the maintainer can easily merge it.
+GitHub will test this for you and let you know at the bottom of every Pull Request if the merge is trivial or not.</p>
+<figure id="_pr_fail" class="image">
+<div class="content">
+<img src="images/pr-01-fail.png" alt="Pull Request does not merge cleanly" />
+</div>
+<figcaption>Figure 96. Pull Request does not merge cleanly</figcaption>
+</figure>
+<p>If you see something like <a id="xref-_pr_fail" href="#_pr_fail" class="xref">Pull Request does not merge cleanly</a>, you&#8217;ll want to fix your branch so that it turns green and the maintainer doesn&#8217;t have to do extra work.</p>
+<p>You have two main options in order to do this.
+You can either rebase your branch on top of whatever the target branch is (normally the <code class="literal">master</code> branch of the repository you forked), or you can merge the target branch into your branch.</p>
+<p>Most developers on GitHub will choose to do the latter, for the same reasons we just went over in the previous section.
+What matters is the history and the final merge, so rebasing isn&#8217;t getting you much other than a slightly cleaner history and in return is <strong>far</strong> more difficult and error prone.</p>
+<p>If you want to merge in the target branch to make your Pull Request mergeable, you would add the original repository as a new remote, fetch from it, merge the main branch of that repository into your topic branch, fix any issues and finally push it back up to the same branch you opened the Pull Request on.</p>
+<p>For example, let&#8217;s say that in the “tonychacon” example we were using before, the original author made a change that would create a conflict in the Pull Request.
+Let&#8217;s go through those steps.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git remote add upstream https://github.com/schacon/blink <i class="conum" data-value="1">①</i>
+
+$ git fetch upstream <i class="conum" data-value="2">②</i>
+remote: Counting objects: 3, done.
+remote: Compressing objects: 100% (3/3), done.
+Unpacking objects: 100% (3/3), done.
+remote: Total 3 (delta 0), reused 0 (delta 0)
+From https://github.com/schacon/blink
+ * [new branch]      master     -&gt; upstream/master
+
+$ git merge upstream/master <i class="conum" data-value="3">③</i>
+Auto-merging blink.ino
+CONFLICT (content): Merge conflict in blink.ino
+Automatic merge failed; fix conflicts and then commit the result.
+
+$ vim blink.ino <i class="conum" data-value="4">④</i>
+$ git add blink.ino
+$ git commit
+[slow-blink 3c8d735] Merge remote-tracking branch 'upstream/master' \
+    into slower-blink
+
+$ git push origin slow-blink <i class="conum" data-value="5">⑤</i>
+Counting objects: 6, done.
+Delta compression using up to 8 threads.
+Compressing objects: 100% (6/6), done.
+Writing objects: 100% (6/6), 682 bytes | 0 bytes/s, done.
+Total 6 (delta 2), reused 0 (delta 0)
+To https://github.com/tonychacon/blink
+   ef4725c..3c8d735  slower-blink -&gt; slow-blink</code></pre>
+</figure>
+<div class="callout-list">
+<ol>
+<li><i class="conum" data-value="1">①</i> Add the original repository as a remote named <code class="literal">upstream</code>.</li>
+<li><i class="conum" data-value="2">②</i> Fetch the newest work from that remote.</li>
+<li><i class="conum" data-value="3">③</i> Merge the main branch of that repository into your topic branch.</li>
+<li><i class="conum" data-value="4">④</i> Fix the conflict that occurred.</li>
+<li><i class="conum" data-value="5">⑤</i> Push back up to the same topic branch.</li>
+</ol>
+</div>
+<p>Once you do that, the Pull Request will be automatically updated and re-checked to see if it merges cleanly.</p>
+<figure id="_pr_merge_fix" class="image">
+<div class="content">
+<img src="images/pr-02-merge-fix.png" alt="Pull Request now merges cleanly" />
+</div>
+<figcaption>Figure 97. Pull Request now merges cleanly</figcaption>
+</figure>
+<p>One of the great things about Git is that you can do that continuously.
+If you have a very long-running project, you can easily merge from the target branch over and over again and only have to deal with conflicts that have arisen since the last time that you merged, making the process very manageable.</p>
+<p>If you absolutely wish to rebase the branch to clean it up, you can certainly do so, but it is highly encouraged to not force push over the branch that the Pull Request is already opened on.
+If other people have pulled it down and done more work on it, you run into all of the issues outlined in <a id="xref--ch03-git-branching--_rebase_peril" href="ch03-git-branching.xhtml#_rebase_peril" class="xref">The Perils of Rebasing</a>.
+Instead, push the rebased branch to a new branch on GitHub and open a brand new Pull Request referencing the old one, then close the original.</p>
+</section>
+<section class="sect4" title="References">
+<h4 id="_references">References</h4>
+          <p>Your next question may be “How do I reference the old Pull Request?”.
+It turns out there are many, many ways to reference other things almost anywhere you can write in GitHub.</p>
+<p>Let&#8217;s start with how to cross-reference another Pull Request or an Issue.
+All Pull Requests and Issues are assigned numbers and they are unique within the project.
+For example, you can&#8217;t have Pull Request #3 <em>and</em> Issue #3.
+If you want to reference any Pull Request or Issue from any other one, you can simply put <code class="literal">#&lt;num&gt;</code> in any comment or description.
+You can also be more specific if the Issue or Pull request lives somewhere else; write <code class="literal">username#&lt;num&gt;</code> if you&#8217;re referring to an Issue or Pull Request in a fork of the repository you&#8217;re in, or <code class="literal">username/repo#&lt;num&gt;</code> to reference something in another repository.</p>
+<p>Let&#8217;s look at an example.
+Say we rebased the branch in the previous example, created a new pull request for it, and now we want to reference the old pull request from the new one.
+We also want to reference an issue in the fork of the repository and an issue in a completely different project.
+We can fill out the description just like <a id="xref-_pr_references" href="#_pr_references" class="xref">Cross references in a Pull Request</a>.</p>
+<figure id="_pr_references" class="image">
+<div class="content">
+<img src="images/mentions-01-syntax.png" alt="Cross references in a Pull Request" />
+</div>
+<figcaption>Figure 98. Cross references in a Pull Request</figcaption>
+</figure>
+<p>When we submit this pull request, we&#8217;ll see all of that rendered like <a id="xref-_pr_references_render" href="#_pr_references_render" class="xref">Cross references rendered in a Pull Request</a>.</p>
+<figure id="_pr_references_render" class="image">
+<div class="content">
+<img src="images/mentions-02-render.png" alt="Cross references rendered in a Pull Request" />
+</div>
+<figcaption>Figure 99. Cross references rendered in a Pull Request</figcaption>
+</figure>
+<p>Notice that the full GitHub URL we put in there was shortened to just the information needed.</p>
+<p>Now if Tony goes back and closes out the original Pull Request, we can see that by mentioning it in the new one, GitHub has automatically created a trackback event in the Pull Request timeline.
+This means that anyone who visits this Pull Request and sees that it is closed can easily link back to the one that superseded it.
+The link will look something like <a id="xref-_pr_closed" href="#_pr_closed" class="xref">Link back to the new Pull Request in the closed Pull Request timeline</a>.</p>
+<figure id="_pr_closed" class="image">
+<div class="content">
+<img src="images/mentions-03-closed.png" alt="Link back to the new Pull Request in the closed Pull Request timeline" />
+</div>
+<figcaption>Figure 100. Link back to the new Pull Request in the closed Pull Request timeline</figcaption>
+</figure>
+<p>In addition to issue numbers, you can also reference a specific commit by SHA-1.
+You have to specify a full 40 character SHA-1, but if GitHub sees that in a comment, it will link directly to the commit.
+Again, you can reference commits in forks or other repositories in the same way you did with issues.</p>
+</section>
+</section>
+<section class="sect3" title="GitHub Flavored Markdown">
+<h3 id="_github_flavored_markdown">GitHub Flavored Markdown</h3>
+          <p>Linking to other Issues is just the beginning of interesting things you can do with almost any text box on GitHub.
+In Issue and Pull Request descriptions, comments, code comments and more, you can use what is called “GitHub Flavored Markdown”.
+Markdown is like writing in plain text but which is rendered richly.</p>
+<p>See <a id="xref-_example_markdown" href="#_example_markdown" class="xref">An example of GitHub Flavored Markdown as written and as rendered</a> for an example of how comments or text can be written and then rendered using Markdown.</p>
+<figure id="_example_markdown" class="image">
+<div class="content">
+<img src="images/markdown-01-example.png" alt="An example of GitHub Flavored Markdown as written and as rendered" />
+</div>
+<figcaption>Figure 101. An example of GitHub Flavored Markdown as written and as rendered</figcaption>
+</figure>
+<p>The GitHub flavor of Markdown adds more things you can do beyond the basic Markdown syntax.
+These can all be really useful when creating useful Pull Request or Issue comments or descriptions.</p>
+<section class="sect4" title="Task Lists">
+<h4 id="_task_lists">Task Lists</h4>
+          <p>The first really useful GitHub specific Markdown feature, especially for use in Pull Requests, is the Task List.
+A task list is a list of checkboxes of things you want to get done.
+Putting them into an Issue or Pull Request normally indicates things that you want to get done before you consider the item complete.</p>
+<p>You can create a task list like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-text" data-lang="text">- [X] Write the code
+- [ ] Write all the tests
+- [ ] Document the code</code></pre>
+</figure>
+<p>If we include this in the description of our Pull Request or Issue, we&#8217;ll see it rendered like <a id="xref-_eg_task_lists" href="#_eg_task_lists" class="xref">Task lists rendered in a Markdown comment</a>.</p>
+<figure id="_eg_task_lists" class="image">
+<div class="content">
+<img src="images/markdown-02-tasks.png" alt="Task lists rendered in a Markdown comment" />
+</div>
+<figcaption>Figure 102. Task lists rendered in a Markdown comment</figcaption>
+</figure>
+<p>This is often used in Pull Requests to indicate what all you would like to get done on the branch before the Pull Request will be ready to merge.
+The really cool part is that you can simply click the checkboxes to update the comment&#8201;&#8212;&#8201;you don&#8217;t have to edit the Markdown directly to check tasks off.</p>
+<p>What&#8217;s more, GitHub will look for task lists in your Issues and Pull Requests and show them as metadata on the pages that list them out.
+For example, if you have a Pull Request with tasks and you look at the overview page of all Pull Requests, you can see how far done it is.
+This helps people break down Pull Requests into subtasks and helps other people track the progress of the branch.
+You can see an example of this in <a id="xref-_task_list_progress" href="#_task_list_progress" class="xref">Task list summary in the Pull Request list</a>.</p>
+<figure id="_task_list_progress" class="image">
+<div class="content">
+<img src="images/markdown-03-task-summary.png" alt="Task list summary in the Pull Request list" />
+</div>
+<figcaption>Figure 103. Task list summary in the Pull Request list</figcaption>
+</figure>
+<p>These are incredibly useful when you open a Pull Request early and use it to track your progress through the implementation of the feature.</p>
+</section>
+<section class="sect4" title="Code Snippets">
+<h4 id="_code_snippets">Code Snippets</h4>
+          <p>You can also add code snippets to comments.
+This is especially useful if you want to present something that you <em>could</em> try to do before actually implementing it as a commit on your branch.
+This is also often used to add example code of what is not working or what this Pull Request could implement.</p>
+<p>To add a snippet of code you have to “fence” it in backticks.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-text" data-lang="text">```java
+for(int i=0 ; i &lt; 5 ; i++)
+{
+   System.out.println("i is : " + i);
+}
+```</code></pre>
+</figure>
+<p>If you add a language name like we did there with 'java', GitHub will also try to syntax highlight the snippet.
+In the case of the above example, it would end up rendering like <a id="xref-_md_code" href="#_md_code" class="xref">Rendered fenced code example</a>.</p>
+<figure id="_md_code" class="image">
+<div class="content">
+<img src="images/markdown-04-fenced-code.png" alt="Rendered fenced code example" />
+</div>
+<figcaption>Figure 104. Rendered fenced code example</figcaption>
+</figure>
+</section>
+<section class="sect4" title="Quoting">
+<h4 id="_quoting">Quoting</h4>
+          <p>If you&#8217;re responding to a small part of a long comment, you can selectively quote out of the other comment by preceding the lines with the <code class="literal">&gt;</code> character.
+In fact, this is so common and so useful that there is a keyboard shortcut for it.
+If you highlight text in a comment that you want to directly reply to and hit the <code class="literal">r</code> key, it will quote that text in the comment box for you.</p>
+<p>The quotes look something like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-text" data-lang="text">&gt; Whether 'tis Nobler in the mind to suffer
+&gt; The Slings and Arrows of outrageous Fortune,
+
+How big are these slings and in particular, these arrows?</code></pre>
+</figure>
+<p>Once rendered, the comment will look like <a id="xref-_md_quote" href="#_md_quote" class="xref">Rendered quoting example</a>.</p>
+<figure id="_md_quote" class="image">
+<div class="content">
+<img src="images/markdown-05-quote.png" alt="Rendered quoting example" />
+</div>
+<figcaption>Figure 105. Rendered quoting example</figcaption>
+</figure>
+</section>
+<section class="sect4" title="Emoji">
+<h4 id="_emoji">Emoji</h4>
+          <p>Finally, you can also use emoji in your comments.
+This is actually used quite extensively in comments you see on many GitHub Issues and Pull Requests.
+There is even an emoji helper in GitHub.
+If you are typing a comment and you start with a <code class="literal">:</code> character, an autocompleter will help you find what you&#8217;re looking for.</p>
+<figure id="_md_emoji_auto" class="image">
+<div class="content">
+<img src="images/markdown-06-emoji-complete.png" alt="Emoji autocompleter in action" />
+</div>
+<figcaption>Figure 106. Emoji autocompleter in action</figcaption>
+</figure>
+<p>Emojis take the form of <code class="literal">:&lt;name&gt;:</code> anywhere in the comment.
+For instance, you could write something like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-text" data-lang="text">I :eyes: that :bug: and I :cold_sweat:.
+
+:trophy: for :microscope: it.
+
+:+1: and :sparkles: on this :ship:, it's :fire::poop:!
+
+:clap::tada::panda_face:</code></pre>
+</figure>
+<p>When rendered, it would look something like <a id="xref-_md_emoji" href="#_md_emoji" class="xref">Heavy emoji commenting</a>.</p>
+<figure id="_md_emoji" class="image">
+<div class="content">
+<img src="images/markdown-07-emoji.png" alt="Heavy emoji commenting" />
+</div>
+<figcaption>Figure 107. Heavy emoji commenting</figcaption>
+</figure>
+<p>Not that this is incredibly useful, but it does add an element of fun and emotion to a medium that is otherwise hard to convey emotion in.</p>
+<aside class="admonition note" title="Note" epub:type="notice">
+<div class="content">
+<p>There are actually quite a number of web services that make use of emoji characters these days.
+A great cheat sheet to reference to find emoji that expresses what you want to say can be found at:</p>
+<p><a href="https://www.webfx.com/tools/emoji-cheat-sheet/" class="link">https://www.webfx.com/tools/emoji-cheat-sheet/</a></p>
+</div>
+</aside>
+</section>
+<section class="sect4" title="Images">
+<h4 id="_images">Images</h4>
+          <p>This isn&#8217;t technically GitHub Flavored Markdown, but it is incredibly useful.
+In addition to adding Markdown image links to comments, which can be difficult to find and embed URLs for, GitHub allows you to drag and drop images into text areas to embed them.</p>
+<figure id="_md_drag" class="image">
+<div class="content">
+<img src="images/markdown-08-drag-drop.png" alt="Drag and drop images to upload them and auto-embed them" />
+</div>
+<figcaption>Figure 108. Drag and drop images to upload them and auto-embed them</figcaption>
+</figure>
+<p>If you look at <a id="xref-_md_drag" href="#_md_drag" class="xref">Drag and drop images to upload them and auto-embed them</a>, you can see a small “Parsed as Markdown” hint above the text area.
+Clicking on that will give you a full cheat sheet of everything you can do with Markdown on GitHub.</p>
+</section>
+</section>
+<section class="sect3" title="Keep your GitHub public repository up-to-date">
+<h3 id="_fetch_and_push_on_different_repositories">Keep your GitHub public repository up-to-date</h3>
+          <p>Once you&#8217;ve forked a GitHub repository, your repository (your "fork") exists independently from the original.
+In particular, when the original repository has new commits, GitHub informs you by a message like:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-text" data-lang="text">This branch is 5 commits behind progit:master.</code></pre>
+</figure>
+<p>But your GitHub repository will never be automatically updated by GitHub; this is something that you must do yourself.
+Fortunately, this is very easy to do.</p>
+<p>One possibility to do this requires no configuration.
+For example, if you forked from <code class="literal"><a href="https://github.com/progit/progit2.git" class="link">https://github.com/progit/progit2.git</a></code>, you can keep your <code class="literal">master</code> branch up-to-date like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git checkout master <i class="conum" data-value="1">①</i>
+$ git pull https://github.com/progit/progit2.git <i class="conum" data-value="2">②</i>
+$ git push origin master <i class="conum" data-value="3">③</i></code></pre>
+</figure>
+<div class="callout-list">
+<ol>
+<li><i class="conum" data-value="1">①</i> If you were on another branch, return to <code class="literal">master</code>.</li>
+<li><i class="conum" data-value="2">②</i> Fetch changes from <code class="literal"><a href="https://github.com/progit/progit2.git" class="link">https://github.com/progit/progit2.git</a></code> and merge them into <code class="literal">master</code>.</li>
+<li><i class="conum" data-value="3">③</i> Push your <code class="literal">master</code> branch to <code class="literal">origin</code>.</li>
+</ol>
+</div>
+<p>This works, but it is a little tedious having to spell out the fetch URL every time.
+You can automate this work with a bit of configuration:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git remote add progit https://github.com/progit/progit2.git <i class="conum" data-value="1">①</i>
+$ git fetch progit <i class="conum" data-value="2">②</i>
+$ git branch --set-upstream-to=progit/master master <i class="conum" data-value="3">③</i>
+$ git config --local remote.pushDefault origin <i class="conum" data-value="4">④</i></code></pre>
+</figure>
+<div class="callout-list">
+<ol>
+<li><i class="conum" data-value="1">①</i> Add the source repository and give it a name.
+Here, I have chosen to call it <code class="literal">progit</code>.</li>
+<li><i class="conum" data-value="2">②</i> Get a reference on progit&#8217;s branches, in particular <code class="literal">master</code>.</li>
+<li><i class="conum" data-value="3">③</i> Set your <code class="literal">master</code> branch to fetch from the <code class="literal">progit</code> remote.</li>
+<li><i class="conum" data-value="4">④</i> Define the default push repository to <code class="literal">origin</code>.</li>
+</ol>
+</div>
+<p>Once this is done, the workflow becomes much simpler:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git checkout master <i class="conum" data-value="1">①</i>
+$ git pull <i class="conum" data-value="2">②</i>
+$ git push <i class="conum" data-value="3">③</i></code></pre>
+</figure>
+<div class="callout-list">
+<ol>
+<li><i class="conum" data-value="1">①</i> If you were on another branch, return to <code class="literal">master</code>.</li>
+<li><i class="conum" data-value="2">②</i> Fetch changes from <code class="literal">progit</code> and merge changes into <code class="literal">master</code>.</li>
+<li><i class="conum" data-value="3">③</i> Push your <code class="literal">master</code> branch to <code class="literal">origin</code>.</li>
+</ol>
+</div>
+<p>This approach can be useful, but it&#8217;s not without downsides.
+Git will happily do this work for you silently, but it won&#8217;t warn you if you make a commit to <code class="literal">master</code>, pull from <code class="literal">progit</code>, then push to <code class="literal">origin</code>&#8201;&#8212;&#8201;all of those operations are valid with this setup.
+So you&#8217;ll have to take care never to commit directly to <code class="literal">master</code>, since that branch effectively belongs to the upstream repository.</p>
+</section>
+</section>
+<section class="sect2" title="Maintaining a Project">
+<h2 id="_maintaining_gh_project">Maintaining a Project</h2>
+          <p>Now that we&#8217;re comfortable contributing to a project, let&#8217;s look at the other side: creating, maintaining and administering your own project.</p>
+<section class="sect3" title="Creating a New Repository">
+<h3 id="_creating_a_new_repository">Creating a New Repository</h3>
+          <p>Let&#8217;s create a new repository to share our project code with.
+Start by clicking the “New repository” button on the right-hand side of the dashboard, or from the <code class="literal">+</code> button in the top toolbar next to your username as seen in <a id="xref-_new_repo_dropdown" href="#_new_repo_dropdown" class="xref">The “New repository” dropdown</a>.</p>
+<figure class="image">
+<div class="content">
+<img src="images/newrepo.png" alt="The “Your repositories” area" />
+</div>
+<figcaption>Figure 109. The “Your repositories” area</figcaption>
+</figure>
+<figure id="_new_repo_dropdown" class="image">
+<div class="content">
+<img src="images/new-repo.png" alt="The “New repository” dropdown" />
+</div>
+<figcaption>Figure 110. The “New repository” dropdown</figcaption>
+</figure>
+<p>This takes you to the “new repository” form:</p>
+<figure class="image">
+<div class="content">
+<img src="images/newrepoform.png" alt="The “new repository” form" />
+</div>
+<figcaption>Figure 111. The “new repository” form</figcaption>
+</figure>
+<p>All you really have to do here is provide a project name; the rest of the fields are completely optional.
+For now, just click the “Create Repository” button, and boom&#8201;&#8212;&#8201;you have a new repository on GitHub, named <code class="literal">&lt;user&gt;/&lt;project_name&gt;</code>.</p>
+<p>Since you have no code there yet, GitHub will show you instructions for how to create a brand-new Git repository, or connect an existing Git project.
+We won&#8217;t belabor this here; if you need a refresher, check out <a id="xref--ch02-git-basics-chapter" href="ch02-git-basics-chapter.xhtml" class="xref">Git Basics</a>.</p>
+<p>Now that your project is hosted on GitHub, you can give the URL to anyone you want to share your project with.
+Every project on GitHub is accessible over HTTPS as <code class="literal">https://github.com/&lt;user&gt;/&lt;project_name&gt;</code>, and over SSH as <code class="literal">git@github.com:&lt;user&gt;/&lt;project_name&gt;</code>.
+Git can fetch from and push to both of these URLs, but they are access-controlled based on the credentials of the user connecting to them.</p>
+<aside class="admonition note" title="Note" epub:type="notice">
+<div class="content">
+<p>It is often preferable to share the HTTPS based URL for a public project, since the user does not have to have a GitHub account to access it for cloning.
+Users will have to have an account and an uploaded SSH key to access your project if you give them the SSH URL.
+The HTTPS one is also exactly the same URL they would paste into a browser to view the project there.</p>
+</div>
+</aside>
+</section>
+<section class="sect3" title="Adding Collaborators">
+<h3 id="_adding_collaborators">Adding Collaborators</h3>
+          <p>If you&#8217;re working with other people who you want to give commit access to, you need to add them as “collaborators”.
+If Ben, Jeff, and Louise all sign up for accounts on GitHub, and you want to give them push access to your repository, you can add them to your project.
+Doing so will give them “push” access, which means they have both read and write access to the project and Git repository.</p>
+<p>Click the “Settings” link at the bottom of the right-hand sidebar.</p>
+<figure class="image">
+<div class="content">
+<img src="images/reposettingslink.png" alt="The repository settings link" />
+</div>
+<figcaption>Figure 112. The repository settings link</figcaption>
+</figure>
+<p>Then select “Collaborators” from the menu on the left-hand side.
+Then, just type a username into the box, and click “Add collaborator.”
+You can repeat this as many times as you like to grant access to everyone you like.
+If you need to revoke access, just click the “X” on the right-hand side of their row.</p>
+<figure class="image">
+<div class="content">
+<img src="images/collaborators.png" alt="The repository collaborators box" />
+</div>
+<figcaption>Figure 113. The repository collaborators box</figcaption>
+</figure>
+</section>
+<section class="sect3" title="Managing Pull Requests">
+<h3 id="_managing_pull_requests">Managing Pull Requests</h3>
+          <p>Now that you have a project with some code in it and maybe even a few collaborators who also have push access, let&#8217;s go over what to do when you get a Pull Request yourself.</p>
+<p>Pull Requests can either come from a branch in a fork of your repository or they can come from another branch in the same repository.
+The only difference is that the ones in a fork are often from people where you can&#8217;t push to their branch and they can&#8217;t push to yours, whereas with internal Pull Requests generally both parties can access the branch.</p>
+<p>For these examples, let&#8217;s assume you are “tonychacon” and you&#8217;ve created a new Arduino code project named “fade”.</p>
+<section class="sect4" title="Email Notifications">
+<h4 id="_email_notifications">Email Notifications</h4>
+          <p>Someone comes along and makes a change to your code and sends you a Pull Request.
+You should get an email notifying you about the new Pull Request and it should look something like <a id="xref-_email_pr" href="#_email_pr" class="xref">Email notification of a new Pull Request</a>.</p>
+<figure id="_email_pr" class="image">
+<div class="content">
+<img src="images/maint-01-email.png" alt="Email notification of a new Pull Request" />
+</div>
+<figcaption>Figure 114. Email notification of a new Pull Request</figcaption>
+</figure>
+<p>There are a few things to notice about this email.
+It will give you a small diffstat&#8201;&#8212;&#8201;a list of files that have changed in the Pull Request and by how much.
+It gives you a link to the Pull Request on GitHub.
+It also gives you a few URLs that you can use from the command line.</p>
+<p>If you notice the line that says <code class="literal">git pull &lt;url&gt; patch-1</code>, this is a simple way to merge in a remote branch without having to add a remote.
+We went over this quickly in <a id="xref--ch05-distributed-git--_checking_out_remotes" href="ch05-distributed-git.xhtml#_checking_out_remotes" class="xref">Checking Out Remote Branches</a>.
+If you wish, you can create and switch to a topic branch and then run this command to merge in the Pull Request changes.</p>
+<p>The other interesting URLs are the <code class="literal">.diff</code> and <code class="literal">.patch</code> URLs, which as you may guess, provide unified diff and patch versions of the Pull Request.
+You could technically merge in the Pull Request work with something like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ curl https://github.com/tonychacon/fade/pull/1.patch | git am</code></pre>
+</figure>
+</section>
+<section class="sect4" title="Collaborating on the Pull Request">
+<h4 id="_collaborating_on_the_pull_request">Collaborating on the Pull Request</h4>
+          <p>As we covered in <a id="xref-ch06-github_flow" href="#ch06-github_flow" class="xref">The GitHub Flow</a>, you can now have a conversation with the person who opened the Pull Request.
+You can comment on specific lines of code, comment on whole commits or comment on the entire Pull Request itself, using GitHub Flavored Markdown everywhere.</p>
+<p>Every time someone else comments on the Pull Request you will continue to get email notifications so you know there is activity happening.
+They will each have a link to the Pull Request where the activity is happening and you can also directly respond to the email to comment on the Pull Request thread.</p>
+<figure class="image">
+<div class="content">
+<img src="images/maint-03-email-resp.png" alt="Responses to emails are included in the thread" />
+</div>
+<figcaption>Figure 115. Responses to emails are included in the thread</figcaption>
+</figure>
+<p>Once the code is in a place you like and want to merge it in, you can either pull the code down and merge it locally, either with the <code class="literal">git pull &lt;url&gt; &lt;branch&gt;</code> syntax we saw earlier, or by adding the fork as a remote and fetching and merging.</p>
+<p>If the merge is trivial, you can also just hit the “Merge” button on the GitHub site.
+This will do a “non-fast-forward” merge, creating a merge commit even if a fast-forward merge was possible.
+This means that no matter what, every time you hit the merge button, a merge commit is created.
+As you can see in <a id="xref-_merge_button" href="#_merge_button" class="xref">Merge button and instructions for merging a Pull Request manually</a>, GitHub gives you all of this information if you click the hint link.</p>
+<figure id="_merge_button" class="image">
+<div class="content">
+<img src="images/maint-02-merge.png" alt="Merge button and instructions for merging a Pull Request manually" />
+</div>
+<figcaption>Figure 116. Merge button and instructions for merging a Pull Request manually</figcaption>
+</figure>
+<p>If you decide you don&#8217;t want to merge it, you can also just close the Pull Request and the person who opened it will be notified.</p>
+</section>
+<section class="sect4" title="Pull Request Refs">
+<h4 id="_pr_refs">Pull Request Refs</h4>
+          <p>If you&#8217;re dealing with a <strong>lot</strong> of Pull Requests and don&#8217;t want to add a bunch of remotes or do one time pulls every time, there is a neat trick that GitHub allows you to do.
+This is a bit of an advanced trick and we&#8217;ll go over the details of this a bit more in <a id="xref--ch10-git-internals--_refspec" href="ch10-git-internals.xhtml#_refspec" class="xref">The Refspec</a>, but it can be pretty useful.</p>
+<p>GitHub actually advertises the Pull Request branches for a repository as sort of pseudo-branches on the server.
+By default you don&#8217;t get them when you clone, but they are there in an obscured way and you can access them pretty easily.</p>
+<p>To demonstrate this, we&#8217;re going to use a low-level command (often referred to as a “plumbing” command, which we&#8217;ll read about more in <a id="xref--ch10-git-internals--_plumbing_porcelain" href="ch10-git-internals.xhtml#_plumbing_porcelain" class="xref">Plumbing and Porcelain</a>) called <code class="literal">ls-remote</code>.
+This command is generally not used in day-to-day Git operations but it&#8217;s useful to show us what references are present on the server.</p>
+<p>If we run this command against the “blink” repository we were using earlier, we will get a list of all the branches and tags and other references in the repository.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git ls-remote https://github.com/schacon/blink
+10d539600d86723087810ec636870a504f4fee4d	HEAD
+10d539600d86723087810ec636870a504f4fee4d	refs/heads/master
+6a83107c62950be9453aac297bb0193fd743cd6e	refs/pull/1/head
+afe83c2d1a70674c9505cc1d8b7d380d5e076ed3	refs/pull/1/merge
+3c8d735ee16296c242be7a9742ebfbc2665adec1	refs/pull/2/head
+15c9f4f80973a2758462ab2066b6ad9fe8dcf03d	refs/pull/2/merge
+a5a7751a33b7e86c5e9bb07b26001bb17d775d1a	refs/pull/4/head
+31a45fc257e8433c8d8804e3e848cf61c9d3166c	refs/pull/4/merge</code></pre>
+</figure>
+<p>Of course, if you&#8217;re in your repository and you run <code class="literal">git ls-remote origin</code> or whatever remote you want to check, it will show you something similar to this.</p>
+<p>If the repository is on GitHub and you have any Pull Requests that have been opened, you&#8217;ll get these references that are prefixed with <code class="literal">refs/pull/</code>.
+These are basically branches, but since they&#8217;re not under <code class="literal">refs/heads/</code> you don&#8217;t get them normally when you clone or fetch from the server&#8201;&#8212;&#8201;the process of fetching ignores them normally.</p>
+<p>There are two references per Pull Request - the one that ends in <code class="literal">/head</code> points to exactly the same commit as the last commit in the Pull Request branch.
+So if someone opens a Pull Request in our repository and their branch is named <code class="literal">bug-fix</code> and it points to commit <code class="literal">a5a775</code>, then in <strong>our</strong> repository we will not have a <code class="literal">bug-fix</code> branch (since that&#8217;s in their fork), but we <em>will</em> have <code class="literal">pull/&lt;pr#&gt;/head</code> that points to <code class="literal">a5a775</code>.
+This means that we can pretty easily pull down every Pull Request branch in one go without having to add a bunch of remotes.</p>
+<p>Now, you could do something like fetching the reference directly.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git fetch origin refs/pull/958/head
+From https://github.com/libgit2/libgit2
+ * branch            refs/pull/958/head -&gt; FETCH_HEAD</code></pre>
+</figure>
+<p>This tells Git, “Connect to the <code class="literal">origin</code> remote, and download the ref named <code class="literal">refs/pull/958/head</code>.”
+Git happily obeys, and downloads everything you need to construct that ref, and puts a pointer to the commit you want under <code class="literal">.git/FETCH_HEAD</code>.
+You can follow that up with <code class="literal">git merge FETCH_HEAD</code> into a branch you want to test it in, but that merge commit message looks a bit weird.
+Also, if you&#8217;re reviewing a <strong>lot</strong> of pull requests, this gets tedious.</p>
+<p>There&#8217;s also a way to fetch <em>all</em> of the pull requests, and keep them up to date whenever you connect to the remote.
+Open up <code class="literal">.git/config</code> in your favorite editor, and look for the <code class="literal">origin</code> remote.
+It should look a bit like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">[remote "origin"]
+    url = https://github.com/libgit2/libgit2
+    fetch = +refs/heads/*:refs/remotes/origin/*</code></pre>
+</figure>
+<p>That line that begins with <code class="literal">fetch =</code> is a “refspec.”
+It&#8217;s a way of mapping names on the remote with names in your local <code class="literal">.git</code> directory.
+This particular one tells Git, "the things on the remote that are under <code class="literal">refs/heads</code> should go in my local repository under <code class="literal">refs/remotes/origin</code>."
+You can modify this section to add another refspec:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ini" data-lang="ini">[remote "origin"]
+    url = https://github.com/libgit2/libgit2.git
+    fetch = +refs/heads/*:refs/remotes/origin/*
+    fetch = +refs/pull/*/head:refs/remotes/origin/pr/*</code></pre>
+</figure>
+<p>That last line tells Git, “All the refs that look like <code class="literal">refs/pull/123/head</code> should be stored locally like <code class="literal">refs/remotes/origin/pr/123</code>.”
+Now, if you save that file, and do a <code class="literal">git fetch</code>:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git fetch
+# …
+ * [new ref]         refs/pull/1/head -&gt; origin/pr/1
+ * [new ref]         refs/pull/2/head -&gt; origin/pr/2
+ * [new ref]         refs/pull/4/head -&gt; origin/pr/4
+# …</code></pre>
+</figure>
+<p>Now all of the remote pull requests are represented locally with refs that act much like tracking branches; they&#8217;re read-only, and they update when you do a fetch.
+This makes it super easy to try the code from a pull request locally:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-console" data-lang="console">$ git checkout pr/2
+Checking out files: 100% (3769/3769), done.
+Branch pr/2 set up to track remote branch pr/2 from origin.
+Switched to a new branch 'pr/2'</code></pre>
+</figure>
+<p>The eagle-eyed among you would note the <code class="literal">head</code> on the end of the remote portion of the refspec.
+There&#8217;s also a <code class="literal">refs/pull/#/merge</code> ref on the GitHub side, which represents the commit that would result if you push the “merge” button on the site.
+This can allow you to test the merge before even hitting the button.</p>
+</section>
+<section class="sect4" title="Pull Requests on Pull Requests">
+<h4 id="_pull_requests_on_pull_requests">Pull Requests on Pull Requests</h4>
+          <p>Not only can you open Pull Requests that target the main or <code class="literal">master</code> branch, you can actually open a Pull Request targeting any branch in the network.
+In fact, you can even target another Pull Request.</p>
+<p>If you see a Pull Request that is moving in the right direction and you have an idea for a change that depends on it or you&#8217;re not sure is a good idea, or you just don&#8217;t have push access to the target branch, you can open a Pull Request directly to it.</p>
+<p>When you go to open a Pull Request, there is a box at the top of the page that specifies which branch you&#8217;re requesting to pull to and which you&#8217;re requesting to pull from.
+If you hit the “Edit” button at the right of that box you can change not only the branches but also which fork.</p>
+<figure id="_pr_targets" class="image">
+<div class="content">
+<img src="images/maint-04-target.png" alt="Manually change the Pull Request target fork and branch" />
+</div>
+<figcaption>Figure 117. Manually change the Pull Request target fork and branch</figcaption>
+</figure>
+<p>Here you can fairly easily specify to merge your new branch into another Pull Request or another fork of the project.</p>
+</section>
+</section>
+<section class="sect3" title="Mentions and Notifications">
+<h3 id="_mentions_and_notifications">Mentions and Notifications</h3>
+          <p>GitHub also has a pretty nice notifications system built in that can come in handy when you have questions or need feedback from specific individuals or teams.</p>
+<p>In any comment you can start typing a <code class="literal">@</code> character and it will begin to autocomplete with the names and usernames of people who are collaborators or contributors in the project.</p>
+<figure class="image">
+<div class="content">
+<img src="images/maint-05-mentions.png" alt="Start typing @ to mention someone" />
+</div>
+<figcaption>Figure 118. Start typing @ to mention someone</figcaption>
+</figure>
+<p>You can also mention a user who is not in that dropdown, but often the autocompleter can make it faster.</p>
+<p>Once you post a comment with a user mention, that user will be notified.
+This means that this can be a really effective way of pulling people into conversations rather than making them poll.
+Very often in  Pull Requests on GitHub people will pull in other people on their teams or in their company to review an Issue or Pull Request.</p>
+<p>If someone gets mentioned on a Pull Request or Issue, they will be “subscribed” to it and will continue getting notifications any time some activity occurs on it.
+You will also be subscribed to something if you opened it, if you&#8217;re watching the repository or if you comment on something.
+If you no longer wish to receive notifications, there is an “Unsubscribe” button on the page you can click to stop receiving updates on it.</p>
+<figure class="image">
+<div class="content">
+<img src="images/maint-06-unsubscribe.png" alt="Unsubscribe from an Issue or Pull Request" />
+</div>
+<figcaption>Figure 119. Unsubscribe from an Issue or Pull Request</figcaption>
+</figure>
+<section class="sect4" title="The Notifications Page">
+<h4 id="_the_notifications_page">The Notifications Page</h4>
+          <p>When we mention “notifications” here with respect to GitHub, we mean a specific way that GitHub tries to get in touch with you when events happen and there are a few different ways you can configure them.
+If you go to the “Notification center” tab from the settings page, you can see some of the options you have.</p>
+<figure class="image">
+<div class="content">
+<img src="images/maint-07-notifications.png" alt="Notification center options" />
+</div>
+<figcaption>Figure 120. Notification center options</figcaption>
+</figure>
+<p>The two choices are to get notifications over “Email” and over “Web” and you can choose either, neither or both for when you actively participate in things and for activity on repositories you are watching.</p>
+<section class="sect5" title="Web Notifications">
+<h5 id="_web_notifications">Web Notifications</h5>
+          <p>Web notifications only exist on GitHub and you can only check them on GitHub.
+If you have this option selected in your preferences and a notification is triggered for you, you will see a small blue dot over your notifications icon at the top of your screen as seen in <a id="xref-_not_center" href="#_not_center" class="xref">Notification center</a>.</p>
+<figure id="_not_center" class="image">
+<div class="content">
+<img src="images/maint-08-notifications-page.png" alt="Notification center" />
+</div>
+<figcaption>Figure 121. Notification center</figcaption>
+</figure>
+<p>If you click on that, you will see a list of all the items you have been notified about, grouped by project.
+You can filter to the notifications of a specific project by clicking on its name in the left hand sidebar.
+You can also acknowledge the notification by clicking the checkmark icon next to any notification, or acknowledge <em>all</em> of the notifications in a project by clicking the checkmark at the top of the group.
+There is also a mute button next to each checkmark that you can click to not receive any further notifications on that item.</p>
+<p>All of these tools are very useful for handling large numbers of notifications.
+Many GitHub power users will simply turn off email notifications entirely and manage all of their notifications through this screen.</p>
+</section>
+<section class="sect5" title="Email Notifications">
+<h5 id="_email_notifications_2">Email Notifications</h5>
+          <p>Email notifications are the other way you can handle notifications through GitHub.
+If you have this turned on you will get emails for each notification.
+We saw examples of this in <a id="xref-_email_notification" href="#_email_notification" class="xref">Comments sent as email notifications</a> and <a href="#_email_pr" class="xref">Email notification of a new Pull Request</a>.
+The emails will also be threaded properly, which is nice if you&#8217;re using a threading email client.</p>
+<p>There is also a fair amount of metadata embedded in the headers of the emails that GitHub sends you, which can be really helpful for setting up custom filters and rules.</p>
+<p>For instance, if we look at the actual email headers sent to Tony in the email shown in <a href="#_email_pr" class="xref">Email notification of a new Pull Request</a>, we will see the following among the information sent:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-mbox" data-lang="mbox">To: tonychacon/fade &lt;fade@noreply.github.com&gt;
+Message-ID: &lt;tonychacon/fade/pull/1@github.com&gt;
+Subject: [fade] Wait longer to see the dimming effect better (#1)
+X-GitHub-Recipient: tonychacon
+List-ID: tonychacon/fade &lt;fade.tonychacon.github.com&gt;
+List-Archive: https://github.com/tonychacon/fade
+List-Post: &lt;mailto:reply+i-4XXX@reply.github.com&gt;
+List-Unsubscribe: &lt;mailto:unsub+i-XXX@reply.github.com&gt;,...
+X-GitHub-Recipient-Address: tchacon@example.com</code></pre>
+</figure>
+<p>There are a couple of interesting things here.
+If you want to highlight or re-route emails to this particular project or even Pull Request, the information in <code class="literal">Message-ID</code> gives you all the data in <code class="literal">&lt;user&gt;/&lt;project&gt;/&lt;type&gt;/&lt;id&gt;</code> format.
+If this was an issue, for example, the <code class="literal">&lt;type&gt;</code> field would have been “issues” rather than “pull”.</p>
+<p>The <code class="literal">List-Post</code> and <code class="literal">List-Unsubscribe</code> fields mean that if you have a mail client that understands those, you can easily post to the list or “Unsubscribe” from the thread.
+That would be essentially the same as clicking the “mute” button on the web version of the notification or “Unsubscribe” on the Issue or Pull Request page itself.</p>
+<p>It&#8217;s also worth noting that if you have both email and web notifications enabled and you read the email version of the notification, the web version will be marked as read as well if you have images allowed in your mail client.</p>
+</section>
+</section>
+</section>
+<section class="sect3" title="Special Files">
+<h3 id="_special_files">Special Files</h3>
+          <p>There are a couple of special files that GitHub will notice if they are present in your repository.</p>
+</section>
+<section class="sect3" title="README">
+<h3 id="_readme">README</h3>
+          <p>The first is the <code class="literal">README</code> file, which can be of nearly any format that GitHub recognizes as prose.
+For example, it could be <code class="literal">README</code>, <code class="literal">README.md</code>, <code class="literal">README.asciidoc</code>, etc.
+If GitHub sees a <code class="literal">README</code> file in your source, it will render it on the landing page of the project.</p>
+<p>Many teams use this file to hold all the relevant project information for someone who might be new to the repository or project.
+This generally includes things like:</p>
+<div class="itemized-list">
+<ul>
+<li>
+<span class="principal">What the project is for</span>
+</li>
+<li>
+<span class="principal">How to configure and install it</span>
+</li>
+<li>
+<span class="principal">An example of how to use it or get it running</span>
+</li>
+<li>
+<span class="principal">The license that the project is offered under</span>
+</li>
+<li>
+<span class="principal">How to contribute to it</span>
+</li>
+</ul>
+</div>
+<p>Since GitHub will render this file, you can embed images or links in it for added ease of understanding.</p>
+</section>
+<section class="sect3" title="CONTRIBUTING">
+<h3 id="_contributing">CONTRIBUTING</h3>
+          <p>The other special file that GitHub recognizes is the <code class="literal">CONTRIBUTING</code> file.
+If you have a file named <code class="literal">CONTRIBUTING</code> with any file extension, GitHub will show <a id="xref-_contrib_file" href="#_contrib_file" class="xref">Opening a Pull Request when a CONTRIBUTING file exists</a> when anyone starts opening a Pull Request.</p>
+<figure id="_contrib_file" class="image">
+<div class="content">
+<img src="images/maint-09-contrib.png" alt="Opening a Pull Request when a CONTRIBUTING file exists" />
+</div>
+<figcaption>Figure 122. Opening a Pull Request when a CONTRIBUTING file exists</figcaption>
+</figure>
+<p>The idea here is that you can specify specific things you want or don&#8217;t want in a Pull Request sent to your project.
+This way people may actually read the guidelines before opening the Pull Request.</p>
+</section>
+<section class="sect3" title="Project Administration">
+<h3 id="_project_administration">Project Administration</h3>
+          <p>Generally there are not a lot of administrative things you can do with a single project, but there are a couple of items that might be of interest.</p>
+<section class="sect4" title="Changing the Default Branch">
+<h4 id="_changing_the_default_branch">Changing the Default Branch</h4>
+          <p>If you are using a branch other than “master” as your default branch that you want people to open Pull Requests on or see by default, you can change that in your repository&#8217;s settings page under the “Options” tab.</p>
+<figure id="_default_branch" class="image">
+<div class="content">
+<img src="images/maint-10-default-branch.png" alt="Change the default branch for a project" />
+</div>
+<figcaption>Figure 123. Change the default branch for a project</figcaption>
+</figure>
+<p>Simply change the default branch in the dropdown and that will be the default for all major operations from then on, including which branch is checked out by default when someone clones the repository.</p>
+</section>
+<section class="sect4" title="Transferring a Project">
+<h4 id="_transferring_a_project">Transferring a Project</h4>
+          <p>If you would like to transfer a project to another user or an organization in GitHub, there is a “Transfer ownership” option at the bottom of the same “Options” tab of your repository settings page that allows you to do this.</p>
+<figure id="_transfer_project" class="image">
+<div class="content">
+<img src="images/maint-11-transfer.png" alt="Transfer a project to another GitHub user or Organization" />
+</div>
+<figcaption>Figure 124. Transfer a project to another GitHub user or Organization</figcaption>
+</figure>
+<p>This is helpful if you are abandoning a project and someone wants to take it over, or if your project is getting bigger and want to move it into an organization.</p>
+<p>Not only does this move the repository along with all its watchers and stars to another place, it also sets up a redirect from your URL to the new place.
+It will also redirect clones and fetches from Git, not just web requests.</p>
+</section>
+</section>
+</section>
+<section class="sect2" title="Managing an organization">
+<h2 id="ch06-github_orgs">Managing an organization</h2>
+          <p>
+In addition to single-user accounts, GitHub has what are called Organizations.
+Like personal accounts, Organizational accounts have a namespace where all their projects exist, but many other things are different.
+These accounts represent a group of people with shared ownership of projects, and there are many tools to manage subgroups of those people.
+Normally these accounts are used for Open Source groups (such as “perl” or “rails”) or companies (such as “google” or “twitter”).</p>
+<section class="sect3" title="Organization Basics">
+<h3 id="_organization_basics">Organization Basics</h3>
+          <p>An organization is pretty easy to create; just click on the “+” icon at the top-right of any GitHub page, and select “New organization” from the menu.</p>
+<figure class="image">
+<div class="content">
+<img src="images/neworg.png" alt="The “New organization” menu item" />
+</div>
+<figcaption>Figure 125. The “New organization” menu item</figcaption>
+</figure>
+<p>First you&#8217;ll need to name your organization and provide an email address for a main point of contact for the group.
+Then you can invite other users to be co-owners of the account if you want to.</p>
+<p>Follow these steps and you&#8217;ll soon be the owner of a brand-new organization.
+Like personal accounts, organizations are free if everything you plan to store there will be open source.</p>
+<p>As an owner in an organization, when you fork a repository, you&#8217;ll have the choice of forking it to your organization&#8217;s namespace.
+When you create new repositories you can create them either under your personal account or under any of the organizations that you are an owner in.
+You also automatically “watch” any new repository created under these organizations.</p>
+<p>Just like in <a id="xref-_personal_avatar" href="#_personal_avatar" class="xref">Your Avatar</a>, you can upload an avatar for your organization to personalize it a bit.
+Also just like personal accounts, you have a landing page for the organization that lists all of your repositories and can be viewed by other people.</p>
+<p>Now let&#8217;s cover some of the things that are a bit different with an organizational account.</p>
+</section>
+<section class="sect3" title="Teams">
+<h3 id="_teams">Teams</h3>
+          <p>Organizations are associated with individual people by way of teams, which are simply a grouping of individual user accounts and repositories within the organization and what kind of access those people have in those repositories.</p>
+<p>For example, say your company has three repositories: <code class="literal">frontend</code>, <code class="literal">backend</code>, and <code class="literal">deployscripts</code>.
+You&#8217;d want your HTML/CSS/JavaScript developers to have access to <code class="literal">frontend</code> and maybe <code class="literal">backend</code>, and your Operations people to have access to <code class="literal">backend</code> and <code class="literal">deployscripts</code>.
+Teams make this easy, without having to manage the collaborators for every individual repository.</p>
+<p>The Organization page shows you a simple dashboard of all the repositories, users and teams that are under this organization.</p>
+<figure id="_org_page" class="image">
+<div class="content">
+<img src="images/orgs-01-page.png" alt="The Organization page" />
+</div>
+<figcaption>Figure 126. The Organization page</figcaption>
+</figure>
+<p>To manage your Teams, you can click on the Teams sidebar on the right hand side of the page in <a id="xref-_org_page" href="#_org_page" class="xref">The Organization page</a>.
+This will bring you to a page you can use to add members to the team, add repositories to the team or manage the settings and access control levels for the team.
+Each team can have read only, read/write or administrative access to the repositories.
+You can change that level by clicking the “Settings” button in <a id="xref-_team_page" href="#_team_page" class="xref">The Team page</a>.</p>
+<figure id="_team_page" class="image">
+<div class="content">
+<img src="images/orgs-02-teams.png" alt="The Team page" />
+</div>
+<figcaption>Figure 127. The Team page</figcaption>
+</figure>
+<p>When you invite someone to a team, they will get an email letting them know they&#8217;ve been invited.</p>
+<p>Additionally, team <code class="literal">@mentions</code> (such as <code class="literal">@acmecorp/frontend</code>) work much the same as they do with individual users, except that <strong>all</strong> members of the team are then subscribed to the thread.
+This is useful if you want the attention from someone on a team, but you don&#8217;t know exactly who to ask.</p>
+<p>A user can belong to any number of teams, so don&#8217;t limit yourself to only access-control teams.
+Special-interest teams like <code class="literal">ux</code>, <code class="literal">css</code>, or <code class="literal">refactoring</code> are useful for certain kinds of questions, and others like <code class="literal">legal</code> and <code class="literal">colorblind</code> for an entirely different kind.</p>
+</section>
+<section class="sect3" title="Audit Log">
+<h3 id="_audit_log">Audit Log</h3>
+          <p>Organizations also give owners access to all the information about what went on under the organization.
+You can go to the 'Audit Log' tab and see what events have happened at an organization level, who did them and where in the world they were done.</p>
+<figure id="_the_audit_log" class="image">
+<div class="content">
+<img src="images/orgs-03-audit.png" alt="The Audit log" />
+</div>
+<figcaption>Figure 128. The Audit log</figcaption>
+</figure>
+<p>You can also filter down to specific types of events, specific places or specific people.</p>
+</section>
+</section>
+<section class="sect2" title="Scripting GitHub">
+<h2 id="_scripting_github">Scripting GitHub</h2>
+          <p>So now we&#8217;ve covered all of the major features and workflows of GitHub, but any large group or project will have customizations they may want to make or external services they may want to integrate.</p>
+<p>Luckily for us, GitHub is really quite hackable in many ways.
+In this section we&#8217;ll cover how to use the GitHub hooks system and its API to make GitHub work how we want it to.</p>
+<section class="sect3" title="Services and Hooks">
+<h3 id="_services_and_hooks">Services and Hooks</h3>
+          <p>The Hooks and Services section of GitHub repository administration is the easiest way to have GitHub interact with external systems.</p>
+<section class="sect4" title="Services">
+<h4 id="_services">Services</h4>
+          <p>First we&#8217;ll take a look at Services.
+Both the Hooks and Services integrations can be found in the Settings section of your repository, where we previously looked at adding Collaborators and changing the default branch of your project.
+Under the “Webhooks and Services” tab you will see something like <a id="xref-_services_hooks" href="#_services_hooks" class="xref">Services and Hooks configuration section</a>.</p>
+<figure id="_services_hooks" class="image">
+<div class="content">
+<img src="images/scripting-01-services.png" alt="Services and Hooks configuration section" />
+</div>
+<figcaption>Figure 129. Services and Hooks configuration section</figcaption>
+</figure>
+<p>There are dozens of services you can choose from, most of them integrations into other commercial and open source systems.
+Most of them are for Continuous Integration services, bug and issue trackers, chat room systems and documentation systems.
+We&#8217;ll walk through setting up a very simple one, the Email hook.
+If you choose “email” from the “Add Service” dropdown, you&#8217;ll get a configuration screen like <a id="xref-_service_config" href="#_service_config" class="xref">Email service configuration</a>.</p>
+<figure id="_service_config" class="image">
+<div class="content">
+<img src="images/scripting-02-email-service.png" alt="Email service configuration" />
+</div>
+<figcaption>Figure 130. Email service configuration</figcaption>
+</figure>
+<p>In this case, if we hit the “Add service” button, the email address we specified will get an email every time someone pushes to the repository.
+Services can listen for lots of different types of events, but most only listen for push events and then do something with that data.</p>
+<p>If there is a system you are using that you would like to integrate with GitHub, you should check here to see if there is an existing service integration available.
+For example, if you&#8217;re using Jenkins to run tests on your codebase, you can enable the Jenkins builtin service integration to kick off a test run every time someone pushes to your repository.</p>
+</section>
+<section class="sect4" title="Hooks">
+<h4 id="_hooks_2">Hooks</h4>
+          <p>If you need something more specific or you want to integrate with a service or site that is not included in this list, you can instead use the more generic hooks system.
+GitHub repository hooks are pretty simple.
+You specify a URL and GitHub will post an HTTP payload to that URL on any event you want.</p>
+<p>Generally the way this works is you can setup a small web service to listen for a GitHub hook payload and then do something with the data when it is received.</p>
+<p>To enable a hook, you click the “Add webhook” button in <a href="#_services_hooks" class="xref">Services and Hooks configuration section</a>.
+This will bring you to a page that looks like <a id="xref-_web_hook" href="#_web_hook" class="xref">Web hook configuration</a>.</p>
+<figure id="_web_hook" class="image">
+<div class="content">
+<img src="images/scripting-03-webhook.png" alt="Web hook configuration" />
+</div>
+<figcaption>Figure 131. Web hook configuration</figcaption>
+</figure>
+<p>The configuration for a web hook is pretty simple.
+In most cases you simply enter a URL and a secret key and hit “Add webhook”.
+There are a few options for which events you want GitHub to send you a payload for&#8201;&#8212;&#8201;the default is to only get a payload for the <code class="literal">push</code> event, when someone pushes new code to any branch of your repository.</p>
+<p>Let&#8217;s see a small example of a web service you may set up to handle a web hook.
+We&#8217;ll use the Ruby web framework Sinatra since it&#8217;s fairly concise and you should be able to easily see what we&#8217;re doing.</p>
+<p>Let&#8217;s say we want to get an email if a specific person pushes to a specific branch of our project modifying a specific file.
+We could fairly easily do that with code like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">require 'sinatra'
+require 'json'
+require 'mail'
+
+post '/payload' do
+  push = JSON.parse(request.body.read) # parse the JSON
+
+  # gather the data we're looking for
+  pusher = push["pusher"]["name"]
+  branch = push["ref"]
+
+  # get a list of all the files touched
+  files = push["commits"].map do |commit|
+    commit['added'] + commit['modified'] + commit['removed']
+  end
+  files = files.flatten.uniq
+
+  # check for our criteria
+  if pusher == 'schacon' &amp;&amp;
+     branch == 'ref/heads/special-branch' &amp;&amp;
+     files.include?('special-file.txt')
+
+    Mail.deliver do
+      from     'tchacon@example.com'
+      to       'tchacon@example.com'
+      subject  'Scott Changed the File'
+      body     "ALARM"
+    end
+  end
+end</code></pre>
+</figure>
+<p>Here we&#8217;re taking the JSON payload that GitHub delivers us and looking up who pushed it, what branch they pushed to and what files were touched in all the commits that were pushed.
+Then we check that against our criteria and send an email if it matches.</p>
+<p>In order to develop and test something like this, you have a nice developer console in the same screen where you set the hook up.
+You can see the last few deliveries that GitHub has tried to make for that webhook.
+For each hook you can dig down into when it was delivered, if it was successful and the body and headers for both the request and the response.
+This makes it incredibly easy to test and debug your hooks.</p>
+<figure id="_web_hook_debug" class="image">
+<div class="content">
+<img src="images/scripting-04-webhook-debug.png" alt="Web hook debugging information" />
+</div>
+<figcaption>Figure 132. Web hook debugging information</figcaption>
+</figure>
+<p>The other great feature of this is that you can redeliver any of the payloads to test your service easily.</p>
+<p>For more information on how to write webhooks and all the different event types you can listen for, go to the GitHub Developer documentation at <a href="https://docs.github.com/en/webhooks-and-events/webhooks/about-webhooks" class="link">https://docs.github.com/en/webhooks-and-events/webhooks/about-webhooks</a>.</p>
+</section>
+</section>
+<section class="sect3" title="The GitHub API">
+<h3 id="_the_github_api">The GitHub API</h3>
+          <p>
+Services and hooks give you a way to receive push notifications about events that happen on your repositories, but what if you need more information about these events?
+What if you need to automate something like adding collaborators or labeling issues?</p>
+<p>This is where the GitHub API comes in handy.
+GitHub has tons of API endpoints for doing nearly anything you can do on the website in an automated fashion.
+In this section we&#8217;ll learn how to authenticate and connect to the API, how to comment on an issue and how to change the status of a Pull Request through the API.</p>
+</section>
+<section class="sect3" title="Basic Usage">
+<h3 id="_basic_usage_2">Basic Usage</h3>
+          <p>The most basic thing you can do is a simple GET request on an endpoint that doesn&#8217;t require authentication.
+This could be a user or read-only information on an open source project.
+For example, if we want to know more about a user named “schacon”, we can run something like this:</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-javascript" data-lang="javascript">$ curl https://api.github.com/users/schacon
+{
+  "login": "schacon",
+  "id": 70,
+  "avatar_url": "https://avatars.githubusercontent.com/u/70",
+# …
+  "name": "Scott Chacon",
+  "company": "GitHub",
+  "following": 19,
+  "created_at": "2008-01-27T17:19:28Z",
+  "updated_at": "2014-06-10T02:37:23Z"
+}</code></pre>
+</figure>
+<p>There are tons of endpoints like this to get information about organizations, projects, issues, commits&#8201;&#8212;&#8201;just about anything you can publicly see on GitHub.
+You can even use the API to render arbitrary Markdown or find a <code class="literal">.gitignore</code> template.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-javascript" data-lang="javascript">$ curl https://api.github.com/gitignore/templates/Java
+{
+  "name": "Java",
+  "source": "*.class
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files #
+*.jar
+*.war
+*.ear
+
+# virtual machine crash logs, see https://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+"
+}</code></pre>
+</figure>
+</section>
+<section class="sect3" title="Commenting on an Issue">
+<h3 id="_commenting_on_an_issue">Commenting on an Issue</h3>
+          <p>However, if you want to do an action on the website such as comment on an Issue or Pull Request or if you want to view or interact with private content, you&#8217;ll need to authenticate.</p>
+<p>There are several ways to authenticate.
+You can use basic authentication with just your username and password, but generally it&#8217;s a better idea to use a personal access token.
+You can generate this from the “Applications” tab of your settings page.</p>
+<figure id="_access_token" class="image">
+<div class="content">
+<img src="images/scripting-05-access-token.png" alt="Generate your access token from the “Applications” tab of your settings page" />
+</div>
+<figcaption>Figure 133. Generate your access token from the “Applications” tab of your settings page</figcaption>
+</figure>
+<p>It will ask you which scopes you want for this token and a description.
+Make sure to use a good description so you feel comfortable removing the token when your script or application is no longer used.</p>
+<p>GitHub will only show you the token once, so be sure to copy it.
+You can now use this to authenticate in your script instead of using a username and password.
+This is nice because you can limit the scope of what you want to do and the token is revocable.</p>
+<p>This also has the added advantage of increasing your rate limit.
+Without authenticating, you will be limited to 60 requests per hour.
+If you authenticate you can make up to 5,000 requests per hour.</p>
+<p>So let&#8217;s use it to make a comment on one of our issues.
+Let&#8217;s say we want to leave a comment on a specific issue, Issue #6.
+To do so we have to do an HTTP POST request to <code class="literal">repos/&lt;user&gt;/&lt;repo&gt;/issues/&lt;num&gt;/comments</code> with the token we just generated as an Authorization header.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-javascript" data-lang="javascript">$ curl -H "Content-Type: application/json" \
+       -H "Authorization: token TOKEN" \
+       --data '{"body":"A new comment, :+1:"}' \
+       https://api.github.com/repos/schacon/blink/issues/6/comments
+{
+  "id": 58322100,
+  "html_url": "https://github.com/schacon/blink/issues/6#issuecomment-58322100",
+  ...
+  "user": {
+    "login": "tonychacon",
+    "id": 7874698,
+    "avatar_url": "https://avatars.githubusercontent.com/u/7874698?v=2",
+    "type": "User",
+  },
+  "created_at": "2014-10-08T07:48:19Z",
+  "updated_at": "2014-10-08T07:48:19Z",
+  "body": "A new comment, :+1:"
+}</code></pre>
+</figure>
+<p>Now if you go to that issue, you can see the comment that we just successfully posted as in <a id="xref-_api_comment" href="#_api_comment" class="xref">A comment posted from the GitHub API</a>.</p>
+<figure id="_api_comment" class="image">
+<div class="content">
+<img src="images/scripting-06-comment.png" alt="A comment posted from the GitHub API" />
+</div>
+<figcaption>Figure 134. A comment posted from the GitHub API</figcaption>
+</figure>
+<p>You can use the API to do just about anything you can do on the website&#8201;&#8212;&#8201;creating and setting milestones, assigning people to Issues and Pull Requests, creating and changing labels, accessing commit data, creating new commits and branches, opening, closing or merging Pull Requests, creating and editing teams, commenting on lines of code in a Pull Request, searching the site and on and on.</p>
+</section>
+<section class="sect3" title="Changing the Status of a Pull Request">
+<h3 id="_changing_the_status_of_a_pull_request">Changing the Status of a Pull Request</h3>
+          <p>There is one final example we&#8217;ll look at since it&#8217;s really useful if you&#8217;re working with Pull Requests.
+Each commit can have one or more statuses associated with it and there is an API to add and query that status.</p>
+<p>Most of the Continuous Integration and testing services make use of this API to react to pushes by testing the code that was pushed, and then report back if that commit has passed all the tests.
+You could also use this to check if the commit message is properly formatted, if the submitter followed all your contribution guidelines, if the commit was validly signed&#8201;&#8212;&#8201;any number of things.</p>
+<p>Let&#8217;s say you set up a webhook on your repository that hits a small web service that checks for a <code class="literal">Signed-off-by</code> string in the commit message.</p>
+<figure class="listing">
+        <pre class="highlight"><code class="language-ruby" data-lang="ruby">require 'httparty'
+require 'sinatra'
+require 'json'
+
+post '/payload' do
+  push = JSON.parse(request.body.read) # parse the JSON
+  repo_name = push['repository']['full_name']
+
+  # look through each commit message
+  push["commits"].each do |commit|
+
+    # look for a Signed-off-by string
+    if /Signed-off-by/.match commit['message']
+      state = 'success'
+      description = 'Successfully signed off!'
+    else
+      state = 'failure'
+      description = 'No signoff found.'
+    end
+
+    # post status to GitHub
+    sha = commit["id"]
+    status_url = "https://api.github.com/repos/#{repo_name}/statuses/#{sha}"
+
+    status = {
+      "state"       =&gt; state,
+      "description" =&gt; description,
+      "target_url"  =&gt; "http://example.com/how-to-signoff",
+      "context"     =&gt; "validate/signoff"
+    }
+    HTTParty.post(status_url,
+      :body =&gt; status.to_json,
+      :headers =&gt; {
+        'Content-Type'  =&gt; 'application/json',
+        'User-Agent'    =&gt; 'tonychacon/signoff',
+        'Authorization' =&gt; "token #{ENV['TOKEN']}" }
+    )
+  end
+end</code></pre>
+</figure>
+<p>Hopefully this is fairly simple to follow.
+In this web hook handler we look through each commit that was just pushed, we look for the string 'Signed-off-by' in the commit message and finally we POST via HTTP to the <code class="literal">/repos/&lt;user&gt;/&lt;repo&gt;/statuses/&lt;commit_sha&gt;</code> API endpoint with the status.</p>
+<p>In this case you can send a state ('success', 'failure', 'error'), a description of what happened, a target URL the user can go to for more information and a “context” in case there are multiple statuses for a single commit.
+For example, a testing service may provide a status and a validation service like this may also provide a status&#8201;&#8212;&#8201;the “context” field is how they&#8217;re differentiated.</p>
+<p>If someone opens a new Pull Request on GitHub and this hook is set up, you may see something like <a id="xref-_commit_status" href="#_commit_status" class="xref">Commit status via the API</a>.</p>
+<figure id="_commit_status" class="image">
+<div class="content">
+<img src="images/scripting-07-status.png" alt="Commit status via the API" />
+</div>
+<figcaption>Figure 135. Commit status via the API</figcaption>
+</figure>
+<p>You can now see a little green check mark next to the commit that has a “Signed-off-by” string in the message and a red cross through the one where the author forgot to sign off.
+You can also see that the Pull Request takes the status of the last commit on the branch and warns you if it is a failure.
+This is really useful if you&#8217;re using this API for test results so you don&#8217;t accidentally merge something where the last commit is failing tests.</p>
+</section>
+<section class="sect3" title="Octokit">
+<h3 id="_octokit">Octokit</h3>
+          <p>Though we&#8217;ve been doing nearly everything through <code class="literal">curl</code> and simple HTTP requests in these examples, several open-source libraries exist that make this API available in a more idiomatic way.
+At the time of this writing, the supported languages include Go, Objective-C, Ruby, and .NET.
+Check out <a href="https://github.com/octokit" class="link">https://github.com/octokit</a> for more information on these, as they handle much of the HTTP for you.</p>
+<p>Hopefully these tools can help you customize and modify GitHub to work better for your specific workflows.
+For complete documentation on the entire API as well as guides for common tasks, check out <a href="https://docs.github.com/" class="link">https://docs.github.com/</a>.</p>
+</section>
+</section>
+<section class="sect2" title="Summary">
+<h2 id="_summary_7">Summary</h2>
+          <p>Now you&#8217;re a GitHub user.
+You know how to create an account, manage an organization, create and push to repositories, contribute to other people&#8217;s projects and accept contributions from others.
+In the next chapter, you&#8217;ll learn more powerful tools and tips for dealing with complex situations, which will truly make you a Git master.</p>
+</section>
+</section>
+</body>
+</html>

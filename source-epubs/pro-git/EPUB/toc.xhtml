@@ -1,0 +1,650 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="en" lang="en">
+<head>
+<title>Pro Git</title>
+<link rel="stylesheet" type="text/css" href="styles/epub3.css"/>
+<link rel="stylesheet" type="text/css" href="styles/epub3-css3-only.css" media="(min-device-width: 0px)"/>
+</head>
+<body>
+<section class="chapter">
+<header class="chapter-header">
+<h1 class="chapter-title"><small class="subtitle">Table of Contents</small></h1>
+</header>
+<nav epub:type="toc" id="toc">
+<ol>
+<li><a href="_license.xhtml">License</a></li>
+<li><a href="_preface_by_scott_chacon.xhtml">Preface by Scott Chacon</a></li>
+<li><a href="_preface_by_ben_straub.xhtml">Preface by Ben Straub</a></li>
+<li><a href="_dedications.xhtml">Dedications</a></li>
+<li><a href="_contributors.xhtml">Contributors</a></li>
+<li><a href="_introduction.xhtml">Introduction</a></li>
+<li><a href="ch01-getting-started.xhtml">Getting Started</a>
+<ol>
+<li><a href="ch01-getting-started.xhtml#_about_version_control">About Version Control</a>
+<ol>
+<li><a href="ch01-getting-started.xhtml#_local_version_control_systems">Local Version Control Systems</a></li>
+<li><a href="ch01-getting-started.xhtml#_centralized_version_control_systems">Centralized Version Control Systems</a></li>
+<li><a href="ch01-getting-started.xhtml#_distributed_version_control_systems">Distributed Version Control Systems</a></li>
+</ol>
+</li>
+<li><a href="ch01-getting-started.xhtml#_a_short_history_of_git">A Short History of Git</a></li>
+<li><a href="ch01-getting-started.xhtml#what_is_git_section">What is Git?</a>
+<ol>
+<li><a href="ch01-getting-started.xhtml#_snapshots_not_differences">Snapshots, Not Differences</a></li>
+<li><a href="ch01-getting-started.xhtml#_nearly_every_operation_is_local">Nearly Every Operation Is Local</a></li>
+<li><a href="ch01-getting-started.xhtml#_git_has_integrity">Git Has Integrity</a></li>
+<li><a href="ch01-getting-started.xhtml#_git_generally_only_adds_data">Git Generally Only Adds Data</a></li>
+<li><a href="ch01-getting-started.xhtml#_the_three_states">The Three States</a></li>
+</ol>
+</li>
+<li><a href="ch01-getting-started.xhtml#_the_command_line">The Command Line</a></li>
+<li><a href="ch01-getting-started.xhtml#_installing_git">Installing Git</a>
+<ol>
+<li><a href="ch01-getting-started.xhtml#_installing_on_linux">Installing on Linux</a></li>
+<li><a href="ch01-getting-started.xhtml#_installing_on_macos">Installing on macOS</a></li>
+<li><a href="ch01-getting-started.xhtml#_installing_on_windows">Installing on Windows</a></li>
+<li><a href="ch01-getting-started.xhtml#_installing_from_source">Installing from Source</a></li>
+</ol>
+</li>
+<li><a href="ch01-getting-started.xhtml#_first_time">First-Time Git Setup</a>
+<ol>
+<li><a href="ch01-getting-started.xhtml#_your_identity">Your Identity</a></li>
+<li><a href="ch01-getting-started.xhtml#_editor">Your Editor</a></li>
+<li><a href="ch01-getting-started.xhtml#_new_default_branch">Your default branch name</a></li>
+<li><a href="ch01-getting-started.xhtml#_checking_your_settings">Checking Your Settings</a></li>
+</ol>
+</li>
+<li><a href="ch01-getting-started.xhtml#_git_help">Getting Help</a></li>
+<li><a href="ch01-getting-started.xhtml#_summary">Summary</a></li>
+</ol>
+</li>
+<li><a href="ch02-git-basics-chapter.xhtml">Git Basics</a>
+<ol>
+<li><a href="ch02-git-basics-chapter.xhtml#_getting_a_repo">Getting a Git Repository</a>
+<ol>
+<li><a href="ch02-git-basics-chapter.xhtml#_initializing_a_repository_in_an_existing_directory">Initializing a Repository in an Existing Directory</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_git_cloning">Cloning an Existing Repository</a></li>
+</ol>
+</li>
+<li><a href="ch02-git-basics-chapter.xhtml#_recording_changes_to_the_repository">Recording Changes to the Repository</a>
+<ol>
+<li><a href="ch02-git-basics-chapter.xhtml#_checking_status">Checking the Status of Your Files</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_tracking_files">Tracking New Files</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_staging_modified_files">Staging Modified Files</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_short_status">Short Status</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_ignoring">Ignoring Files</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_git_diff_staged">Viewing Your Staged and Unstaged Changes</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_committing_changes">Committing Your Changes</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_skipping_the_staging_area">Skipping the Staging Area</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_removing_files">Removing Files</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_git_mv">Moving Files</a></li>
+</ol>
+</li>
+<li><a href="ch02-git-basics-chapter.xhtml#_viewing_history">Viewing the Commit History</a>
+<ol>
+<li><a href="ch02-git-basics-chapter.xhtml#_limiting_log_output">Limiting Log Output</a></li>
+</ol>
+</li>
+<li><a href="ch02-git-basics-chapter.xhtml#_undoing">Undoing Things</a>
+<ol>
+<li><a href="ch02-git-basics-chapter.xhtml#_unstaging">Unstaging a Staged File</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_unmodifying_a_modified_file">Unmodifying a Modified File</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#undoing_git_restore">Undoing things with git restore</a></li>
+</ol>
+</li>
+<li><a href="ch02-git-basics-chapter.xhtml#_remote_repos">Working with Remotes</a>
+<ol>
+<li><a href="ch02-git-basics-chapter.xhtml#_showing_your_remotes">Showing Your Remotes</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_adding_remote_repositories">Adding Remote Repositories</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_fetching_and_pulling">Fetching and Pulling from Your Remotes</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_pushing_remotes">Pushing to Your Remotes</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_inspecting_remote">Inspecting a Remote</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_renaming_and_removing_remotes">Renaming and Removing Remotes</a></li>
+</ol>
+</li>
+<li><a href="ch02-git-basics-chapter.xhtml#_git_tagging">Tagging</a>
+<ol>
+<li><a href="ch02-git-basics-chapter.xhtml#_listing_your_tags">Listing Your Tags</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_creating_tags">Creating Tags</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_annotated_tags">Annotated Tags</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_lightweight_tags">Lightweight Tags</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_tagging_later">Tagging Later</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_sharing_tags">Sharing Tags</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_deleting_tags">Deleting Tags</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_checking_out_tags">Checking out Tags</a></li>
+</ol>
+</li>
+<li><a href="ch02-git-basics-chapter.xhtml#_git_aliases">Git Aliases</a></li>
+<li><a href="ch02-git-basics-chapter.xhtml#_summary_2">Summary</a></li>
+</ol>
+</li>
+<li><a href="ch03-git-branching.xhtml">Git Branching</a>
+<ol>
+<li><a href="ch03-git-branching.xhtml#_git_branches_overview">Branches in a Nutshell</a>
+<ol>
+<li><a href="ch03-git-branching.xhtml#_create_new_branch">Creating a New Branch</a></li>
+<li><a href="ch03-git-branching.xhtml#_switching_branches">Switching Branches</a></li>
+</ol>
+</li>
+<li><a href="ch03-git-branching.xhtml#_basic_branching_and_merging">Basic Branching and Merging</a>
+<ol>
+<li><a href="ch03-git-branching.xhtml#_basic_branching">Basic Branching</a></li>
+<li><a href="ch03-git-branching.xhtml#_basic_merging">Basic Merging</a></li>
+<li><a href="ch03-git-branching.xhtml#_basic_merge_conflicts">Basic Merge Conflicts</a></li>
+</ol>
+</li>
+<li><a href="ch03-git-branching.xhtml#_branch_management">Branch Management</a>
+<ol>
+<li><a href="ch03-git-branching.xhtml#_changing_a_branch_name">Changing a branch name</a></li>
+</ol>
+</li>
+<li><a href="ch03-git-branching.xhtml#_branching_workflows">Branching Workflows</a>
+<ol>
+<li><a href="ch03-git-branching.xhtml#_long_running_branches">Long-Running Branches</a></li>
+<li><a href="ch03-git-branching.xhtml#_topic_branch">Topic Branches</a></li>
+</ol>
+</li>
+<li><a href="ch03-git-branching.xhtml#_remote_branches">Remote Branches</a>
+<ol>
+<li><a href="ch03-git-branching.xhtml#_pushing_branches">Pushing</a></li>
+<li><a href="ch03-git-branching.xhtml#_tracking_branches">Tracking Branches</a></li>
+<li><a href="ch03-git-branching.xhtml#_pulling">Pulling</a></li>
+<li><a href="ch03-git-branching.xhtml#_delete_branches">Deleting Remote Branches</a></li>
+</ol>
+</li>
+<li><a href="ch03-git-branching.xhtml#_rebasing">Rebasing</a>
+<ol>
+<li><a href="ch03-git-branching.xhtml#_the_basic_rebase">The Basic Rebase</a></li>
+<li><a href="ch03-git-branching.xhtml#_more_interesting_rebases">More Interesting Rebases</a></li>
+<li><a href="ch03-git-branching.xhtml#_rebase_peril">The Perils of Rebasing</a></li>
+<li><a href="ch03-git-branching.xhtml#_rebase_rebase">Rebase When You Rebase</a></li>
+<li><a href="ch03-git-branching.xhtml#_rebase_vs_merge">Rebase vs. Merge</a></li>
+</ol>
+</li>
+<li><a href="ch03-git-branching.xhtml#_summary_3">Summary</a></li>
+</ol>
+</li>
+<li><a href="ch04-git-on-the-server.xhtml">Git on the Server</a>
+<ol>
+<li><a href="ch04-git-on-the-server.xhtml#_the_protocols">The Protocols</a>
+<ol>
+<li><a href="ch04-git-on-the-server.xhtml#_local_protocol">Local Protocol</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_the_http_protocols">The HTTP Protocols</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_the_ssh_protocol">The SSH Protocol</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_the_git_protocol">The Git Protocol</a></li>
+</ol>
+</li>
+<li><a href="ch04-git-on-the-server.xhtml#_getting_git_on_a_server">Getting Git on a Server</a>
+<ol>
+<li><a href="ch04-git-on-the-server.xhtml#_bare_repo">Putting the Bare Repository on a Server</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_small_setups">Small Setups</a></li>
+</ol>
+</li>
+<li><a href="ch04-git-on-the-server.xhtml#_generate_ssh_key">Generating Your SSH Public Key</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_setting_up_server">Setting Up the Server</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_git_daemon">Git Daemon</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_smart_http_2">Smart HTTP</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_gitweb">GitWeb</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_gitlab">GitLab</a>
+<ol>
+<li><a href="ch04-git-on-the-server.xhtml#_installation">Installation</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_administration">Administration</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_basic_usage">Basic Usage</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_working_together">Working Together</a></li>
+</ol>
+</li>
+<li><a href="ch04-git-on-the-server.xhtml#_third_party_hosted_options">Third Party Hosted Options</a></li>
+<li><a href="ch04-git-on-the-server.xhtml#_summary_4">Summary</a></li>
+</ol>
+</li>
+<li><a href="ch05-distributed-git.xhtml">Distributed Git</a>
+<ol>
+<li><a href="ch05-distributed-git.xhtml#_distributed_workflows">Distributed Workflows</a>
+<ol>
+<li><a href="ch05-distributed-git.xhtml#_centralized_workflow">Centralized Workflow</a></li>
+<li><a href="ch05-distributed-git.xhtml#_integration_manager">Integration-Manager Workflow</a></li>
+<li><a href="ch05-distributed-git.xhtml#_dictator_and_lieutenants_workflow">Dictator and Lieutenants Workflow</a></li>
+<li><a href="ch05-distributed-git.xhtml#_patterns_for_managing_source_code_branches">Patterns for Managing Source Code Branches</a></li>
+<li><a href="ch05-distributed-git.xhtml#_workflows_summary">Workflows Summary</a></li>
+</ol>
+</li>
+<li><a href="ch05-distributed-git.xhtml#_contributing_project">Contributing to a Project</a>
+<ol>
+<li><a href="ch05-distributed-git.xhtml#_commit_guidelines">Commit Guidelines</a></li>
+<li><a href="ch05-distributed-git.xhtml#_private_team">Private Small Team</a></li>
+<li><a href="ch05-distributed-git.xhtml#_private_managed_team">Private Managed Team</a></li>
+<li><a href="ch05-distributed-git.xhtml#_public_project">Forked Public Project</a></li>
+<li><a href="ch05-distributed-git.xhtml#_project_over_email">Public Project over Email</a></li>
+<li><a href="ch05-distributed-git.xhtml#_summary_5">Summary</a></li>
+</ol>
+</li>
+<li><a href="ch05-distributed-git.xhtml#_maintaining_a_project">Maintaining a Project</a>
+<ol>
+<li><a href="ch05-distributed-git.xhtml#_working_in_topic_branches">Working in Topic Branches</a></li>
+<li><a href="ch05-distributed-git.xhtml#_patches_from_email">Applying Patches from Email</a></li>
+<li><a href="ch05-distributed-git.xhtml#_checking_out_remotes">Checking Out Remote Branches</a></li>
+<li><a href="ch05-distributed-git.xhtml#_what_is_introduced">Determining What Is Introduced</a></li>
+<li><a href="ch05-distributed-git.xhtml#_integrating_contributed_work">Integrating Contributed Work</a></li>
+<li><a href="ch05-distributed-git.xhtml#_tagging_releases">Tagging Your Releases</a></li>
+<li><a href="ch05-distributed-git.xhtml#_build_number">Generating a Build Number</a></li>
+<li><a href="ch05-distributed-git.xhtml#_preparing_release">Preparing a Release</a></li>
+<li><a href="ch05-distributed-git.xhtml#_the_shortlog">The Shortlog</a></li>
+</ol>
+</li>
+<li><a href="ch05-distributed-git.xhtml#_summary_6">Summary</a></li>
+</ol>
+</li>
+<li><a href="ch06-github.xhtml">GitHub</a>
+<ol>
+<li><a href="ch06-github.xhtml#_account_setup_and_configuration">Account Setup and Configuration</a>
+<ol>
+<li><a href="ch06-github.xhtml#_ssh_access_2">SSH Access</a></li>
+<li><a href="ch06-github.xhtml#_personal_avatar">Your Avatar</a></li>
+<li><a href="ch06-github.xhtml#_your_email_addresses">Your Email Addresses</a></li>
+<li><a href="ch06-github.xhtml#_two_factor_authentication">Two Factor Authentication</a></li>
+</ol>
+</li>
+<li><a href="ch06-github.xhtml#_contributing_to_a_project">Contributing to a Project</a>
+<ol>
+<li><a href="ch06-github.xhtml#_forking_projects">Forking Projects</a></li>
+<li><a href="ch06-github.xhtml#ch06-github_flow">The GitHub Flow</a></li>
+<li><a href="ch06-github.xhtml#_advanced_pull_requests">Advanced Pull Requests</a></li>
+<li><a href="ch06-github.xhtml#_github_flavored_markdown">GitHub Flavored Markdown</a></li>
+<li><a href="ch06-github.xhtml#_fetch_and_push_on_different_repositories">Keep your GitHub public repository up-to-date</a></li>
+</ol>
+</li>
+<li><a href="ch06-github.xhtml#_maintaining_gh_project">Maintaining a Project</a>
+<ol>
+<li><a href="ch06-github.xhtml#_creating_a_new_repository">Creating a New Repository</a></li>
+<li><a href="ch06-github.xhtml#_adding_collaborators">Adding Collaborators</a></li>
+<li><a href="ch06-github.xhtml#_managing_pull_requests">Managing Pull Requests</a></li>
+<li><a href="ch06-github.xhtml#_mentions_and_notifications">Mentions and Notifications</a></li>
+<li><a href="ch06-github.xhtml#_special_files">Special Files</a></li>
+<li><a href="ch06-github.xhtml#_readme">README</a></li>
+<li><a href="ch06-github.xhtml#_contributing">CONTRIBUTING</a></li>
+<li><a href="ch06-github.xhtml#_project_administration">Project Administration</a></li>
+</ol>
+</li>
+<li><a href="ch06-github.xhtml#ch06-github_orgs">Managing an organization</a>
+<ol>
+<li><a href="ch06-github.xhtml#_organization_basics">Organization Basics</a></li>
+<li><a href="ch06-github.xhtml#_teams">Teams</a></li>
+<li><a href="ch06-github.xhtml#_audit_log">Audit Log</a></li>
+</ol>
+</li>
+<li><a href="ch06-github.xhtml#_scripting_github">Scripting GitHub</a>
+<ol>
+<li><a href="ch06-github.xhtml#_services_and_hooks">Services and Hooks</a></li>
+<li><a href="ch06-github.xhtml#_the_github_api">The GitHub API</a></li>
+<li><a href="ch06-github.xhtml#_basic_usage_2">Basic Usage</a></li>
+<li><a href="ch06-github.xhtml#_commenting_on_an_issue">Commenting on an Issue</a></li>
+<li><a href="ch06-github.xhtml#_changing_the_status_of_a_pull_request">Changing the Status of a Pull Request</a></li>
+<li><a href="ch06-github.xhtml#_octokit">Octokit</a></li>
+</ol>
+</li>
+<li><a href="ch06-github.xhtml#_summary_7">Summary</a></li>
+</ol>
+</li>
+<li><a href="ch07-git-tools.xhtml">Git Tools</a>
+<ol>
+<li><a href="ch07-git-tools.xhtml#_revision_selection">Revision Selection</a>
+<ol>
+<li><a href="ch07-git-tools.xhtml#_single_revisions">Single Revisions</a></li>
+<li><a href="ch07-git-tools.xhtml#_short_sha_1">Short SHA-1</a></li>
+<li><a href="ch07-git-tools.xhtml#_branch_references">Branch References</a></li>
+<li><a href="ch07-git-tools.xhtml#_git_reflog">RefLog Shortnames</a></li>
+<li><a href="ch07-git-tools.xhtml#_ancestry_references">Ancestry References</a></li>
+<li><a href="ch07-git-tools.xhtml#_commit_ranges">Commit Ranges</a></li>
+</ol>
+</li>
+<li><a href="ch07-git-tools.xhtml#_interactive_staging">Interactive Staging</a>
+<ol>
+<li><a href="ch07-git-tools.xhtml#_staging_and_unstaging_files">Staging and Unstaging Files</a></li>
+<li><a href="ch07-git-tools.xhtml#_staging_patches">Staging Patches</a></li>
+</ol>
+</li>
+<li><a href="ch07-git-tools.xhtml#_git_stashing">Stashing and Cleaning</a>
+<ol>
+<li><a href="ch07-git-tools.xhtml#_stashing_your_work">Stashing Your Work</a></li>
+<li><a href="ch07-git-tools.xhtml#_creative_stashing">Creative Stashing</a></li>
+<li><a href="ch07-git-tools.xhtml#_creating_a_branch_from_a_stash">Creating a Branch from a Stash</a></li>
+<li><a href="ch07-git-tools.xhtml#_git_clean">Cleaning your Working Directory</a></li>
+</ol>
+</li>
+<li><a href="ch07-git-tools.xhtml#_signing">Signing Your Work</a>
+<ol>
+<li><a href="ch07-git-tools.xhtml#_gpg_introduction">GPG Introduction</a></li>
+<li><a href="ch07-git-tools.xhtml#_signing_tags">Signing Tags</a></li>
+<li><a href="ch07-git-tools.xhtml#_verifying_tags">Verifying Tags</a></li>
+<li><a href="ch07-git-tools.xhtml#_signing_commits">Signing Commits</a></li>
+<li><a href="ch07-git-tools.xhtml#_everyone_must_sign">Everyone Must Sign</a></li>
+</ol>
+</li>
+<li><a href="ch07-git-tools.xhtml#_searching">Searching</a>
+<ol>
+<li><a href="ch07-git-tools.xhtml#_git_grep">Git Grep</a></li>
+<li><a href="ch07-git-tools.xhtml#_git_log_searching">Git Log Searching</a></li>
+</ol>
+</li>
+<li><a href="ch07-git-tools.xhtml#_rewriting_history">Rewriting History</a>
+<ol>
+<li><a href="ch07-git-tools.xhtml#_git_amend">Changing the Last Commit</a></li>
+<li><a href="ch07-git-tools.xhtml#_changing_multiple">Changing Multiple Commit Messages</a></li>
+<li><a href="ch07-git-tools.xhtml#_reordering_commits">Reordering Commits</a></li>
+<li><a href="ch07-git-tools.xhtml#_squashing">Squashing Commits</a></li>
+<li><a href="ch07-git-tools.xhtml#_splitting_a_commit">Splitting a Commit</a></li>
+<li><a href="ch07-git-tools.xhtml#_deleting_a_commit">Deleting a commit</a></li>
+<li><a href="ch07-git-tools.xhtml#_the_nuclear_option_filter_branch">The Nuclear Option: filter-branch</a></li>
+</ol>
+</li>
+<li><a href="ch07-git-tools.xhtml#_git_reset">Reset Demystified</a>
+<ol>
+<li><a href="ch07-git-tools.xhtml#_the_three_trees">The Three Trees</a></li>
+<li><a href="ch07-git-tools.xhtml#_the_workflow">The Workflow</a></li>
+<li><a href="ch07-git-tools.xhtml#_the_role_of_reset">The Role of Reset</a></li>
+<li><a href="ch07-git-tools.xhtml#_reset_with_a_path">Reset With a Path</a></li>
+<li><a href="ch07-git-tools.xhtml#_squashing_2">Squashing</a></li>
+<li><a href="ch07-git-tools.xhtml#_check_it_out">Check It Out</a></li>
+<li><a href="ch07-git-tools.xhtml#_summary_8">Summary</a></li>
+</ol>
+</li>
+<li><a href="ch07-git-tools.xhtml#_advanced_merging">Advanced Merging</a>
+<ol>
+<li><a href="ch07-git-tools.xhtml#_merge_conflicts">Merge Conflicts</a></li>
+<li><a href="ch07-git-tools.xhtml#_undoing_merges">Undoing Merges</a></li>
+<li><a href="ch07-git-tools.xhtml#_other_types_of_merges">Other Types of Merges</a></li>
+</ol>
+</li>
+<li><a href="ch07-git-tools.xhtml#ref_rerere">Rerere</a></li>
+<li><a href="ch07-git-tools.xhtml#_debugging_with_git">Debugging with Git</a>
+<ol>
+<li><a href="ch07-git-tools.xhtml#_file_annotation">File Annotation</a></li>
+<li><a href="ch07-git-tools.xhtml#_binary_search">Binary Search</a></li>
+</ol>
+</li>
+<li><a href="ch07-git-tools.xhtml#_git_submodules">Submodules</a>
+<ol>
+<li><a href="ch07-git-tools.xhtml#_starting_submodules">Starting with Submodules</a></li>
+<li><a href="ch07-git-tools.xhtml#_cloning_submodules">Cloning a Project with Submodules</a></li>
+<li><a href="ch07-git-tools.xhtml#_working_on_a_project_with_submodules">Working on a Project with Submodules</a></li>
+<li><a href="ch07-git-tools.xhtml#_submodule_tips">Submodule Tips</a></li>
+<li><a href="ch07-git-tools.xhtml#_issues_with_submodules">Issues with Submodules</a></li>
+</ol>
+</li>
+<li><a href="ch07-git-tools.xhtml#_bundling">Bundling</a></li>
+<li><a href="ch07-git-tools.xhtml#_replace">Replace</a></li>
+<li><a href="ch07-git-tools.xhtml#_credential_caching">Credential Storage</a>
+<ol>
+<li><a href="ch07-git-tools.xhtml#_under_the_hood">Under the Hood</a></li>
+<li><a href="ch07-git-tools.xhtml#_a_custom_credential_cache">A Custom Credential Cache</a></li>
+</ol>
+</li>
+<li><a href="ch07-git-tools.xhtml#_summary_9">Summary</a></li>
+</ol>
+</li>
+<li><a href="ch08-customizing-git.xhtml">Customizing Git</a>
+<ol>
+<li><a href="ch08-customizing-git.xhtml#_git_config">Git Configuration</a>
+<ol>
+<li><a href="ch08-customizing-git.xhtml#_basic_client_configuration">Basic Client Configuration</a></li>
+<li><a href="ch08-customizing-git.xhtml#_colors_in_git">Colors in Git</a></li>
+<li><a href="ch08-customizing-git.xhtml#_external_merge_tools">External Merge and Diff Tools</a></li>
+<li><a href="ch08-customizing-git.xhtml#_formatting_and_whitespace">Formatting and Whitespace</a></li>
+<li><a href="ch08-customizing-git.xhtml#_server_configuration">Server Configuration</a></li>
+</ol>
+</li>
+<li><a href="ch08-customizing-git.xhtml#_git_attributes">Git Attributes</a>
+<ol>
+<li><a href="ch08-customizing-git.xhtml#_binary_files">Binary Files</a></li>
+<li><a href="ch08-customizing-git.xhtml#_keyword_expansion">Keyword Expansion</a></li>
+<li><a href="ch08-customizing-git.xhtml#_exporting_your_repository">Exporting Your Repository</a></li>
+<li><a href="ch08-customizing-git.xhtml#_merge_strategies">Merge Strategies</a></li>
+</ol>
+</li>
+<li><a href="ch08-customizing-git.xhtml#_git_hooks">Git Hooks</a>
+<ol>
+<li><a href="ch08-customizing-git.xhtml#_installing_a_hook">Installing a Hook</a></li>
+<li><a href="ch08-customizing-git.xhtml#_client_side_hooks">Client-Side Hooks</a></li>
+<li><a href="ch08-customizing-git.xhtml#_server_side_hooks">Server-Side Hooks</a></li>
+</ol>
+</li>
+<li><a href="ch08-customizing-git.xhtml#_an_example_git_enforced_policy">An Example Git-Enforced Policy</a>
+<ol>
+<li><a href="ch08-customizing-git.xhtml#_server_side_hook">Server-Side Hook</a></li>
+<li><a href="ch08-customizing-git.xhtml#_client_side_hooks_2">Client-Side Hooks</a></li>
+</ol>
+</li>
+<li><a href="ch08-customizing-git.xhtml#_summary_10">Summary</a></li>
+</ol>
+</li>
+<li><a href="ch09-git-and-other-systems.xhtml">Git and Other Systems</a>
+<ol>
+<li><a href="ch09-git-and-other-systems.xhtml#_git_as_a_client">Git as a Client</a>
+<ol>
+<li><a href="ch09-git-and-other-systems.xhtml#_git_svn">Git and Subversion</a></li>
+<li><a href="ch09-git-and-other-systems.xhtml#_git_and_mercurial">Git and Mercurial</a></li>
+<li><a href="ch09-git-and-other-systems.xhtml#_git_and_perforce">Git and Perforce</a></li>
+</ol>
+</li>
+<li><a href="ch09-git-and-other-systems.xhtml#_migrating">Migrating to Git</a>
+<ol>
+<li><a href="ch09-git-and-other-systems.xhtml#_subversion">Subversion</a></li>
+<li><a href="ch09-git-and-other-systems.xhtml#_mercurial">Mercurial</a></li>
+<li><a href="ch09-git-and-other-systems.xhtml#_perforce_import">Perforce</a></li>
+<li><a href="ch09-git-and-other-systems.xhtml#_custom_importer">A Custom Importer</a></li>
+</ol>
+</li>
+<li><a href="ch09-git-and-other-systems.xhtml#_summary_11">Summary</a></li>
+</ol>
+</li>
+<li><a href="ch10-git-internals.xhtml">Git Internals</a>
+<ol>
+<li><a href="ch10-git-internals.xhtml#_plumbing_porcelain">Plumbing and Porcelain</a></li>
+<li><a href="ch10-git-internals.xhtml#_objects">Git Objects</a>
+<ol>
+<li><a href="ch10-git-internals.xhtml#_tree_objects">Tree Objects</a></li>
+<li><a href="ch10-git-internals.xhtml#_git_commit_objects">Commit Objects</a></li>
+<li><a href="ch10-git-internals.xhtml#_object_storage">Object Storage</a></li>
+</ol>
+</li>
+<li><a href="ch10-git-internals.xhtml#_git_refs">Git References</a>
+<ol>
+<li><a href="ch10-git-internals.xhtml#ref_the_ref">The HEAD</a></li>
+<li><a href="ch10-git-internals.xhtml#_tags">Tags</a></li>
+<li><a href="ch10-git-internals.xhtml#_remotes">Remotes</a></li>
+</ol>
+</li>
+<li><a href="ch10-git-internals.xhtml#_packfiles">Packfiles</a></li>
+<li><a href="ch10-git-internals.xhtml#_refspec">The Refspec</a>
+<ol>
+<li><a href="ch10-git-internals.xhtml#_pushing_refspecs">Pushing Refspecs</a></li>
+<li><a href="ch10-git-internals.xhtml#_deleting_references">Deleting References</a></li>
+</ol>
+</li>
+<li><a href="ch10-git-internals.xhtml#_transfer_protocols">Transfer Protocols</a>
+<ol>
+<li><a href="ch10-git-internals.xhtml#_the_dumb_protocol">The Dumb Protocol</a></li>
+<li><a href="ch10-git-internals.xhtml#_the_smart_protocol">The Smart Protocol</a></li>
+<li><a href="ch10-git-internals.xhtml#_protocols_summary">Protocols Summary</a></li>
+</ol>
+</li>
+<li><a href="ch10-git-internals.xhtml#_maintenance_and_data_recovery">Maintenance and Data Recovery</a>
+<ol>
+<li><a href="ch10-git-internals.xhtml#_git_gc">Maintenance</a></li>
+<li><a href="ch10-git-internals.xhtml#_data_recovery">Data Recovery</a></li>
+<li><a href="ch10-git-internals.xhtml#_removing_objects">Removing Objects</a></li>
+</ol>
+</li>
+<li><a href="ch10-git-internals.xhtml#_environment_variables">Environment Variables</a>
+<ol>
+<li><a href="ch10-git-internals.xhtml#_global_behavior">Global Behavior</a></li>
+<li><a href="ch10-git-internals.xhtml#_repository_locations">Repository Locations</a></li>
+<li><a href="ch10-git-internals.xhtml#_pathspecs">Pathspecs</a></li>
+<li><a href="ch10-git-internals.xhtml#_committing">Committing</a></li>
+<li><a href="ch10-git-internals.xhtml#_networking">Networking</a></li>
+<li><a href="ch10-git-internals.xhtml#_diffing_and_merging">Diffing and Merging</a></li>
+<li><a href="ch10-git-internals.xhtml#_debugging">Debugging</a></li>
+<li><a href="ch10-git-internals.xhtml#_miscellaneous">Miscellaneous</a></li>
+</ol>
+</li>
+<li><a href="ch10-git-internals.xhtml#_summary_12">Summary</a></li>
+</ol>
+</li>
+<li><a href="A-git-in-other-environments.xhtml">Appendix A: Git in Other Environments</a>
+<ol>
+<li><a href="A-git-in-other-environments.xhtml#_graphical_interfaces">Graphical Interfaces</a>
+<ol>
+<li><a href="A-git-in-other-environments.xhtml#_gitk_and_git_gui"><code class="literal">gitk</code> and <code class="literal">git-gui</code></a></li>
+<li><a href="A-git-in-other-environments.xhtml#_github_for_macos_and_windows">GitHub for macOS and Windows</a></li>
+<li><a href="A-git-in-other-environments.xhtml#_other_guis">Other GUIs</a></li>
+</ol>
+</li>
+<li><a href="A-git-in-other-environments.xhtml#_git_in_visual_studio">Git in Visual Studio</a></li>
+<li><a href="A-git-in-other-environments.xhtml#_git_in_visual_studio_code">Git in Visual Studio Code</a></li>
+<li><a href="A-git-in-other-environments.xhtml#_git_in_intellij_pycharm_webstorm_phpstorm_rubymine">Git in IntelliJ / PyCharm / WebStorm / PhpStorm / RubyMine</a></li>
+<li><a href="A-git-in-other-environments.xhtml#_git_in_sublime_text">Git in Sublime Text</a></li>
+<li><a href="A-git-in-other-environments.xhtml#_git_in_bash">Git in Bash</a></li>
+<li><a href="A-git-in-other-environments.xhtml#_git_in_zsh">Git in Zsh</a></li>
+<li><a href="A-git-in-other-environments.xhtml#_git_powershell">Git in PowerShell</a>
+<ol>
+<li><a href="A-git-in-other-environments.xhtml#_installation_3">Installation</a></li>
+</ol>
+</li>
+<li><a href="A-git-in-other-environments.xhtml#_summary_14">Summary</a></li>
+</ol>
+</li>
+<li><a href="B-embedding-git-in-your-applications.xhtml">Appendix B: Embedding Git in your Applications</a>
+<ol>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_command_line_git">Command-line Git</a></li>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_libgit2">Libgit2</a>
+<ol>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_advanced_functionality">Advanced Functionality</a></li>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_libgit2_bindings">Other Bindings</a></li>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_further_reading">Further Reading</a></li>
+</ol>
+</li>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_jgit">JGit</a>
+<ol>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_getting_set_up">Getting Set Up</a></li>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_plumbing">Plumbing</a></li>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_porcelain">Porcelain</a></li>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_further_reading_2">Further Reading</a></li>
+</ol>
+</li>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_go_git">go-git</a>
+<ol>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_advanced_functionality_2">Advanced Functionality</a></li>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_further_reading_3">Further Reading</a></li>
+</ol>
+</li>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_dulwich">Dulwich</a>
+<ol>
+<li><a href="B-embedding-git-in-your-applications.xhtml#_further_reading_4">Further Reading</a></li>
+</ol>
+</li>
+</ol>
+</li>
+<li><a href="C-git-commands.xhtml">Appendix C: Git Commands</a>
+<ol>
+<li><a href="C-git-commands.xhtml#_setup_and_config">Setup and Config</a>
+<ol>
+<li><a href="C-git-commands.xhtml#_git_config_2">git config</a></li>
+<li><a href="C-git-commands.xhtml#ch_core_editor">git config core.editor commands</a></li>
+<li><a href="C-git-commands.xhtml#_git_help_2">git help</a></li>
+</ol>
+</li>
+<li><a href="C-git-commands.xhtml#_getting_and_creating_projects">Getting and Creating Projects</a>
+<ol>
+<li><a href="C-git-commands.xhtml#_git_init">git init</a></li>
+<li><a href="C-git-commands.xhtml#_git_clone">git clone</a></li>
+</ol>
+</li>
+<li><a href="C-git-commands.xhtml#_basic_snapshotting">Basic Snapshotting</a>
+<ol>
+<li><a href="C-git-commands.xhtml#_git_add">git add</a></li>
+<li><a href="C-git-commands.xhtml#_git_status">git status</a></li>
+<li><a href="C-git-commands.xhtml#_git_diff">git diff</a></li>
+<li><a href="C-git-commands.xhtml#_git_difftool">git difftool</a></li>
+<li><a href="C-git-commands.xhtml#_git_commit">git commit</a></li>
+<li><a href="C-git-commands.xhtml#_git_reset_2">git reset</a></li>
+<li><a href="C-git-commands.xhtml#_git_rm">git rm</a></li>
+<li><a href="C-git-commands.xhtml#_git_mv_2">git mv</a></li>
+<li><a href="C-git-commands.xhtml#_git_clean_2">git clean</a></li>
+</ol>
+</li>
+<li><a href="C-git-commands.xhtml#_branching_and_merging">Branching and Merging</a>
+<ol>
+<li><a href="C-git-commands.xhtml#_git_branch">git branch</a></li>
+<li><a href="C-git-commands.xhtml#_git_checkout">git checkout</a></li>
+<li><a href="C-git-commands.xhtml#_git_merge">git merge</a></li>
+<li><a href="C-git-commands.xhtml#_git_mergetool">git mergetool</a></li>
+<li><a href="C-git-commands.xhtml#_git_log">git log</a></li>
+<li><a href="C-git-commands.xhtml#_git_stash">git stash</a></li>
+<li><a href="C-git-commands.xhtml#_git_tag">git tag</a></li>
+</ol>
+</li>
+<li><a href="C-git-commands.xhtml#_sharing_and_updating_projects">Sharing and Updating Projects</a>
+<ol>
+<li><a href="C-git-commands.xhtml#_git_fetch">git fetch</a></li>
+<li><a href="C-git-commands.xhtml#_git_pull">git pull</a></li>
+<li><a href="C-git-commands.xhtml#_git_push">git push</a></li>
+<li><a href="C-git-commands.xhtml#_git_remote">git remote</a></li>
+<li><a href="C-git-commands.xhtml#_git_archive">git archive</a></li>
+<li><a href="C-git-commands.xhtml#_git_submodule">git submodule</a></li>
+</ol>
+</li>
+<li><a href="C-git-commands.xhtml#_inspection_and_comparison">Inspection and Comparison</a>
+<ol>
+<li><a href="C-git-commands.xhtml#_git_show">git show</a></li>
+<li><a href="C-git-commands.xhtml#_git_shortlog">git shortlog</a></li>
+<li><a href="C-git-commands.xhtml#_git_describe">git describe</a></li>
+</ol>
+</li>
+<li><a href="C-git-commands.xhtml#_debugging_2">Debugging</a>
+<ol>
+<li><a href="C-git-commands.xhtml#_git_bisect">git bisect</a></li>
+<li><a href="C-git-commands.xhtml#_git_blame">git blame</a></li>
+<li><a href="C-git-commands.xhtml#_git_grep_2">git grep</a></li>
+</ol>
+</li>
+<li><a href="C-git-commands.xhtml#_patching">Patching</a>
+<ol>
+<li><a href="C-git-commands.xhtml#_git_cherry_pick">git cherry-pick</a></li>
+<li><a href="C-git-commands.xhtml#_git_rebase">git rebase</a></li>
+<li><a href="C-git-commands.xhtml#_git_revert">git revert</a></li>
+</ol>
+</li>
+<li><a href="C-git-commands.xhtml#_email">Email</a>
+<ol>
+<li><a href="C-git-commands.xhtml#_git_apply">git apply</a></li>
+<li><a href="C-git-commands.xhtml#_git_am_2">git am</a></li>
+<li><a href="C-git-commands.xhtml#_git_format_patch">git format-patch</a></li>
+<li><a href="C-git-commands.xhtml#_git_imap_send">git imap-send</a></li>
+<li><a href="C-git-commands.xhtml#_git_send_email">git send-email</a></li>
+<li><a href="C-git-commands.xhtml#_git_request_pull">git request-pull</a></li>
+</ol>
+</li>
+<li><a href="C-git-commands.xhtml#_external_systems">External Systems</a>
+<ol>
+<li><a href="C-git-commands.xhtml#_git_svn_3">git svn</a></li>
+<li><a href="C-git-commands.xhtml#_git_fast_import">git fast-import</a></li>
+</ol>
+</li>
+<li><a href="C-git-commands.xhtml#_administration_2">Administration</a>
+<ol>
+<li><a href="C-git-commands.xhtml#_git_gc_2">git gc</a></li>
+<li><a href="C-git-commands.xhtml#_git_fsck">git fsck</a></li>
+<li><a href="C-git-commands.xhtml#_git_reflog_2">git reflog</a></li>
+<li><a href="C-git-commands.xhtml#_git_filter_branch">git filter-branch</a></li>
+</ol>
+</li>
+<li><a href="C-git-commands.xhtml#_plumbing_commands">Plumbing Commands</a></li>
+</ol>
+</li>
+</ol>
+</nav>
+
+</section>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Basic Branching and Merging – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-8f0a336bf737e36a38c6.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch03-git-branching-3.html">
+    <meta name="webbook-page-number" content="21">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Basic Branching and Merging">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-9-2">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch03-git-branching-2.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch03-git-branching-4.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Basic Branching and Merging" id="section-1">
+<h2 id="_basic_branching_and_merging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Basic Branching and Merging<a href="#_basic_branching_and_merging" rel="bookmark" class="webbook" title="Link to Basic Branching and Merging" aria-label="Link to Basic Branching and Merging" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Let’s go through a simple example of branching and merging with a workflow that you might use in the real world.
+You’ll follow these steps:</p>
+<div class="ordered-list arabic webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<ol class="arabic webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-decimal" id="list-1">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Do some work on a website.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Create a branch for a new user story you’re working on.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Do some work in that branch.</span>
+</li>
+</ol>
+</div>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">At this stage, you’ll receive a call that another issue is critical and you need a hotfix.
+You’ll do the following:</p>
+<div class="ordered-list arabic webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<ol class="arabic webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-decimal" id="list-2">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Switch to your production branch.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Create a branch to add the hotfix.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">After it’s tested, merge the hotfix branch, and push to production.</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Switch back to your original user story and continue working.</span>
+</li>
+</ol>
+</div>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Basic Branching" id="section-2">
+<h3 id="_basic_branching" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Basic Branching<a href="#_basic_branching" rel="bookmark" class="webbook" title="Link to Basic Branching" aria-label="Link to Basic Branching" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+First, let’s say you’re working on your project and have a couple of commits already on the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/basic-branching-1.png" alt="A simple commit history" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 18. A simple commit history</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You’ve decided that you’re going to work on issue #53 in whatever issue-tracking system your company uses.
+To create a new branch and switch to it at the same time, you can run the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git checkout</code> command with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-b</code> switch:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout -b iss53
+Switched to a new branch "iss53"</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This is shorthand for:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git branch iss53
+$ git checkout iss53</code></pre>
+</figure>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/basic-branching-2.png" alt="Creating a new branch pointer" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 19. Creating a new branch pointer</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You work on your website and do some commits.
+Doing so moves the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code> branch forward, because you have it checked out (that is, your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD</code> is pointing to it):</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ vim index.html
+$ git commit -a -m 'Create new footer [issue 53]'</code></pre>
+</figure>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/basic-branching-3.png" alt="The `iss53` branch has moved forward with your work" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 20. The <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code> branch has moved forward with your work</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now you get the call that there is an issue with the website, and you need to fix it immediately.
+With Git, you don’t have to deploy your fix along with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code> changes you’ve made, and you don’t have to put a lot of effort into reverting those changes before you can work on applying your fix to what is in production.
+All you have to do is switch back to your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">However, before you do that, note that if your working directory or staging area has uncommitted changes that conflict with the branch you’re checking out, Git won’t let you switch branches.
+It’s best to have a clean working state when you switch branches.
+There are ways to get around this (namely, stashing and commit amending) that we’ll cover later on, in <a href="ch07-git-tools-4.html#_git_stashing" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Stashing and Cleaning</a>.
+For now, let’s assume you’ve committed all your changes, so you can switch back to your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout master
+Switched to branch 'master'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">At this point, your project working directory is exactly the way it was before you started working on issue #53, and you can concentrate on your hotfix.
+This is an important point to remember: when you switch branches, Git resets your working directory to look like it did the last time you committed on that branch.
+It adds, removes, and modifies files automatically to make sure your working copy is what the branch looked like on your last commit to it.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Next, you have a hotfix to make.
+Let’s create a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">hotfix</code> branch on which to work until it’s completed:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-8">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout -b hotfix
+Switched to a new branch 'hotfix'
+$ vim index.html
+$ git commit -a -m 'Fix broken email address'
+[hotfix 1fb7853] Fix broken email address
+ 1 file changed, 2 insertions(+)</code></pre>
+</figure>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-9">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/basic-branching-4.png" alt="Hotfix branch based on `master`" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 21. Hotfix branch based on <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code></figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can run your tests, make sure the hotfix is what you want, and finally merge the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">hotfix</code> branch back into your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch to deploy to production.
+You do this with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git merge</code> command:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-10">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout master
+$ git merge hotfix
+Updating f42c576..3a0874c
+Fast-forward
+ index.html | 2 ++
+ 1 file changed, 2 insertions(+)</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You’ll notice the phrase “fast-forward” in that merge.
+Because the commit <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">C4</code> pointed to by the branch <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">hotfix</code> you merged in was directly ahead of the commit <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">C2</code> you’re on, Git simply moves the pointer forward.
+To phrase that another way, when you try to merge one commit with a commit that can be reached by following the first commit’s history, Git simplifies things by moving the pointer forward because there is no divergent work to merge together — this is called a “fast-forward.”</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Your change is now in the snapshot of the commit pointed to by the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch, and you can deploy the fix.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-11">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/basic-branching-5.png" alt="`master` is fast-forwarded to `hotfix`" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 22. <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> is fast-forwarded to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">hotfix</code></figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">After your super-important fix is deployed, you’re ready to switch back to the work you were doing before you were interrupted.
+However, first you’ll delete the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">hotfix</code> branch, because you no longer need it — the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch points at the same place.
+You can delete it with the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">-d</code> option to <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git branch</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-12">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git branch -d hotfix
+Deleted branch hotfix (3a0874c).</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now you can switch back to your work-in-progress branch on issue #53 and continue working on it.</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-13">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout iss53
+Switched to branch "iss53"
+$ vim index.html
+$ git commit -a -m 'Finish the new footer [issue 53]'
+[iss53 ad82d7a] Finish the new footer [issue 53]
+1 file changed, 1 insertion(+)</code></pre>
+</figure>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-14">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/basic-branching-6.png" alt="Work continues on `iss53`" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 23. Work continues on <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code></figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">It’s worth noting here that the work you did in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">hotfix</code> branch is not contained in the files in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code> branch.
+If you need to pull it in, you can merge your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch into your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code> branch by running <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git merge master</code>, or you can wait to integrate those changes until you decide to pull the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code> branch back into <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> later.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Basic Merging" id="section-3">
+<h3 id="_basic_merging" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Basic Merging<a href="#_basic_merging" rel="bookmark" class="webbook" title="Link to Basic Merging" aria-label="Link to Basic Merging" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Suppose you’ve decided that your issue #53 work is complete and ready to be merged into your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch.
+In order to do that, you’ll merge your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code> branch into <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code>, much like you merged your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">hotfix</code> branch earlier.
+All you have to do is check out the branch you wish to merge into and then run the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git merge</code> command:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-15">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git checkout master
+Switched to branch 'master'
+$ git merge iss53
+Merge made by the 'recursive' strategy.
+index.html |    1 +
+1 file changed, 1 insertion(+)</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This looks a bit different than the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">hotfix</code> merge you did earlier.
+In this case, your development history has diverged from some older point.
+Because the commit on the branch you’re on isn’t a direct ancestor of the branch you’re merging in, Git has to do some work.
+In this case, Git does a simple three-way merge, using the two snapshots pointed to by the branch tips and the common ancestor of the two.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-16">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/basic-merging-1.png" alt="Three snapshots used in a typical merge" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 24. Three snapshots used in a typical merge</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Instead of just moving the branch pointer forward, Git creates a new snapshot that results from this three-way merge and automatically creates a new commit that points to it.
+This is referred to as a merge commit, and is special in that it has more than one parent.</p>
+<figure class="image webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-17">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<img src="images/basic-merging-2.png" alt="A merge commit" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+</div>
+<figcaption class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left">Figure 25. A merge commit</figcaption>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Now that your work is merged in, you have no further need for the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code> branch.
+You can close the issue in your issue-tracking system, and delete the branch:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-18">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git branch -d iss53</code></pre>
+</figure>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Basic Merge Conflicts" id="section-4">
+<h3 id="_basic_merge_conflicts" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Basic Merge Conflicts<a href="#_basic_merge_conflicts" rel="bookmark" class="webbook" title="Link to Basic Merge Conflicts" aria-label="Link to Basic Merge Conflicts" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+Occasionally, this process doesn’t go smoothly.
+If you changed the same part of the same file differently in the two branches you’re merging, Git won’t be able to merge them cleanly.
+If your fix for issue #53 modified the same part of a file as the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">hotfix</code> branch, you’ll get a merge conflict that looks something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-19">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git merge iss53
+Auto-merging index.html
+CONFLICT (content): Merge conflict in index.html
+Automatic merge failed; fix conflicts and then commit the result.</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git hasn’t automatically created a new merge commit.
+It has paused the process while you resolve the conflict.
+If you want to see which files are unmerged at any point after a merge conflict, you can run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-20">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git status
+On branch master
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+
+Unmerged paths:
+  (use "git add &lt;file&gt;..." to mark resolution)
+
+    both modified:      index.html
+
+no changes added to commit (use "git add" and/or "git commit -a")</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Anything that has merge conflicts and hasn’t been resolved is listed as unmerged.
+Git adds standard conflict-resolution markers to the files that have conflicts, so you can open them manually and resolve those conflicts.
+Your file contains a section that looks something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-21">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-html webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="html">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD:index.html
+&lt;div id="footer"&gt;contact : email.support@github.com&lt;/div&gt;
+=======
+&lt;div id="footer"&gt;
+ please contact us at support@github.com
+&lt;/div&gt;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; iss53:index.html</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This means the version in <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">HEAD</code> (your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">master</code> branch, because that was what you had checked out when you ran your merge command) is the top part of that block (everything above the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">=======</code>), while the version in your <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">iss53</code> branch looks like everything in the bottom part.
+In order to resolve the conflict, you have to either choose one side or the other or merge the contents yourself.
+For instance, you might resolve this conflict by replacing the entire block with this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-22">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-html webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="html">&lt;div id="footer"&gt;
+please contact us at email.support@github.com
+&lt;/div&gt;</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This resolution has a little of each section, and the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">=======</code>, and <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> lines have been completely removed.
+After you’ve resolved each of these sections in each conflicted file, run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> on each file to mark it as resolved.
+Staging the file marks it as resolved in Git.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want to use a graphical tool to resolve these issues, you can run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git mergetool</code>, which fires up an appropriate visual merge tool and walks you through the conflicts:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-23">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git mergetool
+
+This message is displayed because 'merge.tool' is not configured.
+See 'git mergetool --tool-help' or 'git help config' for more details.
+'git mergetool' will now attempt to use one of the following tools:
+opendiff kdiff3 tkdiff xxdiff meld tortoisemerge gvimdiff diffuse diffmerge ecmerge p4merge araxis bc3 codecompare vimdiff emerge
+Merging:
+index.html
+
+Normal merge conflict for 'index.html':
+  {local}: modified file
+  {remote}: modified file
+Hit return to start merge resolution tool (opendiff):</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want to use a merge tool other than the default (Git chose <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">opendiff</code> in this case because the command was run on macOS), you can see all the supported tools listed at the top after “one of the following tools.”
+Just type the name of the tool you’d rather use.</p>
+<aside class="admonition note webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-margin-left-2 epubtype_notice" title="Note" data-webbook-epub-type="notice" id="sidebar-1">
+<div class="content webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you need more advanced tools for resolving tricky merge conflicts, we cover more on merging in <a href="ch07-git-tools-9.html#_advanced_merging" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Advanced Merging</a>.</p>
+</div>
+</aside>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">After you exit the merge tool, Git asks you if the merge was successful.
+If you tell the script that it was, it stages the file to mark it as resolved for you.
+You can run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git status</code> again to verify that all conflicts have been resolved:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-24">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git status
+On branch master
+All conflicts fixed but you are still merging.
+  (use "git commit" to conclude merge)
+
+Changes to be committed:
+
+    modified:   index.html</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you’re happy with that, and you verify that everything that had conflicts has been staged, you can type <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code> to finalize the merge commit.
+The commit message by default looks something like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-25">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">Merge branch 'iss53'
+
+Conflicts:
+    index.html
+#
+# It looks like you may be committing a merge.
+# If this is not correct, please remove the file
+#	.git/MERGE_HEAD
+# and try again.
+
+
+# Please enter the commit message for your changes. Lines starting
+# with '#' will be ignored, and an empty message aborts the commit.
+# On branch master
+# All conflicts fixed but you are still merging.
+#
+# Changes to be committed:
+#	modified:   index.html
+#</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you think it would be helpful to others looking at this merge in the future, you can modify this commit message with details about how you resolved the merge and explain why you did the changes you made if these are not obvious.</p>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch03-git-branching-2.html" rel="prev" title="Previous: Branches in a Nutshell" aria-label="Previous: Branches in a Nutshell">Previous</a>
+        <a id="webbook-next-document" href="ch03-git-branching-4.html" title="Next: Branch Management" aria-label="Next: Branch Management" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>

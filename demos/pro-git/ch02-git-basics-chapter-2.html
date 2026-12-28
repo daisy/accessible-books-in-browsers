@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-webbook-contract="0" data-webbook-has-published="" data-webbook-shell="1">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1">
+    <title>Getting a Git Repository – Pro Git</title>
+    <meta name="webbook-book-id" content="_pro_git">
+    <script src="src/js/startup.js"></script>
+    <link rel="stylesheet" href="src/css/style.css" data-webbook-local-style="">
+    <link rel="stylesheet" href="src/css/fonts.css" data-webbook-fonts="">
+    <link rel="stylesheet" data-webbook-publisher-style="" href="styles/publisher-c3c7448260a062a60210.css">
+    <meta name="webbook-narration" content="none">
+    <meta name="webbook-source" content="{&quot;file&quot;:&quot;pro-git&quot;,&quot;identifier&quot;:&quot;_pro_git&quot;,&quot;converter&quot;:&quot;0.1.0&quot;}">
+    <meta name="webbook-ui-channel" content="https://daisy.org/webbook/ui/releases/v0/">
+    <link rel="preconnect" href="https://daisy.org" crossorigin="anonymous">
+    <meta name="referrer" content="no-referrer">
+    <style data-webbook-baseline="">
+      html:not(.webbook-js) body {
+        display: block;
+      }
+      html:not(.webbook-js) #webbook-basic-nav {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      html:not(.webbook-js) #webbook-spine-nav {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-toolbar {
+        position: static;
+        display: block !important;
+        padding: 1rem;
+        background: transparent;
+      }
+      html:not(.webbook-js) #webbook-toolbar audio {
+        display: block !important;
+        width: min(100%, 40rem);
+      }
+      html:not(.webbook-js) main {
+        padding: 1rem;
+        max-width: 65ch;
+        margin: auto;
+      }
+      html:not(.webbook-js) #webbook-escape-container {
+        display: none;
+      }
+      html:not(.webbook-js) #webbook-skip-link {
+        position: static;
+      }
+      html:not(.webbook-js) :target {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(.webbook-js):not(.webbook-light) {
+          --theme-bg: #111;
+          --theme-fg: #fff;
+          color-scheme: dark;
+        }
+      }
+    </style>
+    <meta name="webbook-page-file" content="ch02-git-basics-chapter-2.html">
+    <meta name="webbook-page-number" content="11">
+    <meta name="webbook-page-count" content="100">
+    <meta name="webbook-page-label" content="Section: Getting a Git Repository">
+    <script src="src/js/bootstrap.js" defer="" data-webbook-bootstrap=""></script>
+  </head>
+  <body>
+    <a id="webbook-skip-link" class="webbook" href="#webbook-main">Skip to text</a>
+    <nav id="webbook-basic-nav" aria-label="Book">
+      <a href="toc.html#toc-8-1">Contents</a>
+      <a href="about.html">About</a>
+      <a href="ch02-git-basics-chapter.html" rel="prev" id="webbook-basic-previous">Previous</a>
+      <a href="ch02-git-basics-chapter-3.html" rel="next" id="webbook-basic-next">Next</a>
+    </nav>
+    <main id="webbook-main" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps"><section class="sect2 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Getting a Git Repository" id="section-1">
+<h2 id="_getting_a_repo" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Getting a Git Repository<a href="#_getting_a_repo" rel="bookmark" class="webbook" title="Link to Getting a Git Repository" aria-label="Link to Getting a Git Repository" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h2>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You typically obtain a Git repository in one of two ways:</p>
+<div class="ordered-list arabic webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<ol class="arabic webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-list-decimal" id="list-1">
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can take a local directory that is currently not under version control, and turn it into a Git repository, or</span>
+</li>
+<li class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">
+<span class="principal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You can <em class="webbook-style-italic webbook-style-unbold webbook-style-no-small-caps">clone</em> an existing Git repository from elsewhere.</span>
+</li>
+</ol>
+</div>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">In either case, you end up with a Git repository on your local machine, ready for work.</p>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Initializing a Repository in an Existing Directory" id="section-2">
+<h3 id="_initializing_a_repository_in_an_existing_directory" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Initializing a Repository in an Existing Directory<a href="#_initializing_a_repository_in_an_existing_directory" rel="bookmark" class="webbook" title="Link to Initializing a Repository in an Existing Directory" aria-label="Link to Initializing a Repository in an Existing Directory" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you have a project directory that is currently not under version control and you want to start controlling it with Git, you first need to go to that project’s directory.
+If you’ve never done this, it looks a little different depending on which system you’re running:</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">for Linux:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-1">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ cd /home/user/my_project</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">for macOS:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-2">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ cd /Users/user/my_project</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">for Windows:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-3">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ cd C:/Users/user/my_project</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">and type:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-4">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git init</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">This creates a new subdirectory named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git</code> that contains all of your necessary repository files — a Git repository skeleton.
+At this point, nothing in your project is tracked yet.
+See <a href="ch10-git-internals.html" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git Internals</a> for more information about exactly what files are contained in the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git</code> directory you just created.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want to start version-controlling existing files (as opposed to an empty directory), you should probably begin tracking those files and do an initial commit.
+You can accomplish that with a few <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git add</code> commands that specify the files you want to track, followed by a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git commit</code>:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-5">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git add *.c
+$ git add LICENSE
+$ git commit -m 'Initial project version'</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">We’ll go over what these commands do in just a minute.
+At this point, you have a Git repository with tracked files and an initial commit.</p>
+</section>
+<section class="sect3 webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" title="Cloning an Existing Repository" id="section-3">
+<h3 id="_git_cloning" class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left" tabindex="-1">Cloning an Existing Repository<a href="#_git_cloning" rel="bookmark" class="webbook" title="Link to Cloning an Existing Repository" aria-label="Link to Cloning an Existing Repository" data-webbook-reader=""><svg aria-hidden="true" role="img" width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-webbook-reader=""><g transform="rotate(135 12 12)" data-webbook-reader=""><path d="M9 7a1 1 0 0 1 .117 1.993L9 9H7a3 3 0 0 0-.176 5.995L7 15h2a1 1 0 0 1 .117 1.993L9 17H7a5 5 0 0 1-.217-9.995L7 7h2Zm8 0a5 5 0 0 1 .217 9.995L17 17h-2a1 1 0 0 1-.117-1.993L15 15h2a3 3 0 0 0 .176-5.995L17 9h-2a1 1 0 0 1-.117-1.993L15 7h2ZM7 11h10a1 1 0 0 1 .117 1.993L17 13H7a1 1 0 0 1-.117-1.993L7 11h10H7Z" fill="currentColor" data-webbook-reader=""></path></g></svg></a></h3>
+          <p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want to get a copy of an existing Git repository — for example, a project you’d like to contribute to — the command you need is <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clone</code>.
+If you’re familiar with other VCSs such as Subversion, you’ll notice that the command is "clone" and not "checkout".
+This is an important distinction — instead of getting just a working copy, Git receives a full copy of nearly all data that the server has.
+Every version of every file for the history of the project is pulled down by default when you run <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clone</code>.
+In fact, if your server disk gets corrupted, you can often use nearly any of the clones on any client to set the server back to the state it was in when it was cloned (you may lose some server-side hooks and such, but all the versioned data would be there — see <a href="ch04-git-on-the-server-3.html#_getting_git_on_a_server" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting Git on a Server</a> for more details).</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">You clone a repository with <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git clone &lt;url&gt;</code>.
+For example, if you want to clone the Git linkable library called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">libgit2</code>, you can do so like this:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-6">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git clone https://github.com/libgit2/libgit2</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">That creates a directory named <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">libgit2</code>, initializes a <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">.git</code> directory inside it, pulls down all the data for that repository, and checks out a working copy of the latest version.
+If you go into the new <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">libgit2</code> directory that was just created, you’ll see the project files in there, ready to be worked on or used.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">If you want to clone the repository into a directory named something other than <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">libgit2</code>, you can specify the new directory name as an additional argument:</p>
+<figure class="listing webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" id="figure-7">
+        <pre class="highlight webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps webbook-style-left webbook-style-pre webbook-style-padding-left-1"><code class="language-console webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps" data-lang="console">$ git clone https://github.com/libgit2/libgit2 mylibgit</code></pre>
+</figure>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">That command does the same thing as the previous one, but the target directory is called <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">mylibgit</code>.</p>
+<p class="webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Git has a number of different transfer protocols you can use.
+The previous example uses the <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">https://</code> protocol, but you may also see <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">git://</code> or <code class="literal webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">user@server:path/to/repo.git</code>, which uses the SSH transfer protocol.
+<a href="ch04-git-on-the-server-3.html#_getting_git_on_a_server" class="xref webbook-style-not-italic webbook-style-unbold webbook-style-no-small-caps">Getting Git on a Server</a> will introduce all of the available options the server can set up to access your Git repository and the pros and cons of each.</p>
+</section>
+</section>
+</main>
+    <nav id="webbook-spine-nav" aria-label="Spine navigation">
+        <a id="webbook-previous-document" href="ch02-git-basics-chapter.html" rel="prev" title="Previous: Git Basics" aria-label="Previous: Git Basics">Previous</a>
+        <a id="webbook-next-document" href="ch02-git-basics-chapter-3.html" title="Next: Recording Changes to the Repository" aria-label="Next: Recording Changes to the Repository" class="webbook-lightup" rel="next">Next</a>
+    </nav>
+    <div id="webbook-toolbar"></div>
+    <div id="webbook-escape-status" role="status"></div>
+    <div id="webbook-resume-banner" role="status" hidden=""></div>
+  </body>
+</html>
