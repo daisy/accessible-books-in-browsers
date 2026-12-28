@@ -57,6 +57,8 @@ export function initSearch() {
         if (!link) return;
         const passage = searchData?.passages[Number(link.dataset.passageIndex)];
         if (!passage) return;
+        // Opening the result in a new tab or window leaves this page as it is
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         pendingHighlight = {
             page: new URL(link.href, window.location.href).pathname,
             id: passage.id,
@@ -66,6 +68,13 @@ export function initSearch() {
         };
         try { sessionStorage.setItem(PENDING_HIGHLIGHT_KEY, JSON.stringify(pendingHighlight)); } catch { /* In-place navigation can still use memory. */ }
         panel.hidePopover?.();
+        // A result on this page whose link has no #id: following it would reload the page, so the
+        // reader is placed at the passage here instead. If the passage isn't found, the link works
+        // as usual.
+        if (!new URL(link.href, window.location.href).hash) {
+            if (applyPendingSearchHighlight()) event.preventDefault();
+            return;
+        }
         setTimeout(applyPendingSearchHighlight, 0);
     });
     document.addEventListener('webbook:pagechange', () => {
@@ -237,14 +246,15 @@ function readPendingSearchHighlight() {
     } catch { pendingHighlight = null; }
 }
 
+// True if the passage is on this page and the reader is now at it
 function applyPendingSearchHighlight() {
-    if (!pendingHighlight || pagePath(pendingHighlight.page) !== pagePath(window.location.pathname)) return;
+    if (!pendingHighlight || pagePath(pendingHighlight.page) !== pagePath(window.location.pathname)) return false;
     const target = pendingHighlight.id
         ? document.getElementById(pendingHighlight.id)
         : pendingHighlight.selector?.type === 'TextQuoteSelector'
             ? resolveTextQuote(document.querySelector('main'), pendingHighlight.selector)
             : selectElm(pendingHighlight.selector);
-    if (!target) return;
+    if (!target) return false;
     clearSearchHighlight();
     const ranges = rangesForTerms(target, pendingHighlight.terms, pendingHighlight.lang);
     if (ranges.length && typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight !== 'undefined') {
@@ -254,6 +264,7 @@ function applyPendingSearchHighlight() {
     if (pendingHighlight.selector) placeReaderAtTextQuote(target);
     pendingHighlight = null;
     try { sessionStorage.removeItem(PENDING_HIGHLIGHT_KEY); } catch { /* No persistent cleanup needed. */ }
+    return true;
 }
 
 function pagePath(pathname) {

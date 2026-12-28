@@ -270,6 +270,28 @@ try {
     await state.p.waitForFunction(() => document.documentElement.dataset.webbookUi === 'E');
     await state.ctx.close();
     results.push('override lasts for the tab, is visible in About and can be cleared there');
+    // Its link has no #id, so following it would reload the page and lose the reader's place
+    const search = await scenario('search result on the page already open', 'E', { keep: true });
+    const passage = search.p.locator('main p:not([id])').last();
+    const passageText = (await passage.textContent()).replace(/\s+/g, ' ').trim();
+    await search.p.evaluate(() => {
+        window.sameDocument = true;
+        document.getElementById('webbook-search').showPopover();
+    });
+    await search.p.locator('#webbook-search-input').fill(passageText.split(' ').slice(0, 8).join(' '));
+    const samePageResult = search.p.locator('a[data-search-result][href="chapter1.html"]').first();
+    await samePageResult.focus();
+    await search.p.keyboard.press('Enter');
+    // Time for a reload, if there were one
+    await search.p.waitForTimeout(1000);
+    assert.equal(await search.p.evaluate(() => window.sameDocument), true, 'a search result on this page must not reload it');
+    assert.equal(
+        await search.p.evaluate(() => document.activeElement.textContent.replace(/\s+/g, ' ').trim()),
+        passageText,
+        'focus must move to the search result',
+    );
+    assert.equal(await search.p.locator('#webbook-search').isVisible(), false);
+    await search.ctx.close();
     const pinned = await scenario('release test override', 'D', {
         query: '?webbook-ui=release:D',
         keep: true,
