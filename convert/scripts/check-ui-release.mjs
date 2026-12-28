@@ -158,6 +158,13 @@ page.on('console', (msg) => {
 });
 await fs.cp(fileURLToPath(new URL('../../demos/notes-test', import.meta.url)),path.join(base,'legacy'),{recursive:true});
 await copyUiAssets(template,{stagingDir:path.join(base,'legacy')});
+// The demo's update channel is the live one on daisy.org. Without it, the book uses its own reader.
+for (const name of await fs.readdir(path.join(base, 'legacy'))) {
+    if (!name.endsWith('.html')) continue;
+    const file = path.join(base, 'legacy', name);
+    const html = await fs.readFile(file, 'utf8');
+    await fs.writeFile(file, html.replace(/<meta name="webbook-ui-channel"[^>]*>/, ''));
+}
 const results = [];
 async function scenario(name, expected, options = {}) {
     cors = options.cors !== false;
