@@ -27,6 +27,7 @@ function highlight(elm, ranges, placement, useRangeBounds = false) {
     lastNarratedElm = elm;
     if (changed) document.dispatchEvent(new CustomEvent('webbook:narrationpositionchange', { detail: { element: elm } }));
 
+    markImages(ranges.map(selectedImage).filter(Boolean));
     const highlights = customHighlightRegistry();
     if (highlights) {
         // One registered highlight whose range is swapped, rather than a new highlight per phrase:
@@ -37,7 +38,7 @@ function highlight(elm, ranges, placement, useRangeBounds = false) {
         }
         const previous = currentNarrationHighlight.size ? lastHighlightedElm : null;
         currentNarrationHighlight.clear();
-        for (const range of ranges) currentNarrationHighlight.add(range);
+        for (const range of ranges) if (!selectedImage(range)) currentNarrationHighlight.add(range);
         if (previous && (previous !== elm || useRangeBounds)) repaintAround(previous);
         lastHighlightedElm = elm;
     }
@@ -50,6 +51,22 @@ function highlight(elm, ranges, placement, useRangeBounds = false) {
     } else if (placement !== 'none' && rect && (readingStart(rect) < viewport.top || readingEnd(rect) > viewport.bottom)) {
         scrollIntoReadingViewport(rect, viewport);
     }
+}
+
+// A highlight over an image hides it, so an image being read gets an outline instead
+// (narration-highlight.css)
+const IMAGE_MARK = 'data-webbook-narrated-image';
+let markedImages = [];
+function selectedImage({ startContainer, startOffset, endContainer, endOffset }) {
+    if (startContainer !== endContainer || endOffset !== startOffset + 1) return null;
+    const node = startContainer.childNodes[startOffset];
+    return node?.localName === 'img' ? node : null;
+}
+
+function markImages(images) {
+    for (const image of markedImages) if (!images.includes(image)) image.removeAttribute(IMAGE_MARK);
+    for (const image of images) image.setAttribute(IMAGE_MARK, '');
+    markedImages = images;
 }
 
 export function rangeBounds(ranges) {
@@ -107,6 +124,7 @@ export function clearNarrationHighlight() {
     if (lastHighlightedElm && currentNarrationHighlight?.size) repaintAround(lastHighlightedElm);
     lastHighlightedElm = null;
     highlightedRanges = null;
+    markImages([]);
     currentNarrationHighlight?.clear();
     const highlights = customHighlightRegistry();
     const registeredHighlight = highlights?.get?.(NARRATION_HIGHLIGHT_NAME);
@@ -160,7 +178,9 @@ function sideGutter() {
 function scrollIntoReadingViewport(rect, viewport) {
     const elementCenter = readingScroll() + readingStart(rect) + (readingLength(rect) / 2);
     const viewportCenter = viewport.top + ((viewport.bottom - viewport.top) / 2);
-    scrollToReading(elementCenter - viewportCenter);
+    // Something longer than the window, such as a code block, is shown from its start
+    const start = readingScroll() + readingStart(rect) - viewport.top;
+    scrollToReading(Math.min(elementCenter - viewportCenter, start));
 }
 
 // Where the reader reads from, along the reading direction from the window's start edge: below

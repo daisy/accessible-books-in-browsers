@@ -26,3 +26,9 @@
     background-color: var(--webbook-search-highlight-bg);
     color: var(--webbook-search-highlight-fg);
 }
+
+/* An image being read aloud: the text's color, for contrast with the page */
+main img[data-webbook-narrated-image] {
+    outline: 3px solid currentColor !important;
+    outline-offset: 3px !important;
+}

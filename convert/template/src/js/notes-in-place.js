@@ -336,11 +336,13 @@ function handlePhraseEnd() {
     }
 }
 
+// Returns whether narration was waiting at a note
 function endNotePause() {
-    if (!notePause) return;
+    if (!notePause) return false;
     clearTimeout(notePause.timer);
     notePause.stopSound();
     notePause = null;
+    return true;
 }
 
 export { endNotePause as cancelNotePause };

@@ -1,7 +1,12 @@
+import { wordsForObject } from './spoken-objects.js';
+
 // Build speech text and its DOM ranges together so excluded inline content cannot leak into an
 // utterance or its highlight. This module does not depend on the speech engine.
 const BLOCK = 'address, article, aside, blockquote, caption, dd, div, dl, dt, fieldset, figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, header, hr, legend, li, nav, ol, p, pre, section, table, tbody, td, th, thead, tr, ul, [role="heading"]';
-const EXCLUDED = '.webbook, [data-webbook-reader], [hidden], [aria-hidden="true" i], audio, img, math, picture, rp, rt, script, style, svg, template, video';
+const HIDDEN = '.webbook, [data-webbook-reader], [hidden], [aria-hidden="true" i]';
+// The reader's own boxes around a display equation or code (copy-content.js), with the book's inside
+const COPY_BOX = '.webbook-copy-unit, .webbook-copy-source';
+const EXCLUDED = HIDDEN + ', audio, rp, rt, script, style, svg, template, video';
 const MAX_UTTERANCE_LENGTH = 200;
 
 function languageTag(value, fallback) {
@@ -15,7 +20,7 @@ export function speechPageLanguage(main) {
     return languageTag(main?.getAttribute('lang'), fallback);
 }
 
-export function collectSpeechPieces(main, canRead = () => true) {
+export function collectSpeechPieces(main, canRead = () => true, objects = 'describe') {
     if (!main) return [];
     const doc = main.ownerDocument;
     const pieces = [];
@@ -62,8 +67,8 @@ export function collectSpeechPieces(main, canRead = () => true) {
     }
 
     function visit(element, parentBlock, parentLang) {
-        if (element.matches(EXCLUDED) || !canRead(element)) {
-            if (element.matches('img, math, picture, svg')) append(' ', null);
+        if ((element.matches(EXCLUDED) && !element.matches(COPY_BOX)) || !canRead(element)) {
+            if (element.matches('svg')) append(' ', null);
             group++;
             return;
         }
@@ -77,7 +82,9 @@ export function collectSpeechPieces(main, canRead = () => true) {
             return;
         }
         const ownBlock = element.matches(BLOCK) ? element : parentBlock;
-        const ownLang = languageTag(element.getAttribute('lang'), parentLang);
+        const words = wordsForObject(element, objects);
+        // "Code block" is in the language around the code, whatever the code is marked as
+        const ownLang = element.localName === 'pre' ? parentLang : languageTag(element.getAttribute('lang'), parentLang);
         const boundary = block !== ownBlock || lang !== ownLang;
         if (boundary) {
             flush();
@@ -86,7 +93,15 @@ export function collectSpeechPieces(main, canRead = () => true) {
         }
         const visibleText = style.visibility !== 'hidden' && style.visibility !== 'collapse';
         const summary = element.matches('details:not([open])') ? element.querySelector(':scope > summary') : undefined;
-        for (const child of element.childNodes) {
+        if (words !== undefined) {
+            // One range for the whole object, apart from the text on either side
+            append(' ', null);
+            group++;
+            if (visibleText) append(words, element);
+            append(' ', null);
+            group++;
+        }
+        for (const child of words === undefined ? element.childNodes : []) {
             if (summary !== undefined && child !== summary) {
                 group++;
             } else if (child.nodeType === 1) {
@@ -152,6 +167,15 @@ function rangesForText(doc, chunks, firstChunk, start, end) {
     for (let i = firstChunk; i < chunks.length && chunks[i].start < end; i++) {
         const chunk = chunks[i];
         if (!chunk.node) continue;
+        if (chunk.node.nodeType === 1) {
+            const whole = doc.createRange();
+            // An image has no contents. Otherwise its contents, so the range holds when the reader
+            // puts a box around the equation or code.
+            if (chunk.node.localName === 'img') whole.selectNode(chunk.node);
+            else whole.selectNodeContents(chunk.node);
+            ranges.push(whole);
+            continue;
+        }
         if (group !== chunk.group) {
             group = chunk.group;
             range = doc.createRange();

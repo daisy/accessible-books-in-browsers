@@ -7,6 +7,10 @@
 // paths don't change. Where CSS anchor positioning works, the button sits on the image's corner.
 
 import { registerAction } from './reader-actions.js';
+import { pageAudio } from './dom-utils.js';
+import { cancelNotePause } from './notes-in-place.js';
+import { pauseSpeech, playSpeech } from './speech-player.js';
+import { cancelSoundPause, pausedForSound } from './structure-sounds.js';
 
 const MIN_SIZE = 48;
 // Zoom levels, as a share of the fitted size: up to 4 times
@@ -21,6 +25,7 @@ let zoomInButton = null;
 let level = 0;
 let fitSize = { width: 0, height: 0 };
 let anchorCount = 0;
+let resumeReading = null;
 const anchorSupported = typeof CSS !== 'undefined' && CSS.supports?.('anchor-name: --a');
 
 function icon() {
@@ -114,7 +119,11 @@ function buildViewer() {
     controls.append(zoomOutButton, fitButton, zoomInButton, status, close);
     dialog.append(frame, controls);
     document.body.append(dialog);
-    dialog.addEventListener('close', () => { viewImage.removeAttribute('src'); });
+    dialog.addEventListener('close', () => {
+        viewImage.removeAttribute('src');
+        resumeReading?.();
+        resumeReading = null;
+    });
     window.addEventListener('resize', () => { if (dialog.open) fit(); });
     initDragging();
 }
@@ -159,8 +168,23 @@ function zoomBy(delta) {
     setLevel(level + delta);
 }
 
+// Reading, recorded or by the device's voice, waits while an image is enlarged, then carries on
+function pauseReading() {
+    if (pauseSpeech()) return playSpeech;
+    const audio = pageAudio();
+    if (!audio) return null;
+    // A brief pause of the reader's own, for a sound or at a note, counts as playing
+    const waiting = pausedForSound();
+    cancelSoundPause();
+    const atNote = cancelNotePause();
+    if (audio.paused && !waiting && !atNote) return null;
+    audio.pause();
+    return () => { audio.play().catch(() => {}); };
+}
+
 function openViewer(img) {
     buildViewer();
+    resumeReading = pauseReading();
     level = 0;
     status.textContent = '';
     const rect = img.getBoundingClientRect();
@@ -208,6 +232,8 @@ export function initImageViewer() {
     }
     enhanceImages();
     document.addEventListener('webbook:pagechange', () => {
+        // Reading on the page the image was on ended with that page
+        resumeReading = null;
         if (dialog?.open) dialog.close();
         enhanceImages();
     });

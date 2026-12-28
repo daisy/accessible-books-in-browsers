@@ -42,6 +42,7 @@ export const SETTINGS_DEFINITIONS = Object.freeze({
     'webbook-skip-pagebreak': boolean,
     'webbook-skip-footnote': boolean,
     'webbook-skip-sidebar': boolean,
+    'webbook-spoken-objects': oneOf('describe', 'name', 'skip'),
     'webbook-sound-headings': boolean,
     'webbook-sound-notes': boolean,
     'webbook-sound-lists-tables': boolean,

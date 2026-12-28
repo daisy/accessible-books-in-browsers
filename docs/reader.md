@@ -167,6 +167,7 @@ keyboard focus on it. The shortcut for Back to text does the same. There's no bu
 |---|---|
 | Leave the current table, list, figure, equation, sidebar or note with one key (escapability) | [`escapability.js`](../convert/template/src/js/escapability.js) |
 | Leave page numbers, notes or sidebars out of narration (skippability) | [`skippability.js`](../convert/template/src/js/skippability.js) |
+| What read aloud says at images, equations and code: the description, only what it is, or nothing | [`spoken-objects.js`](../convert/template/src/js/spoken-objects.js), [`speech-text.js`](../convert/template/src/js/speech-text.js) |
 | Structure sounds, which play tones at headings, notes, lists and tables, just before the phrase | [`structure-sounds.js`](../convert/template/src/js/structure-sounds.js) |
 
 These work from the converter's `epubtype_*` classes and DPUB-ARIA roles.

@@ -23,6 +23,7 @@ const KEYWORDS = {
     '#webbook-rate': 'speed playback faster slower narration',
     '#webbook-caption-mode-toggle': 'captions subtitles phrase large',
     '#webbook-skip-settings': 'skip exclude narration page numbers notes sidebars',
+    '#webbook-spoken-objects-options': 'images pictures alt text alternative description math equations code block skip speech voice',
     '#webbook-structure-sounds': 'sounds earcons tones audio cues',
     '#webbook-contents-autoplay-toggle': 'table of contents toc chapter autoplay start play automatically',
     '#webbook-contents-speech-toggle': 'table of contents toc headings chapters narration speak hear',

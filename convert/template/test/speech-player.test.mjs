@@ -24,6 +24,7 @@ function html({ main = '<p>First sentence. Second sentence.</p><p id="third">Thi
         <main>${main}</main>
         <nav id="webbook-spine-nav">${next ? `<a rel="next" href="${next}">Next</a>` : ''}</nav>
         <input id="webbook-caption-mode-toggle" type="checkbox">
+        <section id="webbook-settings"></section>
         <section id="webbook-toolbar">${recorded ? audio : ''}
           <div id="webbook-narration-position"><span id="webbook-time"></span><input id="webbook-seek" type="range"></div>
           <div id="webbook-audio-controls"><button id="webbook-previous-phrase"></button>
@@ -386,7 +387,7 @@ test('page completion carries speech through in-place navigation and announces t
     const player = setup({
         page: { main: '<p>Page one.</p>', next: 'empty.html' },
         routes: {
-            'empty.html': html({ main: '<img alt="Cover">', next: 'last.html' }),
+            'empty.html': html({ main: '<img alt="">', next: 'last.html' }),
             'last.html': html({ main: '<p>Page two.</p>' })
         }
     });
@@ -399,6 +400,30 @@ test('page completion carries speech through in-place navigation and announces t
     assert.equal(play().getAttribute('aria-label'), 'Play');
     await tick(35);
     assert.equal($('#webbook-action-status').textContent, 'End of book.');
+});
+
+test('the images, equations and code setting applies at once, also while reading', () => {
+    const player = setup({ page: { main: '<p>Before.</p><p><img alt="A cat"></p><p>After.</p>' } });
+    const select = $('#webbook-spoken-objects-options');
+    const choose = value => { select.value = value; select.dispatchEvent(new window.Event('change')); };
+    assert.equal(select.value, 'describe');
+    play().click();
+    player.last().onend();
+    assert.equal(player.last().text, 'A cat');
+    // Outlined, not highlighted: a highlight would hide it
+    assert.ok($('img').hasAttribute('data-webbook-narrated-image'));
+    assert.deepEqual(highlight(), []);
+    const explanation = document.getElementById(select.getAttribute('aria-describedby'));
+    assert.match(explanation.textContent, /^Reads the book’s descriptions/);
+    choose('name');
+    assert.match(explanation.textContent, /^Says only/);
+    assert.equal(localStorage.getItem('webbook-spoken-objects'), 'name');
+    assert.equal(player.last().text, 'image');
+    choose('skip');
+    assert.equal(player.last().text, 'After.');
+    assert.ok(!$('img').hasAttribute('data-webbook-narrated-image'));
+    choose('describe');
+    assert.equal(player.last().text, 'After.');
 });
 
 test('a manual page change cancels speech before the fetch and refreshes the page marker', async () => {

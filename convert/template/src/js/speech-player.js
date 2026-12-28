@@ -4,6 +4,7 @@ import { readingEnd } from './reading-axis.js';
 import { announceReaderAction } from './reader-actions.js';
 import { canPlay } from './skippability.js';
 import { collectSpeechPieces, speechPageLanguage } from './speech-text.js';
+import { initSpokenObjects, spokenObjects } from './spoken-objects.js';
 import { playSpeechStructureSounds } from './structure-sounds.js';
 import { isContentsPage } from './dom-utils.js';
 
@@ -38,6 +39,7 @@ export function initSpeechPlayer(onStateChange) {
     if (typeof window.SpeechSynthesisUtterance !== 'function' || !window.speechSynthesis) return;
     engine = window.speechSynthesis;
     onChange = onStateChange;
+    initSpokenObjects(() => refreshPage());
     engine.addEventListener('voiceschanged', () => refreshPage());
     document.addEventListener('webbook:layoutchange', () => refreshPage());
     document.addEventListener('webbook:skippabilitychange', () => refreshPage());
@@ -98,7 +100,7 @@ function refreshPage() {
     const hasPageVoice = localVoiceFor(voices, page.language);
     const captionMode = page.main.getAttribute('aria-hidden') === 'true';
     const previous = page.current;
-    const collected = hasPageVoice && !captionMode ? collectSpeechPieces(page.main, canPlay) : [];
+    const collected = hasPageVoice && !captionMode ? collectSpeechPieces(page.main, canPlay, spokenObjects()) : [];
     const voicesByLanguage = new Map();
     page.pieces = collected.filter(piece => {
         if (!voicesByLanguage.has(piece.lang)) voicesByLanguage.set(piece.lang, localVoiceFor(voices, piece.lang));

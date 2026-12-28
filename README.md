@@ -22,6 +22,8 @@ The [feature tour](https://daisy.github.io/accessible-books-in-browsers/) shows 
   the screen locked, and works with the lock screen and media keys.
 - In books without recorded narration, Play reads the text aloud when the device has a local voice
   for the page’s language. Read-aloud highlights each sentence or part of a sentence as it plays.
+  Images and equations are read by their descriptions, and code is announced as "code block"; a
+  setting can have read-aloud only name them, or skip them.
   On macOS, use Safari or Chrome for device read-aloud while Firefox has a
   [speech playback bug](https://bugzilla.mozilla.org/show_bug.cgi?id=2081197).
 - A timeline for the whole book, with time left in the chapter and the book, and playback speed.
