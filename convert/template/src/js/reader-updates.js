@@ -13,9 +13,8 @@ export function initReaderUpdates() {
     const panel = document.querySelector('#webbook-info .webbook-info-body');
     if (!panel || document.getElementById('webbook-reader-updates')) return;
     const key = uiKey(new URL('./', location.href).href);
-    let override;
-    const read = name => { try { return window[name].getItem(key + ':override'); } catch { return null; } };
-    override = read('sessionStorage');
+    let override = null;
+    try { override = sessionStorage.getItem(key + ':override'); } catch { /* Storage blocked: no override. */ }
     const section = document.createElement('section'); section.id = 'webbook-reader-updates';
     const heading = document.createElement('h3'); heading.textContent = 'Reader updates';
     // On or off at a glance; which reader this page uses, and why, when the reader opens it

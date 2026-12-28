@@ -65,9 +65,10 @@ export async function registerOfflineWorker(root = bookRoot(), remote) {
     return registration;
 }
 // MB, or GB from 1 GB up (not "10,239.3 MB")
-const bytesText = value => value >= 1024 ** 3
-    ? new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value / 1024 ** 3) + ' GB'
-    : new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value / 1024 ** 2) + ' MB';
+const bytesText = value => {
+    const [size, unit] = value >= 1024 ** 3 ? [1024 ** 3, 'GB'] : [1024 ** 2, 'MB'];
+    return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value / size)} ${unit}`;
+};
 export function initOfflineReading() {
     const panel = document.querySelector('#webbook-info .webbook-info-body');
     if (!panel || document.getElementById('webbook-offline')) return;
@@ -96,7 +97,6 @@ export function initOfflineReading() {
     let available = window.isSecureContext && Boolean(typeof window.Worker === 'function' && navigator.serviceWorker && window.caches && window.indexedDB && window.crypto?.subtle);
     const button = (id, label, run) => { const node = document.createElement('button'); node.type = 'button'; node.id = 'webbook-offline-' + id; node.textContent = label; node.addEventListener('click', () => Promise.resolve().then(run).catch(fail)); controls.append(node); return node; };
     const save = button('save', 'Save for offline reading', download);
-    const inspect = button('size', 'Find download size', findSize);
     const cancel = button('cancel', 'Cancel download', async () => { controller?.abort(); if (registration?.active) await offlineCommand(registration.active, 'cancel'); });
     const check = button('check', 'Check for updates', checkUpdates);
     const update = button('update', 'Refresh saved copy', download);
@@ -118,8 +118,7 @@ export function initOfflineReading() {
     function open() { document.getElementById('webbook-info')?.showPopover?.(); heading.focus({ preventScroll: true }); heading.scrollIntoView({ block: 'start' }); }
     function report(message) { if (status.textContent !== message) status.textContent = message; }
     function fail(error) { if (error.name === 'AbortError') report('Download canceled.'); else report(error.message || 'Offline reading is unavailable.'); }
-    // Recorded at conversion (about.html); a book converted before that has the Find download size
-    // button instead (user, 2026-12-08: no button to find the size)
+    // Recorded at conversion (about.html). Without it, no size is shown
     function recordedSize() {
         const value = Number(document.getElementById('webbook-info')?.dataset.webbookDownloadSize);
         return Number.isFinite(value) && value > 0 ? value : 0;
@@ -128,11 +127,11 @@ export function initOfflineReading() {
         const operating = busy || remoteBusy, focused = document.activeElement;
         indicator.hidden = serverReachable !== false;
         indicator.setAttribute('aria-label', `Book server unavailable. ${snapshot ? 'Reading the saved copy.' : "This book isn't saved."} Open offline reading.`);
-        save.hidden = Boolean(snapshot) || pending; inspect.hidden = Boolean(snapshot) || pending || Boolean(recordedSize()); check.hidden = update.hidden = !snapshot || pending; use.hidden = !pending; remove.hidden = !savedRecord && !pending; cancel.hidden = !operating;
-        for (const control of [save, inspect, check, update, use, remove]) control.disabled = operating || !available;
+        save.hidden = Boolean(snapshot) || pending; check.hidden = update.hidden = !snapshot || pending; use.hidden = !pending; remove.hidden = !savedRecord && !pending; cancel.hidden = !operating;
+        for (const control of [save, check, update, use, remove]) control.disabled = operating || !available;
         progress.hidden = progressLabel.hidden = count.hidden = !operating;
         yes.disabled = operating;
-        if (operating && [save, inspect, check, update, use, remove].includes(focused)) cancel.focus({ preventScroll: true });
+        if (operating && [save, check, update, use, remove].includes(focused)) cancel.focus({ preventScroll: true });
         else if (!operating && focused === cancel) (snapshot ? check : save).focus({ preventScroll: true });
     }
     async function ensure() {
@@ -183,11 +182,6 @@ export function initOfflineReading() {
         controller = new AbortController(); report('Finding book files… Keep this tab open.'); progress.removeAttribute('value');
         const list = await discoverBook(root, { signal: controller.signal, onProgress: total => { count.textContent = `${total} files found.`; } });
         return includeSelectedUI(root, list, { initial: !snapshot, signal: controller.signal });
-    }
-    async function findSize() {
-        operationVersion++; busy = true; render();
-        try { prepared = await discover(); report(`${prepared.sizeKnown ? 'Download size: ' : 'Download size: at least '}${bytesText(prepared.bytes)}${prepared.sizeKnown ? '.' : '; some file sizes are unknown.'} Choose Save for offline reading to download the book.`); await estimate(); }
-        finally { busy = false; render(); save.focus(); }
     }
     function downloadProgress(detail) {
         progress.max = detail.total; progress.value = detail.done;

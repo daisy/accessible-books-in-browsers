@@ -256,8 +256,6 @@ function contentsPage(shaped: Document, bookTitle: string, nodes: Element[]): st
     return serializePage(page, { withMain: true });
 }
 
-// The TOC's narration (audio/toc and vtt/toc.vtt), once the converter has made it, in the Contents
-// page's toolbar as in any narrated page
 // The book's download size, for About's Offline reading section to show without walking the
 // book (user, 2026-12-08). Recorded once every file is written; approximate, since this meta adds a
 // few bytes to about.html, and saving the book checks the real files.
@@ -270,6 +268,8 @@ export function addDownloadSize(html: string, bytes: number): string {
     return serializePage(doc, { withMain: true });
 }
 
+// The TOC's narration (audio/toc and vtt/toc.vtt), once the converter has made it, in the Contents
+// page's toolbar as in any narrated page
 export function addContentsNarration(html: string, audioHref: string, vttHref: string): string {
     const doc = new JSDOM(html).window.document;
     const audio = doc.createElement('audio');
