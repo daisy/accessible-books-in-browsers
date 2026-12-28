@@ -10,6 +10,7 @@
     "compile": "node scripts/build-bootstrap.mjs && tsc && node scripts/build-reader.mjs",
     "start": "node build/index.js",
     "convert": "npm run start -- convert",
+    "dev": "npm run build && node scripts/dev-server.mjs",
     "gulp": "gulp",
     "check:a11y": "node scripts/check-accessibility.mjs"
   },
