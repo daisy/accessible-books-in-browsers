@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
+import { initEscapability } from '../src/js/escapability.js';
 import { initCaptionMode } from '../src/js/caption-mode.js';
 import { initInPlaceNavigation } from '../src/js/in-place-navigation.js';
 import { initMediaSessionControls } from '../src/js/media-session.js';
@@ -25,6 +26,8 @@ function html({ main = '<p>First sentence. Second sentence.</p><p id="third">Thi
         <nav id="webbook-spine-nav">${next ? `<a rel="next" href="${next}">Next</a>` : ''}</nav>
         <input id="webbook-caption-mode-toggle" type="checkbox">
         <section id="webbook-settings"></section>
+        <div id="webbook-escape-container"><div id="webbook-escape-status"></div>
+          <button id="webbook-escape-btn" hidden disabled>Leave <span id="webbook-escape-label"></span></button></div>
         <section id="webbook-toolbar">${recorded ? audio : ''}
           <div id="webbook-narration-position"><span id="webbook-time"></span><input id="webbook-seek" type="range"></div>
           <div id="webbook-audio-controls"><button id="webbook-previous-phrase"></button>
@@ -99,6 +102,7 @@ function setup({ voices = [remote, en, enDefault, fr], page = {}, href = url, ro
         initReaderActionStatus();
         initCaptionMode();
         initPlayer();
+        initEscapability();
         initMediaSessionControls();
         initInPlaceNavigation();
         fixture = { dom, actions, engine };
@@ -593,4 +597,60 @@ test('a link to a place on another page keeps reading, from that place, and Back
     await arrived();
     await arrived();
     assert.equal(player.last().text, 'Second sentence.');
+});
+
+test('Leave goes past the table, list or other structure being read, playing or paused', () => {
+    const leave = () => $('#webbook-escape-btn');
+    const label = () => leave().hidden ? null : $('#webbook-escape-label').textContent;
+    const reader = setup({ page: { main: `<p>Before.</p><figure><img alt="Only this"></figure>
+        <table><tr><td>One</td><td><ul><li>Two</li></ul></td></tr><tr><td>Three</td></tr></table><p id="after">After.</p>
+        <ul><li>Item<ol><li>Inner a</li><li>Inner b</li></ol></li><li>Last</li></ul>` } });
+    const finish = () => reader.last().onend();
+    assert.equal(label(), null);
+    play().click();
+    assert.equal(label(), null);
+    finish();
+    assert.equal(reader.last().text, 'Only this');
+    assert.equal(label(), null, 'one phrase: Next phrase leaves it');
+    finish();
+    assert.equal(label(), 'table');
+    finish();
+    assert.equal(reader.last().text, 'Two');
+    assert.equal(label(), 'table', 'the one-item list in the cell is one phrase');
+    leave().click();
+    assert.equal(reader.last().text, 'After.');
+    assert.equal(label(), null);
+    assert.equal(document.activeElement.id, 'after');
+
+    // Back in the table while paused: it moves, and says nothing until Play
+    play().click();
+    $('#webbook-previous-phrase').click();
+    assert.equal(label(), 'table');
+    const said = reader.spoken.length;
+    assert.equal(runAction('skip-past'), true);
+    assert.equal(reader.spoken.length, said);
+    assert.deepEqual(highlight(), ['After.']);
+    play().click();
+    assert.equal(reader.last().text, 'After.');
+
+    // The inner list first, then the outer, which ends the book
+    for (let i = 0; i < 2; i++) $('#webbook-next-phrase').click();
+    assert.equal(reader.last().text, 'Inner a');
+    leave().click();
+    assert.equal(reader.last().text, 'Last');
+    assert.equal(label(), 'list');
+    leave().click();
+    assert.equal(label(), null);
+    assert.deepEqual(highlight(), []);
+    assert.match(play().getAttribute('aria-label') ?? play().textContent, /play/i);
+});
+
+test('leaving a structure that ends the page goes to the next page, and reading carries on there', async () => {
+    const reader = setup({ page: { main: '<ul><li>One</li><li>Two</li></ul>', next: 'two.html' },
+        routes: { 'two.html': html({ main: '<h1>Next page.</h1>' }) } });
+    play().click();
+    $('#webbook-escape-btn').click();
+    await tick(50);
+    assert.equal(reader.last().text, 'Next page.');
+    assert.equal($('#webbook-escape-btn').hidden, true);
 });

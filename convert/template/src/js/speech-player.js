@@ -304,6 +304,37 @@ export function stepSpeech(delta) {
     return true;
 }
 
+// Leaving a table, list or other structure (escapability.js)
+export function currentSpeechElement() {
+    return page?.current?.element ?? null;
+}
+
+// The first piece after the structure being read, or null if it runs to the end of the page.
+// Undefined for a structure that's one phrase: Next phrase leaves that.
+export function speechPieceAfter(structure) {
+    const inside = piece => structure.contains(piece.ranges[0].startContainer);
+    if (page.pieces.filter(inside).length < 2) return undefined;
+    return page.pieces.slice(page.pieces.indexOf(page.current) + 1).find(piece => !inside(piece)) ?? null;
+}
+
+export function moveSpeechTo(piece) {
+    if (speechPlaying()) {
+        speakPiece(piece);
+        return;
+    }
+    page.current = piece;
+    highlightCurrentSpeechPiece();
+    onChange();
+}
+
+export function endSpeech() {
+    pauseSpeech();
+    page.current = null;
+    page.lastSpokenElement = null;
+    clearNarrationHighlight();
+    onChange();
+}
+
 export function highlightCurrentSpeechPiece() {
     const piece = page?.current;
     if (piece) highlightRanges(piece.ranges, piece.element);

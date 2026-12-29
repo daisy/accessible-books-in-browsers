@@ -7,6 +7,7 @@ import { isContentsPage, pageAudio } from './dom-utils.js';
 import { keepSoundsForSeek } from './structure-sounds.js';
 import { showShortcutHint } from './keyboard-shortcuts.js';
 import { canReturnFromNote } from './notes-in-place.js';
+import { currentSpeechElement, endSpeech, moveSpeechTo, speechAvailable, speechPieceAfter } from './speech-player.js';
 
 // Escapability offers a way out of the current structure. Exclusion from narration
 // is a separate preference in skippability.js, never a reason to create a button.
@@ -59,10 +60,14 @@ function getEscapeTarget(ancestor, track, fromIdx) {
         const elm = elmForCue(cues[i]);
         if (elm && !ancestor.contains(elm) && canPlay(elm)) return { cue: cues[i], elm, track };
     }
-    const nextPage = document.querySelector('#webbook-spine-nav a[rel=next][href]');
+    const nextPage = nextPageLink();
     if (nextPage) return { nextPage };
     // There is still a way out of the last structure: finish its narration and stop.
     return cues.length ? { endTime: cues[cues.length - 1].endTime } : null;
+}
+
+function nextPageLink() {
+    return document.querySelector('#webbook-spine-nav a[rel=next][href]');
 }
 
 let escapeBtn;
@@ -79,7 +84,7 @@ function showEscape(structure, escapeTime, announce) {
         // action, but there must not be a second visible button for it.
         escapeBtn.hidden = Boolean(escapeTarget?.noteReturn);
         escapeBtn.disabled = escapeBtn.hidden;
-        escapeBtn.dataset.escapeTime = escapeTime;
+        if (escapeTime !== null) escapeBtn.dataset.escapeTime = escapeTime;
         showShortcutHint(escapeBtn, 'skip-past');
     }
     if (escapeStatus) {
@@ -106,7 +111,7 @@ function activateEscape() {
     const target = escapeTarget;
     const structure = currentEscapableStructure;
     const audio = pageAudio();
-    if (!target || !audio) {
+    if (!target || !(audio || speechAvailable())) {
         hideEscape();
         return;
     }
@@ -121,6 +126,12 @@ function activateEscape() {
         hideEscape();
         return;
     }
+    if (target.endOfSpeech) {
+        hideEscape();
+        endSpeech();
+        announceReaderAction('End of book.');
+        return;
+    }
     if (typeof target.endTime === 'number') {
         cancelSkipPreroll(audio);
         audio.pause();
@@ -133,7 +144,7 @@ function activateEscape() {
     }
     // Following the next-page link keeps narration playing there if it's playing here (player.js)
     if (target.nextPage) {
-        cancelSkipPreroll(audio);
+        if (audio) cancelSkipPreroll(audio);
         hideEscape();
         target.nextPage.click();
         return;
@@ -144,12 +155,17 @@ function activateEscape() {
     const moveFocus = !active || active === document.body || escapeBtn.contains(active)
         || Boolean(structure?.contains(active)) || Boolean(document.querySelector('main')?.contains(active));
 
-    cancelSkipPreroll(audio);
-    keepSoundsForSeek();
-    audio.currentTime = target.cue.startTime;
-    hideEscape();
-    highlightElm(target.elm);
-    showCaptionForCue(target.cue, target.track);
+    if (target.piece) {
+        hideEscape();
+        moveSpeechTo(target.piece);
+    } else {
+        cancelSkipPreroll(audio);
+        keepSoundsForSeek();
+        audio.currentTime = target.cue.startTime;
+        hideEscape();
+        highlightElm(target.elm);
+        showCaptionForCue(target.cue, target.track);
+    }
     if (moveFocus) {
         if (!target.elm.hasAttribute('tabindex')) target.elm.setAttribute('tabindex', '-1');
         target.elm.focus({ preventScroll: true });
@@ -157,7 +173,7 @@ function activateEscape() {
 }
 
 export function canActivateCurrentEscape() {
-    return Boolean(currentEscapableStructure && escapeTarget && pageAudio());
+    return Boolean(currentEscapableStructure && escapeTarget && (pageAudio() || speechAvailable()));
 }
 
 export function activateCurrentEscape() {
@@ -187,8 +203,34 @@ export function handleEscapableStructure(elm, track, activeCueIdx) {
         : typeof target.endTime === 'number' ? target.endTime : 'next-page', isNew);
 }
 
+// The same for read aloud, from the phrase it's at, playing or paused
+function handleSpeechStructure() {
+    let structure = findEscapableStructure(currentSpeechElement());
+    let piece = structure && speechPieceAfter(structure.elm);
+    // One phrase on its own, such as an equation, but it can be in a table or list
+    while (structure && piece === undefined && !canReturnFromNote(structure.elm)) {
+        structure = findEscapableStructure(structure.elm.parentElement);
+        piece = structure && speechPieceAfter(structure.elm);
+    }
+    if (!structure) {
+        hideEscape();
+        return;
+    }
+    const nextPage = nextPageLink();
+    escapeTarget = canReturnFromNote(structure.elm) ? { noteReturn: true }
+        : piece ? { piece, elm: piece.element }
+        : nextPage ? { nextPage } : { endOfSpeech: true };
+    const isNew = structure.elm !== currentEscapableStructure;
+    currentEscapableStructure = structure.elm;
+    showEscape(structure, null, isNew);
+}
+
 // A reference visit can change the available way out without changing the cue.
 export function refreshCurrentEscape() {
+    if (speechAvailable()) {
+        handleSpeechStructure();
+        return;
+    }
     const audio = pageAudio();
     const track = audio?.querySelector('track')?.track;
     const cues = Array.from(track?.cues || []);
@@ -209,6 +251,11 @@ export function initEscapability() {
         if (prefix) prefix.textContent = 'Leave ';
         escapeBtn.addEventListener('click', activateEscape);
     }
+
+    document.addEventListener('webbook:speechstatechange', () => {
+        if (speechAvailable()) handleSpeechStructure();
+        else if (!pageAudio()) hideEscape();
+    });
 
     registerAction({ id: 'skip-past', label: 'Leave current table, list, note or other structure', group: 'Narration',
         defaultKeys: [{ code: 'Escape' }], run: activateCurrentEscape, isAvailable: canActivateCurrentEscape });
