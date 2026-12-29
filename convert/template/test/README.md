@@ -42,6 +42,7 @@ the ones in a browser, see [Testing](../../../docs/testing.md).
 | File | What it tests |
 |---|---|
 | [browser-bookmarks](browser-bookmarks.test.mjs) | The page's address keeps up with the reading place, so a browser bookmark returns to it |
+| [reading-history](reading-history.test.mjs) | Contents and search jumps keep a return place, including passages without ids; Back and Forward restore focus and scroll |
 | [where-am-i](where-am-i.test.mjs) | How Where am I describes a place: headings, notes, tables, figures, equations, lists and reader panels |
 | [search-text](search-text.test.mjs) | Splitting text into words in different languages, matching letters and accents, typo limits, and result snippets |
 | [search-ranking](search-ranking.test.mjs) | Exact matches come before partial and fuzzy ones, then reading order |
