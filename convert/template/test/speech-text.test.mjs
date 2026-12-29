@@ -107,3 +107,17 @@ test('images, equations and code can be named only, or skipped', () => {
         'image', 'Figure 1', 'image', 'code block', 'code block']);
     assert.deepEqual(pieces(objects, canRead, 'skip').map(piece => piece.text), ['Here is odd.', 'Figure 1']);
 });
+
+test('tables and numbered equations are read, inside the boxes the converter puts them in', () => {
+    // As responsive-tables.js and the reader's startup leave them: marked as the reader's
+    const box = 'role="region" tabindex="0" data-webbook-reader=""';
+    const content = pieces(`<main lang="en"><p>Before.</p>
+        <div class="webbook-table-scroll" ${box}><table><caption>Sizes</caption><tr><th>Name</th><th>Size</th></tr>
+        <tr><td>Small</td><td><math alttext="x squared"><mi>x</mi></math></td></tr><tr><td></td><td>9</td></tr></table></div>
+        <div class="webbook-equation"><span class="webbook-equation-scroll" ${box}><math alttext="a equals b"><mi>a</mi></math></span>
+        <span class="webbook-equation-number">(1.6)</span></div>
+        <div data-webbook-reader>The reader's own</div><p>After.</p></main>`);
+    assert.deepEqual(content.map(piece => piece.text), ['Before.', 'Sizes', 'Name', 'Size', 'Small', 'x squared', '9',
+        'a equals b (1.6)', 'After.']);
+    assert.equal(content[4].element.localName, 'td');
+});

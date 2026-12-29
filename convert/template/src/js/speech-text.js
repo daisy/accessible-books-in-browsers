@@ -4,8 +4,9 @@ import { wordsForObject } from './spoken-objects.js';
 // utterance or its highlight. This module does not depend on the speech engine.
 const BLOCK = 'address, article, aside, blockquote, caption, dd, div, dl, dt, fieldset, figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, header, hr, legend, li, nav, ol, p, pre, section, table, tbody, td, th, thead, tr, ul, [role="heading"]';
 const HIDDEN = '.webbook, [data-webbook-reader], [hidden], [aria-hidden="true" i]';
-// The reader's own boxes around a display equation or code (copy-content.js), with the book's inside
-const COPY_BOX = '.webbook-copy-unit, .webbook-copy-source';
+// The reader's own boxes with the book's content inside: around a display equation or code
+// (copy-content.js), and the converter's, for scrolling a wide table or numbered equation
+const CONTENT_BOX = '.webbook-copy-unit, .webbook-copy-source, .webbook-table-scroll, .webbook-equation-scroll';
 const EXCLUDED = HIDDEN + ', audio, rp, rt, script, style, svg, template, video';
 const MAX_UTTERANCE_LENGTH = 200;
 
@@ -67,7 +68,7 @@ export function collectSpeechPieces(main, canRead = () => true, objects = 'descr
     }
 
     function visit(element, parentBlock, parentLang) {
-        if ((element.matches(EXCLUDED) && !element.matches(COPY_BOX)) || !canRead(element)) {
+        if ((element.matches(EXCLUDED) && !element.matches(CONTENT_BOX)) || !canRead(element)) {
             if (element.matches('svg')) append(' ', null);
             group++;
             return;
