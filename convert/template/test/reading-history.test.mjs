@@ -7,9 +7,9 @@ import { initTocInPageLinks } from '../src/js/popovers.js';
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 let instance = 0;
 
-async function setup(t, { anchored = true } = {}) {
+async function setup(t, { anchored = true, mainId = false } = {}) {
     const dom = new JSDOM(`<html lang="en"><body><button id="toc-button">Contents</button><button id="search-button">Search</button>
-        <main><h1 id="first" tabindex="-1">First section</h1><p>Early passage.</p><h2 id="second">Second section</h2><p>Stargazing practice passage.</p><p>Orbiting practice passage.</p></main>
+        <main${mainId ? ' id="webbook-main"' : ''}><h1 id="first" tabindex="-1">First section</h1><p>Early passage.</p><h2 id="second">Second section</h2><p>Stargazing practice passage.</p><p>Orbiting practice passage.</p></main>
         <nav id="webbook-toc-nav"><a href="chapter.html#second">Second section</a><a href="chapter.html#missing">Missing</a></nav>
         <section id="webbook-search"><form id="webbook-search-form"><input id="webbook-search-input"></form><ol id="webbook-search-results"></ol></section><p id="outside">Outside passage.</p></body></html>`,
     { url: 'https://books.example/chapter.html' + (anchored ? '#first' : '') });
@@ -59,8 +59,54 @@ async function setup(t, { anchored = true } = {}) {
         await changed;
         await wait(25);
     };
-    return { main, go };
+    return { main, go, setScroll: value => { scroll = value; } };
 }
+
+for (const drift of [0.25, -0.5, 1, -1]) {
+    test(`id-less history focus survives ${drift}px of settled scroll drift`, async t => {
+        const { main, go, setScroll } = await setup(t, { mainId: true });
+        const first = main.querySelector('p:nth-of-type(2)');
+        const second = main.querySelector('p:nth-of-type(3)');
+        navigateToReadingTarget(first);
+        const returnedScroll = window.scrollY + drift;
+        setScroll(returnedScroll);
+        // In generated books, focus points at main's id; scroll tracking then uses the heading.
+        history.replaceState(history.state, '', '#second');
+        navigateToReadingTarget(second);
+        await go('back');
+        assert.equal(document.activeElement, first);
+        assert.equal(window.scrollY, returnedScroll);
+        await go('forward');
+        assert.equal(document.activeElement, second);
+    });
+}
+
+test('repeating an id-less result after one pixel of settling adds no history step', async t => {
+    const { main, setScroll } = await setup(t, { mainId: true });
+    const target = main.querySelector('p:nth-of-type(2)');
+    navigateToReadingTarget(target);
+    const length = history.length;
+    setScroll(window.scrollY + 1);
+    history.replaceState(history.state, '', '#second');
+    navigateToReadingTarget(target);
+    assert.equal(history.length, length);
+    assert.equal(document.activeElement, target);
+});
+
+test('scrolling away from an id-less result keeps a separate return place', async t => {
+    const { main, go, setScroll } = await setup(t, { mainId: true });
+    const target = main.querySelector('p:nth-of-type(2)');
+    navigateToReadingTarget(target);
+    const length = history.length;
+    const returnedScroll = window.scrollY + 125;
+    setScroll(returnedScroll);
+    history.replaceState(history.state, '', '#second');
+    navigateToReadingTarget(target);
+    assert.equal(history.length, length + 1);
+    await go('back');
+    assert.equal(window.scrollY, returnedScroll);
+    assert.equal(document.activeElement.id, 'second', 'focus follows the current heading after scrolling away');
+});
 
 test('Contents saves the reading place before focus tracking and restores scroll and focus in both directions', async t => {
     const { go } = await setup(t);

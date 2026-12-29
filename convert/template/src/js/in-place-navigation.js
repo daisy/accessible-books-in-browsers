@@ -46,6 +46,11 @@ function readingFocusAt(selector) {
     try { return main?.querySelector(selector); } catch { return null; }
 }
 
+function atSavedReadingScroll(scrollY) {
+    // A browser can settle a programmatic scroll up to one CSS pixel from its saved value.
+    return typeof scrollY === 'number' && Math.abs(readingScroll() - scrollY) <= 1;
+}
+
 // Panel jumps must create their history entry before focus tracking replaces the URL. A search
 // passage can have no id, or share its URL with another passage, so its exact place lives in state.
 export function navigateToReadingTarget(target, { href, event, popover } = {}) {
@@ -53,12 +58,12 @@ export function navigateToReadingTarget(target, { href, event, popover } = {}) {
     const url = new URL(href || positionUrlForElement(target)?.href || window.location.href, window.location.href);
     const selector = readingFocusSelector(target);
     const sameTarget = (url.href === window.location.href && target === positionFromUrl().anchor)
-        || (selector === history.state?.webbookReadingFocus && readingScroll() === history.state?.webbookScrollY);
+        || (selector === history.state?.webbookReadingFocus && atSavedReadingScroll(history.state?.webbookScrollY));
     if (!sameTarget) {
         const audio = document.querySelector('#webbook-toolbar audio');
         const anchor = positionFromUrl().anchor;
         const atSavedTarget = readingFocusSelector(lastReadingFocus) === history.state?.webbookReadingFocus
-            && readingScroll() === history.state?.webbookScrollY;
+            && atSavedReadingScroll(history.state?.webbookScrollY);
         const focus = lastReadingFocus?.isConnected && (atSavedTarget || positionAnchor(lastReadingFocus) === anchor)
             ? lastReadingFocus : anchor || document.querySelector('main');
         history.replaceState({
@@ -276,7 +281,7 @@ async function loadInPlace(url, { push, moveFocus, scrollY, audioTime, state = n
         const playing = narrated ? !audio.paused : speechWasPlaying;
         history.replaceState({
             ...history.state,
-            webbookReadingFocus: readingScroll() === history.state?.webbookScrollY ? history.state?.webbookReadingFocus : undefined,
+            webbookReadingFocus: atSavedReadingScroll(history.state?.webbookScrollY) ? history.state?.webbookReadingFocus : undefined,
             webbookScrollY: readingScroll(),
             webbookAudioTime: narrated ? (playing ? audio.currentTime : readingPositionTime(audio)) : undefined,
             webbookWasPlaying: playing,
