@@ -2,6 +2,7 @@ import { createSearchSnippet, isFuzzySearchTerm, tokenizeSearchText } from './se
 import { resolveTextQuote } from './search-anchor.js';
 import { compareSearchResults, searchMatchQuality } from './search-ranking.js';
 import { selectElm } from './cue-selector.js';
+import { navigateToReadingTarget } from './in-place-navigation.js';
 
 const SEARCH_HIGHLIGHT_NAME = 'search';
 const PENDING_HIGHLIGHT_KEY = 'webbook-search-highlight';
@@ -54,7 +55,7 @@ export function initSearch() {
     });
     results.addEventListener('click', event => {
         const link = event.target instanceof Element ? event.target.closest('a[data-search-result]') : null;
-        if (!link) return;
+        if (!link || event.defaultPrevented || event.button !== 0 || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
         const passage = searchData?.passages[Number(link.dataset.passageIndex)];
         if (!passage) return;
         // Opening the result in a new tab or window leaves this page as it is
@@ -67,14 +68,13 @@ export function initSearch() {
             lang: passage.lang || searchData?.lang || ''
         };
         try { sessionStorage.setItem(PENDING_HIGHLIGHT_KEY, JSON.stringify(pendingHighlight)); } catch { /* In-place navigation can still use memory. */ }
-        panel.hidePopover?.();
-        // A result on this page whose link has no #id: following it would reload the page, so the
-        // reader is placed at the passage here instead. If the passage isn't found, the link works
-        // as usual.
-        if (!new URL(link.href, window.location.href).hash) {
-            if (applyPendingSearchHighlight()) event.preventDefault();
+        // A passage on this page can have no id, or share its address with other passages. Save
+        // the return place before closing the panel or moving focus, without reloading the page.
+        if (applyPendingSearchHighlight({ navigate: true, popover: panel })) {
+            event.preventDefault();
             return;
         }
+        panel.hidePopover?.();
         setTimeout(applyPendingSearchHighlight, 0);
     });
     document.addEventListener('webbook:pagechange', () => {
@@ -247,7 +247,7 @@ function readPendingSearchHighlight() {
 }
 
 // True if the passage is on this page and the reader is now at it
-function applyPendingSearchHighlight() {
+function applyPendingSearchHighlight({ navigate = false, popover } = {}) {
     if (!pendingHighlight || pagePath(pendingHighlight.page) !== pagePath(window.location.pathname)) return false;
     const target = pendingHighlight.id
         ? document.getElementById(pendingHighlight.id)
@@ -255,13 +255,14 @@ function applyPendingSearchHighlight() {
             ? resolveTextQuote(document.querySelector('main'), pendingHighlight.selector)
             : selectElm(pendingHighlight.selector);
     if (!target) return false;
+    if (navigate && !navigateToReadingTarget(target, { popover })) return false;
     clearSearchHighlight();
     const ranges = rangesForTerms(target, pendingHighlight.terms, pendingHighlight.lang);
     if (ranges.length && typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight !== 'undefined') {
         searchHighlight = new Highlight(...ranges);
         CSS.highlights.set(SEARCH_HIGHLIGHT_NAME, searchHighlight);
     }
-    if (pendingHighlight.selector) placeReaderAtTextQuote(target);
+    if (!navigate && pendingHighlight.selector) placeReaderAtTextQuote(target);
     pendingHighlight = null;
     try { sessionStorage.removeItem(PENDING_HIGHLIGHT_KEY); } catch { /* No persistent cleanup needed. */ }
     return true;

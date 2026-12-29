@@ -3,6 +3,7 @@ import { readingEnd, readingStart, viewportLength } from './reading-axis.js';
 import { registerAction } from './reader-actions.js';
 import { focusTocFind, tocFindAvailable } from './toc-tree.js';
 import { pageAudio } from './dom-utils.js';
+import { navigateToReadingTarget } from './in-place-navigation.js';
 
 const WEBBOOK_POPOVER_IDS = ['webbook-toc-nav', 'webbook-menu', 'webbook-settings', 'webbook-info', 'webbook-search'];
 const POPOVER_CLOSE_LABELS = {
@@ -95,18 +96,17 @@ export function initTocInPageLinks() {
     const toc = document.querySelector('#webbook-toc-nav');
     if (!toc) return;
     toc.addEventListener('click', e => {
+        if (e.defaultPrevented || e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
         const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
-        if (!link || link.closest('.webbook-popover-close')) return;
+        if (!link || link.closest('.webbook-popover-close') || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
         let url;
         try { url = new URL(link.href, window.location.href); } catch { return; }
         const here = new URL(window.location.href);
         if (url.origin !== here.origin || url.pathname !== here.pathname) return;
 
-        toc.hidePopover?.();
         const target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
         if (!target) return;
-        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-        target.focus({ preventScroll: true });
+        navigateToReadingTarget(target, { href: url.href, event: e, popover: toc });
     });
 }
 

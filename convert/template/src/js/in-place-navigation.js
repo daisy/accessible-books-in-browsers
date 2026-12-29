@@ -5,7 +5,7 @@ import { applyWritingMode } from './writing-mode.js';
 import { startPlayerForPage } from './player.js';
 import { startCaptionModeForPage } from './caption-mode.js';
 import { hideEscape } from './escapability.js';
-import { clearNarrationHighlight, readingPositionTime } from './narration-position.js';
+import { clearNarrationHighlight, positionAnchor, positionFromUrl, positionUrlForElement, readingPositionTime } from './narration-position.js';
 import { recordPageVisit } from './resume-position.js';
 import { resetPageEntry } from './page-entry.js';
 import { requestAutoplayForLink } from './autoplay.js';
@@ -25,6 +25,62 @@ const PREFETCH_LIMIT = 4;
 const pageCache = new Map();
 let currentPage = '';
 let navigationCount = 0;
+let lastReadingFocus = null;
+const inPageJumps = new WeakSet();
+
+function readingFocusSelector(target) {
+    const main = document.querySelector('main');
+    if (!target || !main?.contains(target)) return null;
+    const parts = [];
+    for (let node = target; node !== main; node = node.parentElement) {
+        const siblings = Array.from(node.parentElement.children).filter(child => child.localName === node.localName);
+        parts.unshift(`${node.localName}:nth-of-type(${siblings.indexOf(node) + 1})`);
+    }
+    return ':scope' + parts.map(part => ` > ${part}`).join('');
+}
+
+function readingFocusAt(selector) {
+    if (typeof selector !== 'string') return null;
+    const main = document.querySelector('main');
+    if (selector === ':scope') return main;
+    try { return main?.querySelector(selector); } catch { return null; }
+}
+
+// Panel jumps must create their history entry before focus tracking replaces the URL. A search
+// passage can have no id, or share its URL with another passage, so its exact place lives in state.
+export function navigateToReadingTarget(target, { href, event, popover } = {}) {
+    if (!target || !document.querySelector('main')?.contains(target)) return false;
+    const url = new URL(href || positionUrlForElement(target)?.href || window.location.href, window.location.href);
+    const selector = readingFocusSelector(target);
+    const sameTarget = (url.href === window.location.href && target === positionFromUrl().anchor)
+        || (selector === history.state?.webbookReadingFocus && readingScroll() === history.state?.webbookScrollY);
+    if (!sameTarget) {
+        const audio = document.querySelector('#webbook-toolbar audio');
+        const anchor = positionFromUrl().anchor;
+        const atSavedTarget = readingFocusSelector(lastReadingFocus) === history.state?.webbookReadingFocus
+            && readingScroll() === history.state?.webbookScrollY;
+        const focus = lastReadingFocus?.isConnected && (atSavedTarget || positionAnchor(lastReadingFocus) === anchor)
+            ? lastReadingFocus : anchor || document.querySelector('main');
+        history.replaceState({
+            ...history.state,
+            webbookFollowedLink: undefined,
+            webbookReadingFocus: readingFocusSelector(focus),
+            webbookScrollY: readingScroll(),
+            webbookAudioTime: audio ? readingPositionTime(audio) : undefined,
+            webbookSpeechPosition: speechPosition()
+        }, '');
+        history.pushState({ webbookReadingFocus: selector }, '', url.href);
+    }
+    if (event) inPageJumps.add(event);
+    popover?.hidePopover?.();
+    target.scrollIntoView();
+    if (document.querySelector('main')?.getAttribute('aria-hidden') !== 'true') {
+        if (!target.matches('a[href], button, input, select, textarea, [tabindex]')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+    }
+    history.replaceState({ ...history.state, webbookReadingFocus: selector, webbookScrollY: readingScroll() }, '');
+    return true;
+}
 
 // The link a reader followed, by its place among the page's links, since most have no id. It's kept
 // with the history entry being left, so going back to it can put focus on that link again.
@@ -41,6 +97,7 @@ function mainLinkAt(index) {
 function rememberFollowedLink(index, leftAt) {
     history.replaceState({
         ...history.state,
+        webbookReadingFocus: undefined,
         webbookFollowedLink: index,
         webbookScrollY: leftAt?.scrollY,
         webbookAudioTime: leftAt?.audioTime,
@@ -51,8 +108,13 @@ function rememberFollowedLink(index, leftAt) {
 export function initInPlaceNavigation() {
     if (!window.fetch || !window.DOMParser || !history.pushState) return;
     currentPage = pagePath(window.location.href);
+    lastReadingFocus = null;
+    document.addEventListener('focusin', event => {
+        if (document.querySelector('main')?.contains(event.target)) lastReadingFocus = event.target;
+    });
     document.addEventListener('click', handleLinkClick);
     window.addEventListener('popstate', e => {
+        const href = window.location.href;
         if (pagePath(window.location.href) !== currentPage) {
             loadInPlace(new URL(window.location.href), {
                 push: false,
@@ -61,17 +123,22 @@ export function initInPlaceNavigation() {
                 audioTime: e.state?.webbookAudioTime,
                 autoplay: e.state?.webbookWasPlaying === true,
                 focusLink: e.state?.webbookFollowedLink,
+                focusSelector: e.state?.webbookReadingFocus,
                 speechPosition: e.state?.webbookSpeechPosition
             });
             return;
         }
         // Before hashchange, which would move reading to the address's place instead
         returnSpeechTo(e.state?.webbookSpeechPosition);
-        if (typeof e.state?.webbookFollowedLink === 'number') {
+        if (typeof e.state?.webbookFollowedLink === 'number' || e.state?.webbookReadingFocus) {
             // After the browser has put the page back where it was
             setTimeout(() => {
-                if (document.querySelector('main')?.getAttribute('aria-hidden') === 'true') return;
-                mainLinkAt(e.state.webbookFollowedLink)?.focus({ preventScroll: true });
+                if (window.location.href !== href || document.querySelector('main')?.getAttribute('aria-hidden') === 'true') return;
+                const target = mainLinkAt(e.state.webbookFollowedLink) || readingFocusAt(e.state.webbookReadingFocus);
+                if (target && !target.matches('a[href], button, input, select, textarea, [tabindex]')) target.setAttribute('tabindex', '-1');
+                target?.focus({ preventScroll: true });
+                // Focus tracking must not turn an exact history place into its nearest heading.
+                if (e.state.webbookReadingFocus) history.replaceState(history.state, '', href);
                 if (typeof e.state.webbookScrollY === 'number') scrollToReading(e.state.webbookScrollY);
                 const audio = document.querySelector('#webbook-toolbar audio');
                 if (audio && typeof e.state.webbookAudioTime === 'number') audio.currentTime = e.state.webbookAudioTime;
@@ -121,6 +188,10 @@ export function navigateTo(href, { push = true, moveFocus = true, audioTime, aut
 // Registered after the other click handlers, so they have seen the click (and asked for playback
 // to continue on the next page) before it's taken over here
 function handleLinkClick(e) {
+    if (inPageJumps.has(e)) {
+        e.preventDefault();
+        return;
+    }
     if (e.defaultPrevented || e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
     if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
@@ -166,7 +237,7 @@ function pagePath(href) {
 }
 
 async function loadInPlace(url, { push, moveFocus, scrollY, audioTime, state = null, replace = false, autoplay = false,
-    followedLink, focusLink, speechPosition: speechReturn }) {
+    followedLink, focusLink, focusSelector, speechPosition: speechReturn }) {
     const navigation = ++navigationCount;
     const speechWasPlaying = speechPlaying();
     const speechLeft = speechPosition();
@@ -205,6 +276,7 @@ async function loadInPlace(url, { push, moveFocus, scrollY, audioTime, state = n
         const playing = narrated ? !audio.paused : speechWasPlaying;
         history.replaceState({
             ...history.state,
+            webbookReadingFocus: readingScroll() === history.state?.webbookScrollY ? history.state?.webbookReadingFocus : undefined,
             webbookScrollY: readingScroll(),
             webbookAudioTime: narrated ? (playing ? audio.currentTime : readingPositionTime(audio)) : undefined,
             webbookWasPlaying: playing,
@@ -219,7 +291,14 @@ async function loadInPlace(url, { push, moveFocus, scrollY, audioTime, state = n
     currentPage = pagePath(url.href);
     startPage({ audioTime });
     returnSpeechTo(speechReturn);
-    placeReader(url.hash, moveFocus || focusWasInContent, scrollY, mainLinkAt(focusLink));
+    if (focusSelector) {
+        // A history traversal's native fragment jump can run after a cached page is swapped in.
+        // Restore the exact passage after it, as for a history place on the page already open.
+        setTimeout(() => {
+            if (navigation !== navigationCount) return;
+            placeReader(url.hash, moveFocus || focusWasInContent, scrollY, mainLinkAt(focusLink) || readingFocusAt(focusSelector));
+        }, 0);
+    } else placeReader(url.hash, moveFocus || focusWasInContent, scrollY, mainLinkAt(focusLink));
     document.dispatchEvent(new CustomEvent('webbook:pagechange', { detail: { url: url.href } }));
     prefetchNextPage();
 }
